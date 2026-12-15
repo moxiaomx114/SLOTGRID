@@ -1,0 +1,19 @@
+.nav-item, .primary-nav, .nav-collapse, .theme-toggle, .telemetry-chip, .workspace-title, .view-host, .panel, button, select, input, textarea, .topology-building-model {
+  transition-property: background-color, color, border-color, opacity, transform;
+  transition-duration: var(--ef-dur-micro);
+  transition-timing-function: var(--ef-mech);
+}
+.view-host > * { animation: view-arrive var(--ef-dur-view) var(--ef-snap) both; }
+.app-frame { transition-property: grid-template-columns; }
+@keyframes view-arrive {
+  from { opacity: .78; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+[data-motion="off"] *, [data-motion="off"] *::before, [data-motion="off"] *::after {
+  scroll-behavior: auto !important;
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}

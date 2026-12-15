@@ -1,0 +1,41 @@
+@font-face {
+  font-family: Saira;
+  src: url("../shared/assets/Saira.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  --paper: #F4F4F2;
+  --surface: #FFFFFF;
+  --secondary: #F4F4F2;
+  --ink: #161616;
+  --muted: #5C5C5C;
+  --line: #D9D9D6;
+  --outline: #878783;
+  --signal: #FFFA00;
+  --on-signal: #161616;
+  --slot: transparent;
+  --board: #242523;
+  --board-ink: #FFFFFF;
+  --top-band: linear-gradient(90deg, #FF00F0 0 33.3333%, #FFFA00 33.3333% 66.6667%, #00FFA2 66.6667% 100%);
+  --primary-cut: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  --lock-cut: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  --font: Saira, "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+}
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --paper: #141517;
+  --surface: #292B2E;
+  --secondary: #33363A;
+  --ink: #F0F1EC;
+  --muted: #ADB1B4;
+  --line: #686C70;
+  --outline: #878C90;
+  --signal: #E6C900;
+  --on-signal: #151618;
+  --slot: #6B5B8E;
+  --board: #1D1F21;
+  --board-ink: #F0F1EC;
+  --top-band: linear-gradient(#141517, #141517);
+}

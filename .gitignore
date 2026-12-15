@@ -1,0 +1,58 @@
+# Dependencies & build caches
+node_modules/
+**/node_modules/
+android/build/
+android/app/build/
+android/.gradle/
+android/.cxx/
+**/android/build/
+**/android/app/build/
+**/android/.gradle/
+**/android/.cxx/
+**/build/
+.expo/
+**/.expo/
+.venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# Binaries, packages, archives & logs
+outputs/
+*.apk
+*.aab
+*.exe
+*.dll
+*.pyd
+*.pyz
+*.pkg
+*.zip
+*.onnx
+*.log
+*.bak
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+
+# Keys & credentials
+*.keystore
+*.jks
+*.pem
+*.key
+
+# OS / temp files
+.DS_Store
+Thumbs.db
+tmp/
+temp/
+
+# Ignore all legacy folders under work/, keeping only mobile-app-stage
+work/*
+!work/mobile-app-stage/
+work/mobile-app-stage/data/
+work/mobile-app-stage/tmp*/
+work/mobile-app-stage/validation-*/

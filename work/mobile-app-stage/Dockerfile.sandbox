@@ -1,0 +1,9 @@
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /worker
+RUN groupadd --gid 65532 worker && useradd --uid 65532 --gid 65532 --no-create-home --shell /usr/sbin/nologin worker
+COPY sandbox_v2.py schedule_intelligence.py intent.py mobility.py routes.py sandbox.py ./
+LABEL com.slotgrid.sandbox="worker"
+USER 65532:65532
+ENTRYPOINT ["python", "-S", "-B", "-u", "/worker/sandbox_v2.py", "--worker"]
+

@@ -1,0 +1,388 @@
+{
+  "generated_at": "2026-12-06T05:36:21.775195+00:00",
+  "campus": "吉林大学前卫南区（中心校区 · 地球探测科学与技术学院大一）",
+  "model": "deepseek-chat",
+  "passed": true,
+  "steps_passed": 4,
+  "steps_total": 4,
+  "total_elapsed_ms": 6967.74,
+  "total_prompt_tokens": 8257,
+  "total_completion_tokens": 1325,
+  "total_cost_usd_est": 0.003686,
+  "steps": [
+    {
+      "step": "1_llm_schedule_parse",
+      "passed": true,
+      "elapsed_ms": 1488.74,
+      "mode": "llm",
+      "course_count": 12,
+      "unmapped_places": [],
+      "conflicts": [],
+      "metadata": {
+        "template_id": "jlu_standard",
+        "course_count": 12,
+        "llm": {
+          "model": "deepseek-chat",
+          "latency_ms": 1485.79,
+          "prompt_tokens": 821,
+          "completion_tokens": 498,
+          "cost_usd": 0.000769
+        }
+      },
+      "sample_courses": [
+        {
+          "weekdays": [
+            1
+          ],
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-15",
+          "time": 480,
+          "end_time": 580,
+          "place": "经信教学楼",
+          "title": "高等数学A(一)",
+          "week_parity": "all",
+          "room": "F1阶"
+        },
+        {
+          "weekdays": [
+            1
+          ],
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-15",
+          "time": 600,
+          "end_time": 700,
+          "place": "敬信教学楼",
+          "title": "思想道德与法治",
+          "week_parity": "all",
+          "room": "F2阶"
+        },
+        {
+          "weekdays": [
+            1
+          ],
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-15",
+          "time": 810,
+          "end_time": 910,
+          "place": "逸夫教学楼",
+          "title": "程序设计基础(C语言)",
+          "week_parity": "all",
+          "room": "302"
+        },
+        {
+          "weekdays": [
+            1
+          ],
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-15",
+          "time": 930,
+          "end_time": 1030,
+          "place": "李四光楼",
+          "title": "地球探测专业导论",
+          "week_parity": "all",
+          "room": "108"
+        }
+      ]
+    },
+    {
+      "step": "2_atomic_apply_and_409_guard",
+      "passed": true,
+      "campus_revision": 1,
+      "stale_revision_status": 409
+    },
+    {
+      "step": "3_4_windows_recommendations_and_llm_diagnosis",
+      "passed": true,
+      "elapsed_ms": 1371.28,
+      "window_count": 16,
+      "tiers_observed": [
+        "deep",
+        "golden",
+        "tight"
+      ],
+      "daily_stats": [
+        {
+          "date": "2026-12-07",
+          "weekday": 1,
+          "class_count": 4,
+          "course_count": 4,
+          "class_periods": 8,
+          "section_count": 8,
+          "class_minutes": 400,
+          "walking_minutes": 33,
+          "max_window_minutes": 250,
+          "has_lunch_window": false
+        },
+        {
+          "date": "2026-12-08",
+          "weekday": 2,
+          "class_count": 3,
+          "course_count": 3,
+          "class_periods": 6,
+          "section_count": 6,
+          "class_minutes": 300,
+          "walking_minutes": 13,
+          "max_window_minutes": 370,
+          "has_lunch_window": false
+        },
+        {
+          "date": "2026-12-09",
+          "weekday": 3,
+          "class_count": 2,
+          "course_count": 2,
+          "class_periods": 4,
+          "section_count": 4,
+          "class_minutes": 200,
+          "walking_minutes": 8,
+          "max_window_minutes": 370,
+          "has_lunch_window": true
+        },
+        {
+          "date": "2026-12-10",
+          "weekday": 4,
+          "class_count": 1,
+          "course_count": 1,
+          "class_periods": 2,
+          "section_count": 2,
+          "class_minutes": 100,
+          "walking_minutes": 0,
+          "max_window_minutes": 370,
+          "has_lunch_window": true
+        },
+        {
+          "date": "2026-12-11",
+          "weekday": 5,
+          "class_count": 2,
+          "course_count": 2,
+          "class_periods": 4,
+          "section_count": 4,
+          "class_minutes": 200,
+          "walking_minutes": 10,
+          "max_window_minutes": 370,
+          "has_lunch_window": false
+        },
+        {
+          "date": "2026-12-12",
+          "weekday": 6,
+          "class_count": 0,
+          "course_count": 0,
+          "class_periods": 0,
+          "section_count": 0,
+          "class_minutes": 0,
+          "walking_minutes": 0,
+          "max_window_minutes": 800,
+          "has_lunch_window": true
+        },
+        {
+          "date": "2026-12-13",
+          "weekday": 7,
+          "class_count": 0,
+          "course_count": 0,
+          "class_periods": 0,
+          "section_count": 0,
+          "class_minutes": 0,
+          "walking_minutes": 0,
+          "max_window_minutes": 800,
+          "has_lunch_window": true
+        }
+      ],
+      "top_3_recommendations": [
+        {
+          "task_id": "parcel",
+          "label": "取快递",
+          "place": "南苑菜鸟驿站",
+          "is_pending": true,
+          "window_id": "2026-12-07-2",
+          "weekday": 1,
+          "time_range": [
+            700,
+            810
+          ],
+          "detour_minutes": 3,
+          "net_minutes_after": 68,
+          "reason": "取快递可在11:40–13:30空窗办理，绕行增加3分钟，完成后仍有68分钟余量。",
+          "prefill_trip": {
+            "date": "2026-12-07",
+            "start": "敬信教学楼",
+            "now": 700,
+            "goal": "逸夫教学楼",
+            "class_time": 810,
+            "buffer": 10,
+            "recommended_required": [
+              "parcel"
+            ],
+            "recommended_optional": []
+          }
+        },
+        {
+          "task_id": "parcel",
+          "label": "取快递",
+          "place": "南苑菜鸟驿站",
+          "is_pending": true,
+          "window_id": "2026-12-11-14",
+          "weekday": 5,
+          "time_range": [
+            910,
+            1290
+          ],
+          "detour_minutes": 18,
+          "net_minutes_after": 341,
+          "reason": "取快递可在15:10–21:30空窗办理，绕行增加18分钟，完成后仍有341分钟余量。",
+          "prefill_trip": {
+            "date": "2026-12-11",
+            "start": "逸夫教学楼",
+            "now": 910,
+            "goal": "逸夫教学楼",
+            "class_time": 1290,
+            "buffer": 10,
+            "recommended_required": [
+              "parcel"
+            ],
+            "recommended_optional": []
+          }
+        },
+        {
+          "task_id": "parcel",
+          "label": "取快递",
+          "place": "南苑菜鸟驿站",
+          "is_pending": true,
+          "window_id": "2026-12-11-13",
+          "weekday": 5,
+          "time_range": [
+            700,
+            810
+          ],
+          "detour_minutes": 18,
+          "net_minutes_after": 61,
+          "reason": "取快递可在11:40–13:30空窗办理，绕行增加18分钟，完成后仍有61分钟余量。",
+          "prefill_trip": {
+            "date": "2026-12-11",
+            "start": "李四光楼",
+            "now": 700,
+            "goal": "逸夫教学楼",
+            "class_time": 810,
+            "buffer": 10,
+            "recommended_required": [
+              "parcel"
+            ],
+            "recommended_optional": []
+          }
+        }
+      ],
+      "diagnosis": {
+        "mode": "llm",
+        "headline": "本周课表体检",
+        "heavy_days": [
+          1,
+          2
+        ],
+        "off_peak_tips": [
+          "周3可利用错峰午餐空窗。",
+          "周4可利用错峰午餐空窗。",
+          "周6可利用错峰午餐空窗。",
+          "周7可利用错峰午餐空窗。"
+        ],
+        "study_anchors": [
+          {
+            "date": "2026-12-07",
+            "time_range": [
+              700,
+              810
+            ],
+            "minutes": 82,
+            "place": "敬信教学楼"
+          },
+          {
+            "date": "2026-12-08",
+            "time_range": [
+              700,
+              810
+            ],
+            "minutes": 92,
+            "place": "经信教学楼"
+          },
+          {
+            "date": "2026-12-09",
+            "time_range": [
+              580,
+              810
+            ],
+            "minutes": 212,
+            "place": "经信教学楼"
+          },
+          {
+            "date": "2026-12-11",
+            "time_range": [
+              700,
+              810
+            ],
+            "minutes": 90,
+            "place": "李四光楼"
+          }
+        ],
+        "pending_strategy": [
+          "取快递可在11:40–13:30空窗办理，绕行增加3分钟，完成后仍有68分钟余量。",
+          "取快递可在15:10–21:30空窗办理，绕行增加18分钟，完成后仍有341分钟余量。",
+          "取快递可在11:40–13:30空窗办理，绕行增加18分钟，完成后仍有61分钟余量。",
+          "取快递可在15:10–21:30空窗办理，绕行增加22分钟，完成后仍有337分钟余量。",
+          "取快递可在08:00–13:30空窗办理，绕行增加22分钟，完成后仍有238分钟余量。该时段可错峰就餐。"
+        ],
+        "summary": "本周分析了 7 天与 16 个可用空窗。",
+        "highlights": [
+          "周3可利用错峰午餐空窗。",
+          "周4可利用错峰午餐空窗。",
+          "周6可利用错峰午餐空窗。",
+          "周7可利用错峰午餐空窗。"
+        ],
+        "metadata": {
+          "model": "deepseek-chat",
+          "latency_ms": 1365.15,
+          "prompt_tokens": 5131,
+          "completion_tokens": 394,
+          "cost_usd": 0.001819
+        }
+      }
+    },
+    {
+      "step": "5_one_click_prefill_to_llm_role_plan",
+      "passed": true,
+      "elapsed_ms": 3361.39,
+      "source_recommendation": {
+        "task_id": "parcel",
+        "label": "取快递",
+        "weekday": 1,
+        "detour_minutes": 3,
+        "reason": "取快递可在11:40–13:30空窗办理，绕行增加3分钟，完成后仍有68分钟余量。"
+      },
+      "prefill_trip": {
+        "date": "2026-12-07",
+        "start": "敬信教学楼",
+        "now": 700,
+        "goal": "逸夫教学楼",
+        "class_time": 810,
+        "buffer": 10,
+        "recommended_required": [
+          "parcel"
+        ],
+        "recommended_optional": []
+      },
+      "llm_result": {
+        "status": "ok",
+        "arrival": "12:12",
+        "stops": [
+          "南苑菜鸟驿站(11:52-12:03)"
+        ],
+        "audit_errors": [],
+        "metrics": {
+          "tool_calls": 2,
+          "rounds": 1,
+          "model_calls": 4,
+          "prompt_tokens": 2305,
+          "completion_tokens": 433,
+          "cost": 0.001098,
+          "elapsed_ms": 3348.26
+        }
+      }
+    }
+  ]
+}

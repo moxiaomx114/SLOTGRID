@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#151d20"/>
+      <stop offset="1" stop-color="#0d1316"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#a7b2ad" stroke-opacity=".045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#grid)"/>
+  <path d="M170 122H790L862 194V594L790 666H234L162 594V194Z" fill="#12191c" fill-opacity=".72" stroke="#75817e" stroke-opacity=".4" stroke-width="3"/>
+  <path d="M218 250V190H278M744 190H804V250M804 536V596H744M278 596H218V536" fill="none" stroke="#9eaaa4" stroke-opacity=".65" stroke-width="5"/>
+  <g fill="none" stroke-linecap="square" stroke-linejoin="bevel">
+    <path d="M276 492H407V382H535V272H672" stroke="#dbe3dc" stroke-opacity=".18" stroke-width="50"/>
+    <path d="M296 490H424V380H552V270H672" stroke="#e5ebe2" stroke-width="32"/>
+    <path d="M276 490H296M424 380V352M552 270V242" stroke="#d7f35a" stroke-width="9"/>
+    <path d="M424 380l-13-13m13 13 13-13M552 270l-13-13m13 13 13-13" stroke="#141c1f" stroke-width="6"/>
+  </g>
+  <path d="M672 236 706 270 672 304 638 270Z" fill="#d7f35a"/>
+  <path d="M672 253 689 270 672 287 655 270Z" fill="#172025"/>
+  <path d="M182 702H842M222 722H802" stroke="#77837e" stroke-opacity=".35" stroke-width="2"/>
+  <text x="512" y="786" fill="#e5e9e1" font-family="Arial, sans-serif" font-size="50" font-weight="700" letter-spacing="10" text-anchor="middle">GAPROUTE</text>
+  <text x="512" y="846" fill="#d7f35a" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif" font-size="34" font-weight="600" letter-spacing="7" text-anchor="middle">课间顺行</text>
+  <text x="512" y="900" fill="#8c9994" font-family="Arial, sans-serif" font-size="17" letter-spacing="5" text-anchor="middle">CAMPUS FLOW  /  SLOTGRID</text>
+  <path d="M332 930H468M556 930H692" stroke="#d7f35a" stroke-opacity=".72" stroke-width="3"/>
+  <circle cx="512" cy="930" r="5" fill="#d7f35a"/>
+</svg>

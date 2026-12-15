@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="day" data-ef-variant="standard">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161616">
+  <title>时隙协议 · SLOTGRID 旧版工作台</title>
+  <link rel="stylesheet" href="/legacy/assets/styles.css">
+  <script src="/legacy/assets/app.js" defer></script>
+</head>
+<body>
+  <div class="top-stripe" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="masthead">
+    <a class="brand" href="/legacy/" aria-label="时隙协议 · SLOTGRID 旧版工作台"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d="M2 24 15 3h7L9 24zm11 5L26 8h5L18 29z" fill="currentColor"/></svg>时隙协议 <span>· SLOTGRID 旧版工作台</span></a>
+    <nav class="views" aria-label="工作台视图">
+      <button class="view-tab active" data-view="phone">手机课间</button>
+      <button class="view-tab" data-view="desktop">智能体观测</button>
+      <button class="view-tab" data-view="campus">校园路网</button>
+      <button class="view-tab" data-view="schedule">课表空窗</button>
+    </nav>
+    <div class="command-actions">
+      <button id="theme-toggle" type="button" class="quiet-button" aria-pressed="false" aria-label="切换到夜间暗黑主题"><span aria-hidden="true" class="theme-mark"></span><span id="theme-label">日间浅色</span></button>
+      <button class="quiet-button" id="logout" hidden>退出</button>
+    </div>
+  </header>
+  <main>
+    <section class="auth panel" id="auth-view">
+      <div class="auth-copy">
+        <div class="section-eyebrow">DEVICE PAIRING</div>
+        <h1>连接校园工作台</h1>
+        <p>输入电脑上显示的配对码，<br>在桌面端确认后即可安排行程。</p>
+        <form id="pair-form">
+          <label for="pair-code">桌面配对码</label>
+          <input id="pair-code" autocomplete="off" placeholder="输入配对码" required>
+          <button class="primary" type="submit">连接电脑 <span aria-hidden="true">→</span></button>
+        </form>
+        <p id="auth-message" class="notice" role="status"></p>
+      </div>
+      <div class="pair-figure" aria-hidden="true">
+        <div class="figure-caption"><span>设备配对</span><span>DESKTOP / WEB</span></div>
+        <svg viewBox="0 0 400 230" fill="none" focusable="false">
+          <g class="device-lines">
+            <path d="M48 56 230 36v116L48 172z M55 63l168-18v99L55 162z M126 165v14l-33 10 92-10-33-4v-13"/>
+            <path d="m76 138 33-35 36 11 46-45" class="device-route"/>
+            <path d="m70 139 6-7 6 6-6 7z m115-70 6-7 6 6-6 7z" class="route-node"/>
+            <path d="m236 119 42-5 18 17" stroke-dasharray="4 5"/>
+            <path d="m290 93 47-5 7 6v86l-52 7-5-5V97z M293 104l44-5v70l-44 5z M311 178l10-1"/>
+            <path d="m303 136 8 7 15-20" class="device-route"/>
+          </g>
+        </svg>
+        <div class="figure-caption"><span>桌面端确认</span><span>浏览器接入</span></div>
+      </div>
+    </section>
+    <section id="workbench" hidden>
+      <section class="view active" id="view-phone">
+        <div class="page-heading"><div><div class="section-eyebrow">TRIP EXECUTION</div><h1>课间行程</h1></div>
+          <button class="primary" id="new-trip">新建课间行程</button></div>
+        <div id="trip-empty" class="panel"><p>新建课间行程后，这里会显示下一站与到达时间。</p></div>
+        <article class="arrival panel" id="arrival" hidden>
+          <div><div class="arrival-label">建议下一站</div><h2 id="next-stop">待规划</h2><p id="next-detail" class="muted"></p>
+            <p id="next-pickup" class="pickup-code" hidden>取件码 <strong id="next-code"></strong></p>
+            <a class="calendar-download secondary" id="trip-export" hidden>导出 .ics 撤离闹钟</a></div>
+          <dl class="metrics"><div><dt>预计到达</dt><dd id="arrival-time">--:--</dd></div>
+            <div><dt>最晚到达</dt><dd id="latest-time">--:--</dd></div>
+            <div><dt>可调整余量</dt><dd><span id="slack">--</span> <small>分钟</small></dd></div></dl>
+        </article>
+        <section class="panel action-panel" id="field-actions"><div class="panel-heading"><h2>现场更新</h2><button class="danger-button" id="stop-plan" disabled>停止规划</button></div>
+          <div class="field-controls"><div class="form-row"><label>当前地点<select id="progress-place"></select></label>
+            <label>当前时间<input type="time" id="progress-time" value="11:40"></label></div>
+          <button class="primary large" id="complete-stop">标记当前站已完成</button></div>
+          <div class="queue-strip"><span>现场排队 · 增时重排</span>
+          <div class="queue-actions">
+            <button class="secondary large" data-queue="10">排队 +10 分钟</button>
+            <button class="secondary large" data-queue="15">排队 +15 分钟</button>
+            <button class="secondary large" data-queue="20">排队 +20 分钟</button>
+          </div>
+          </div>
+          <div id="phone-message" class="notice" role="status"></div>
+          <div id="recovery-prompt" class="recovery-prompt" hidden></div>
+        </section>
+        <section class="panel" id="timeline-panel">
+          <div class="panel-heading"><h2>课间时间线</h2><span id="revision-label" class="mono muted"></span></div>
+          <ol class="timeline" id="timeline"></ol>
+        </section>
+        <details class="ef-drawer map-drawer">
+          <summary><span><span class="when-closed">展开</span><span class="when-open">收起</span>校园路网（点选路段临时封闭）</span></summary>
+          <section class="drawer-body topology-panel" aria-labelledby="phone-map-title">
+          <div class="panel-heading"><h2 id="phone-map-title">校园拓扑</h2>
+            <label>通行方式<select class="mobility-mode"></select></label></div>
+          <p class="topology-legend"><span class="legend-route">当前路线</span><span class="legend-closed">临时封闭</span><span>点选路段切换通行状态</span></p>
+          <div class="topology-scroll"><svg class="campus-topology" viewBox="0 0 640 360" aria-label="校园拓扑与通行状态"></svg></div>
+          <p class="notice mobility-message" role="status"></p>
+        </section>
+        </details>
+        <details class="ef-drawer inbox-panel">
+          <summary><span id="inbox-title">取件码 / 通知入池</span><span id="inbox-count" class="count" hidden></span></summary>
+          <div class="drawer-body">
+          <label for="inbox-text">粘贴快递短信或课程群通知</label>
+          <textarea id="inbox-text" rows="3" maxlength="4000"></textarea>
+          <div class="inbox-actions">
+            <button type="button" class="primary" id="inbox-parse">解析草稿</button>
+            <label class="inline-check"><input type="checkbox" id="inbox-use-llm">允许大模型解析</label>
+          </div>
+          <div id="inbox-message" class="notice" role="status"></div>
+          <form id="inbox-review" hidden>
+            <div class="inbox-fields">
+              <label>事项<input id="inbox-draft-title" maxlength="160" required></label>
+              <label>办理地点<select id="inbox-draft-place" required></select></label>
+              <label>取件码<input id="inbox-draft-code" maxlength="40" autocomplete="off"></label>
+              <label>截止日期<input type="date" id="inbox-draft-date"></label>
+              <label>截止时刻<input type="time" id="inbox-draft-time"></label>
+            </div>
+            <button type="submit" class="primary" id="inbox-apply">确认入池</button>
+          </form>
+          <h3>待办通知</h3>
+          <ul id="inbox-list" class="inbox-list"></ul>
+          </div>
+        </details>
+      </section>
+      <section class="view" id="view-desktop">
+        <div class="page-heading"><div><div class="section-eyebrow">AGENT WORKFLOW</div><h1>多级智能体工作流</h1></div>
+          <div class="form-row"><label>规划模式<select id="planning-mode"><option value="rules">规则审核</option>
+            <option value="llm-role">多角色模型</option></select></label>
+            <button class="primary" id="replan">重新规划</button>
+            <button class="secondary" id="fault-drill">故障演练</button></div></div>
+        <div id="desktop-message" class="notice" role="status"></div>
+        <div class="workflow-grid" id="workflow"></div>
+        <section class="panel"><h2>Skill 技能矩阵（10 套）</h2><div id="skill-matrix" class="skill-matrix"></div></section>
+        <section class="panel" id="rework-panel" hidden><h2>审核返工前后</h2>
+          <div id="rework-issues" class="notice"></div><div class="diff-grid">
+            <article><h3>第 1 轮候选</h3><pre id="first-candidate"></pre></article>
+            <article><h3>审核修正后</h3><pre id="final-candidate"></pre></article></div></section>
+        <div class="telemetry-grid">
+          <section class="panel"><h2>Sandbox 隔离遥测</h2><dl class="telemetry" id="sandbox"></dl></section>
+          <section class="panel"><h2>运行成本</h2><dl class="telemetry" id="costs"></dl></section>
+        </div>
+        <section class="panel"><h2>四组基线成功率</h2><div id="baselines" class="bars"></div></section>
+        <section class="panel"><h2>角色事件流</h2><ol class="event-list" id="events"></ol></section>
+        <button class="danger-button large" id="desktop-stop" disabled>停止规划</button>
+      </section>
+      <section class="view" id="view-campus">
+        <div class="page-heading"><div><div class="section-eyebrow">CAMPUS NETWORK</div><h1>校园路网</h1></div></div>
+        <section class="panel topology-panel" aria-labelledby="campus-map-title">
+          <div class="panel-heading"><h2 id="campus-map-title">校园拓扑</h2>
+            <label>通行方式<select class="mobility-mode"></select></label></div>
+          <p class="topology-legend"><span class="legend-route">当前路线</span><span class="legend-closed">临时封闭</span><span>点选路段切换通行状态</span></p>
+          <div class="topology-scroll"><svg class="campus-topology" viewBox="0 0 640 360" aria-label="校园拓扑与通行状态"></svg></div>
+          <p class="notice mobility-message" role="status"></p>
+        </section>
+        <section class="panel"><div class="panel-heading"><h2 id="campus-name"></h2>
+          <select id="preset" aria-label="校园预设"></select></div><p id="campus-source" class="muted"></p>
+          <div class="table-wrap"><table><thead><tr><th>从</th><th>到</th><th>距离</th>
+            <th>通行耗时</th><th>路况</th><th>操作</th></tr></thead><tbody id="edge-rows"></tbody></table></div></section>
+        <details class="ef-drawer"><summary>导入步行边</summary><div class="drawer-body">
+          <label>CSV 或 JSON 文件<input id="import-file" type="file" accept=".csv,.json,text/csv,application/json"></label>
+          <label>粘贴路网资料<textarea id="import-content" rows="7" placeholder="CSV 表头 from,to,minutes,distance_m,note，或完整校园 JSON"></textarea></label>
+          <div class="form-row"><label>格式<select id="import-format"><option value="csv">CSV 步行边</option>
+            <option value="json">JSON 校园资料</option></select></label>
+            <button class="primary" id="import-campus">校验并导入</button></div>
+          </div></details>
+        <div class="notice" id="campus-message" role="status"></div>
+        <section class="panel"><h2>进化评测</h2><p id="evolution"></p></section>
+      </section>
+      <section class="view" id="view-schedule">
+        <div class="page-heading"><div><div class="section-eyebrow">WEEKLY SCHEDULE</div><h1>课表空窗</h1></div>
+          <button class="secondary" id="schedule-refresh">刷新全周分析</button></div>
+        <div class="schedule-grid">
+          <div class="schedule-column">
+            <section class="panel schedule-import">
+              <div class="panel-heading"><h2>导入课程</h2><span class="muted">先预检，再确认写入</span></div>
+              <div class="form-row schedule-controls">
+                <label>作息模板<select id="schedule-template"></select></label>
+                <label>输入格式<select id="schedule-format"><option value="auto">自动识别</option>
+                  <option value="text">教务文本</option><option value="csv">CSV</option>
+                  <option value="ics">ICS 日历</option><option value="json">JSON</option><option value="xlsx">XLSX</option></select></label>
+                <label>学期第1周周一<input id="schedule-term-start" type="date"></label>
+                <label>选择课表文件<input id="schedule-file" type="file" accept=".txt,.csv,.ics,.json,.xlsx,text/plain,text/csv,application/json,text/calendar,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+              </div>
+              <label>粘贴教务课表<textarea id="schedule-content" rows="5" placeholder="周一 1-2节 高等数学A(一) 经信F1阶"></textarea></label>
+              <label class="inline-check"><input id="schedule-use-llm" type="checkbox">允许大模型解析非结构化文本</label>
+              <button class="primary" id="schedule-parse">解析课表草稿</button>
+              <div id="schedule-import-message" class="notice" role="status"></div>
+              <div id="schedule-review" hidden>
+                <div id="schedule-trust" class="schedule-trust"></div>
+                <div id="schedule-issues" class="schedule-issues"></div>
+                <div class="table-wrap"><table><thead><tr><th>星期</th><th>时段</th><th>课程</th><th>对齐楼栋</th><th>单双周</th></tr></thead>
+                  <tbody id="schedule-draft-rows"></tbody></table></div>
+                <button class="primary" id="schedule-apply" disabled>确认导入课表</button>
+              </div>
+            </section>
+            <section class="panel schedule-diagnosis">
+              <div class="panel-heading"><h2>全周体检与错峰建议</h2>
+                <div><span id="diagnosis-mode" class="mode-label">规则诊断</span>
+                  <button class="secondary" id="schedule-deep-analysis">大模型深度诊断</button></div></div>
+              <div id="room-switch-alerts" class="room-switch-alerts"></div>
+              <div id="schedule-diagnosis"></div>
+            </section>
+          </div>
+          <div class="schedule-column">
+            <section class="panel schedule-windows-panel">
+              <div class="panel-heading"><h2>净可用空窗</h2>
+                <label class="weekday-filter">星期<select id="schedule-weekday"><option value="all">全部</option>
+                  <option value="1">周一</option><option value="2">周二</option><option value="3">周三</option>
+                  <option value="4">周四</option><option value="5">周五</option><option value="6">周六</option>
+                  <option value="7">周日</option></select></label></div>
+              <div id="schedule-window-list" class="schedule-window-list"></div>
+            </section>
+            <details class="ef-drawer long-task-panel">
+              <summary>长时作业自动拆块</summary><div class="drawer-body">
+              <div class="panel-heading">
+                <button class="secondary" id="long-task-export">导出学习日历 .ics</button></div>
+              <form id="long-task-form" class="compact-form">
+                <label>任务名称<input id="long-task-title" maxlength="160" required></label>
+                <label>学习地点<select id="long-task-place" required></select></label>
+                <label>总时长（分钟）<input id="long-task-minutes" type="number" min="20" max="600" value="120" required></label>
+                <label>每块最短（分钟）<input id="long-task-min" type="number" min="15" max="180" value="30" required></label>
+                <label>每块最长（分钟）<input id="long-task-max" type="number" min="15" max="180" value="60" required></label>
+                <label>截止日期<input id="long-task-due" type="date" required></label>
+                <button class="primary" type="submit">加入拆块计划</button>
+              </form>
+              <div id="long-task-message" class="notice" role="status"></div>
+              <div id="long-task-list" class="compact-results"></div>
+              <div id="long-task-plan" class="compact-results"></div>
+              </div>
+            </details>
+            <details class="ef-drawer group-collab-panel">
+              <summary>室友时空协同与顺路代取</summary><div class="drawer-body">
+              <form id="peer-form" class="compact-form">
+                <label>室友姓名<input id="peer-name" maxlength="120" required></label>
+                <label class="wide">粘贴室友课表<textarea id="peer-schedule" rows="3" required
+                  placeholder="周一 1-2节 高等数学A(一) 教学楼A"></textarea></label>
+                <label>作息模板<select id="peer-template"></select></label>
+                <button class="primary" type="submit">保存室友课表</button>
+              </form>
+              <div id="peer-list" class="compact-results"></div>
+              <div class="compact-form group-controls">
+                <label>聚会目的<select id="group-purpose"><option value="any">全部地点</option>
+                  <option value="meal">约饭</option><option value="study">自习</option></select></label>
+                <label>代取地点<select id="group-task-place"></select></label>
+                <button class="primary" id="group-analyze" type="button">计算时空交集与代取</button>
+              </div>
+              <div id="group-message" class="notice" role="status"></div>
+              <div id="group-results" class="compact-results"></div>
+              </div>
+            </details>
+            <section class="panel schedule-recommendations">
+              <div class="panel-heading"><h2>待办与学习任务配对</h2><span class="muted">按全周顺路度推荐</span></div>
+              <div id="schedule-recommendation-list" class="schedule-recommendation-list"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </section>
+    <dialog id="trip-dialog"><form id="trip-form" method="dialog">
+      <div class="panel-heading"><h2>新建课间行程</h2><button class="icon-button" id="close-trip-dialog" type="button" value="cancel" aria-label="关闭">关闭</button></div>
+      <label>行程说明<input id="intent-text" placeholder="例如 吃午饭，打印材料"></label>
+      <button class="secondary" id="interpret-intent" type="button">识别待办</button>
+      <label>日期<input type="date" id="trip-date"></label>
+      <div class="form-row"><label>出发地点<select id="start-place"></select></label><label>下一节课<select id="goal-place"></select></label></div>
+      <div class="form-row"><label>出发时间<input type="time" id="start-time" value="11:40"></label>
+        <label>上课时间<input type="time" id="class-time" value="13:30"></label></div>
+      <label>缓冲时间（分钟）<input type="number" id="buffer" value="10" min="0" max="1439"></label>
+      <div id="task-choices" class="task-choices"></div>
+      <div id="draft-message" class="notice"></div>
+      <button class="primary large" id="create-trip" type="button">确认并规划</button>
+    </form></dialog>
+  </main>
+  <footer>时隙协议 · SLOTGRID 旧版工作台</footer>
+</body>
+</html>

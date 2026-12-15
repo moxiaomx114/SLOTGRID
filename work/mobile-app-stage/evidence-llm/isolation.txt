@@ -1,0 +1,65 @@
+=== RUN 1 ===
+test_child_process_is_killed_on_timeout (__main__.IsolationTest.test_child_process_is_killed_on_timeout) ... ???????工具执行超时（1.5 秒），进程 25464 已终止并回收，退出码 1
+ok
+test_external_file_denied (__main__.IsolationTest.test_external_file_denied) ... ok
+test_mid_tool_cancel_kills_worker_quickly (__main__.IsolationTest.test_mid_tool_cancel_kills_worker_quickly) ... ok
+test_precancel_does_not_start_worker (__main__.IsolationTest.test_precancel_does_not_start_worker) ... ok
+test_socket_denied (__main__.IsolationTest.test_socket_denied) ... ok
+test_unknown_tool_and_private_metadata (__main__.IsolationTest.test_unknown_tool_and_private_metadata) ... ok
+test_worker_command_reports_missing_frozen_worker (__main__.IsolationTest.test_worker_command_reports_missing_frozen_worker) ... ok
+test_worker_command_uses_bundled_worker_when_frozen (__main__.IsolationTest.test_worker_command_uses_bundled_worker_when_frozen) ... ok
+test_worker_command_uses_python_source_in_development (__main__.IsolationTest.test_worker_command_uses_python_source_in_development) ... ok
+test_worker_failure_preserves_exit_code_diagnostic (__main__.IsolationTest.test_worker_failure_preserves_exit_code_diagnostic) ... ok
+test_closing_worker_job_terminates_attached_process (__main__.WindowsJobTests.test_closing_worker_job_terminates_attached_process) ... ok
+test_job_attachment_failure_fails_closed_before_tool_runs (__main__.WindowsJobTests.test_job_attachment_failure_fails_closed_before_tool_runs) ... ok
+test_job_rejects_process_after_bootloader_budget (__main__.WindowsJobTests.test_job_rejects_process_after_bootloader_budget) ... ok
+test_worker_job_sets_cpu_memory_and_process_limits (__main__.WindowsJobTests.test_worker_job_sets_cpu_memory_and_process_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 1.891s
+
+OK
+
+=== RUN 2 ===
+test_child_process_is_killed_on_timeout (__main__.IsolationTest.test_child_process_is_killed_on_timeout) ... ???????工具执行超时（1.5 秒），进程 28548 已终止并回收，退出码 1
+ok
+test_external_file_denied (__main__.IsolationTest.test_external_file_denied) ... ok
+test_mid_tool_cancel_kills_worker_quickly (__main__.IsolationTest.test_mid_tool_cancel_kills_worker_quickly) ... ok
+test_precancel_does_not_start_worker (__main__.IsolationTest.test_precancel_does_not_start_worker) ... ok
+test_socket_denied (__main__.IsolationTest.test_socket_denied) ... ok
+test_unknown_tool_and_private_metadata (__main__.IsolationTest.test_unknown_tool_and_private_metadata) ... ok
+test_worker_command_reports_missing_frozen_worker (__main__.IsolationTest.test_worker_command_reports_missing_frozen_worker) ... ok
+test_worker_command_uses_bundled_worker_when_frozen (__main__.IsolationTest.test_worker_command_uses_bundled_worker_when_frozen) ... ok
+test_worker_command_uses_python_source_in_development (__main__.IsolationTest.test_worker_command_uses_python_source_in_development) ... ok
+test_worker_failure_preserves_exit_code_diagnostic (__main__.IsolationTest.test_worker_failure_preserves_exit_code_diagnostic) ... ok
+test_closing_worker_job_terminates_attached_process (__main__.WindowsJobTests.test_closing_worker_job_terminates_attached_process) ... ok
+test_job_attachment_failure_fails_closed_before_tool_runs (__main__.WindowsJobTests.test_job_attachment_failure_fails_closed_before_tool_runs) ... ok
+test_job_rejects_process_after_bootloader_budget (__main__.WindowsJobTests.test_job_rejects_process_after_bootloader_budget) ... ok
+test_worker_job_sets_cpu_memory_and_process_limits (__main__.WindowsJobTests.test_worker_job_sets_cpu_memory_and_process_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 1.899s
+
+OK
+
+=== RUN 3 ===
+test_child_process_is_killed_on_timeout (__main__.IsolationTest.test_child_process_is_killed_on_timeout) ... ???????工具执行超时（1.5 秒），进程 31020 已终止并回收，退出码 1
+ok
+test_external_file_denied (__main__.IsolationTest.test_external_file_denied) ... ok
+test_mid_tool_cancel_kills_worker_quickly (__main__.IsolationTest.test_mid_tool_cancel_kills_worker_quickly) ... ok
+test_precancel_does_not_start_worker (__main__.IsolationTest.test_precancel_does_not_start_worker) ... ok
+test_socket_denied (__main__.IsolationTest.test_socket_denied) ... ok
+test_unknown_tool_and_private_metadata (__main__.IsolationTest.test_unknown_tool_and_private_metadata) ... ok
+test_worker_command_reports_missing_frozen_worker (__main__.IsolationTest.test_worker_command_reports_missing_frozen_worker) ... ok
+test_worker_command_uses_bundled_worker_when_frozen (__main__.IsolationTest.test_worker_command_uses_bundled_worker_when_frozen) ... ok
+test_worker_command_uses_python_source_in_development (__main__.IsolationTest.test_worker_command_uses_python_source_in_development) ... ok
+test_worker_failure_preserves_exit_code_diagnostic (__main__.IsolationTest.test_worker_failure_preserves_exit_code_diagnostic) ... ok
+test_closing_worker_job_terminates_attached_process (__main__.WindowsJobTests.test_closing_worker_job_terminates_attached_process) ... ok
+test_job_attachment_failure_fails_closed_before_tool_runs (__main__.WindowsJobTests.test_job_attachment_failure_fails_closed_before_tool_runs) ... ok
+test_job_rejects_process_after_bootloader_budget (__main__.WindowsJobTests.test_job_rejects_process_after_bootloader_budget) ... ok
+test_worker_job_sets_cpu_memory_and_process_limits (__main__.WindowsJobTests.test_worker_job_sets_cpu_memory_and_process_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 1.885s
+
+OK

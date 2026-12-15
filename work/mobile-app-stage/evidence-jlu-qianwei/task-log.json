@@ -1,0 +1,2051 @@
+{
+  "2_monday_lunch_llm_role": [
+    {
+      "seq": 1,
+      "event_uuid": "9041a0160ff64f6bbb2121f6acb26fea",
+      "at": "2026-12-05T09:56:09.178959+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-07",
+        "start": "敬信教学楼",
+        "now": 700,
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel",
+          "study_d5cdd71ad49a4a2aa25c7f8d760c364b"
+        ],
+        "goal": "逸夫教学楼",
+        "deadline": 800
+      }
+    },
+    {
+      "seq": 2,
+      "event_uuid": "e5d342027cda4a0bbb341993d2c1b44b",
+      "at": "2026-12-05T09:56:09.182073+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 3,
+      "event_uuid": "1d763e5f6fff47ddb504522da5c309e2",
+      "at": "2026-12-05T09:56:10.617274+00:00",
+      "role": "行程管家",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 0,
+        "model": "deepseek-chat",
+        "latency_ms": 1431.81,
+        "prompt_tokens": 286,
+        "completion_tokens": 105,
+        "cost_usd": 0.000193,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 4,
+      "event_uuid": "2d935704c14a4b489acf43f46b6809cc",
+      "at": "2026-12-05T09:56:11.777548+00:00",
+      "role": "校园信息员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 0,
+        "model": "deepseek-chat",
+        "latency_ms": 1156.77,
+        "prompt_tokens": 836,
+        "completion_tokens": 202,
+        "cost_usd": 0.000448,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 5,
+      "event_uuid": "ae7d95e0dfa44f219940e5a63a2227c0",
+      "at": "2026-12-05T09:56:11.780688+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 0,
+        "start": "敬信教学楼",
+        "now": 700,
+        "goal": "逸夫教学楼",
+        "deadline": 800,
+        "tasks": [
+          {
+            "id": "lunch",
+            "label": "吃午饭",
+            "place": "莘子园食堂",
+            "service": 20,
+            "queue": 10,
+            "opens": 660,
+            "closes": 810,
+            "priority": 3,
+            "source": "前卫南区莘子园食堂午餐规划假设 11:00–13:30，核对现场窗口",
+            "required": true
+          },
+          {
+            "id": "print",
+            "label": "打印材料",
+            "place": "经信文印店",
+            "service": 6,
+            "queue": 4,
+            "opens": 480,
+            "closes": 1080,
+            "priority": 2,
+            "source": "校内文印点规划假设 08:00–18:00，含排队估计",
+            "required": true
+          },
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "南苑菜鸟驿站",
+            "service": 5,
+            "queue": 6,
+            "opens": 540,
+            "closes": 1200,
+            "priority": 1,
+            "source": "前卫南区菜鸟驿站规划假设 09:00–20:00，以取件通知为准",
+            "required": false
+          },
+          {
+            "id": "study_d5cdd71ad49a4a2aa25c7f8d760c364b",
+            "label": "复习C语言指针",
+            "place": "鼎新图书馆",
+            "service": 10,
+            "queue": 0,
+            "opens": 0,
+            "closes": 1440,
+            "priority": 2,
+            "kind": "learning",
+            "source": "个人学习任务",
+            "required": false
+          }
+        ],
+        "done": [],
+        "sources": {
+          "schedule": "地探大一典型课表 · 周一第5-6节 程序设计基础(C语言) 13:30-15:10",
+          "tasks": {
+            "lunch": "前卫南区莘子园食堂午餐规划假设 11:00–13:30，核对现场窗口",
+            "print": "校内文印点规划假设 08:00–18:00，含排队估计",
+            "parcel": "前卫南区菜鸟驿站规划假设 09:00–20:00，以取件通知为准",
+            "study_d5cdd71ad49a4a2aa25c7f8d760c364b": "个人学习任务"
+          }
+        },
+        "edges": [
+          [
+            "经信教学楼",
+            "敬信教学楼",
+            5
+          ],
+          [
+            "经信教学楼",
+            "李四光楼",
+            8
+          ],
+          [
+            "经信教学楼",
+            "经信文印店",
+            4
+          ],
+          [
+            "经信教学楼",
+            "莘子园食堂",
+            7
+          ],
+          [
+            "敬信教学楼",
+            "莘子园食堂",
+            6
+          ],
+          [
+            "敬信教学楼",
+            "经信文印店",
+            5
+          ],
+          [
+            "莘子园食堂",
+            "南苑菜鸟驿站",
+            6
+          ],
+          [
+            "莘子园食堂",
+            "湖畔餐厅",
+            5
+          ],
+          [
+            "湖畔餐厅",
+            "逸夫教学楼",
+            7
+          ],
+          [
+            "南苑菜鸟驿站",
+            "逸夫教学楼",
+            9
+          ],
+          [
+            "经信文印店",
+            "南苑菜鸟驿站",
+            7
+          ],
+          [
+            "逸夫教学楼",
+            "李四光楼",
+            10
+          ],
+          [
+            "逸夫教学楼",
+            "鼎新图书馆",
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 6,
+      "event_uuid": "e0a51774bcc040149918705e93ba27e4",
+      "at": "2026-12-05T09:56:11.783440+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 0,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 7,
+      "event_uuid": "4822b43b27844fb8a280b1742f94ca82",
+      "at": "2026-12-05T09:56:11.785909+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 0,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 8,
+      "event_uuid": "6ca2fb8580654875b89f20c12cdbd37c",
+      "at": "2026-12-05T09:56:11.855430+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 0,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "print",
+              "place": "经信文印店",
+              "arrival": 705,
+              "begin": 709,
+              "end": 715
+            },
+            {
+              "id": "lunch",
+              "place": "莘子园食堂",
+              "arrival": 726,
+              "begin": 736,
+              "end": 756
+            },
+            {
+              "id": "study_d5cdd71ad49a4a2aa25c7f8d760c364b",
+              "place": "鼎新图书馆",
+              "arrival": 773,
+              "begin": 773,
+              "end": 783
+            }
+          ],
+          "arrival": 788,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "打印材料：最晚 12:01 开始办理，12:07 办完离开。",
+            "吃午饭：最晚 12:28 开始办理，12:48 办完离开。",
+            "复习C语言指针：最晚 13:05 开始办理，13:15 办完离开。",
+            "本次暂缓取快递，优先满足已选事项及到课时限。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 9,
+      "event_uuid": "7ec6d12bd0a3451292a77e6345f4d401",
+      "at": "2026-12-05T09:56:13.109843+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 0,
+        "model": "deepseek-chat",
+        "latency_ms": 1251.1,
+        "prompt_tokens": 1196,
+        "completion_tokens": 213,
+        "cost_usd": 0.000557,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 10,
+      "event_uuid": "007b3a14de9448a988c3db25a5178484",
+      "at": "2026-12-05T09:56:13.112849+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 0,
+        "recipient": "行程审核员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 11,
+      "event_uuid": "4d9dc4ff0d454996a885208dd80aa0aa",
+      "at": "2026-12-05T09:56:13.115992+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 0,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 12,
+      "event_uuid": "ad77202ab0a643439970abf5d28376e5",
+      "at": "2026-12-05T09:56:14.243481+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 0,
+        "model": "deepseek-chat",
+        "latency_ms": 1059.26,
+        "prompt_tokens": 1235,
+        "completion_tokens": 114,
+        "cost_usd": 0.000459,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 13,
+      "event_uuid": "52ef1ec75e3c47d0b4c0a69c8b94939e",
+      "at": "2026-12-05T09:56:14.246610+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 0,
+        "round": 1
+      }
+    },
+    {
+      "seq": 14,
+      "event_uuid": "967589409a1144319c299f775946a56f",
+      "at": "2026-12-05T09:56:14.249270+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 0,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "print",
+              "place": "经信文印店",
+              "arrival": 705,
+              "begin": 709,
+              "end": 715
+            },
+            {
+              "id": "lunch",
+              "place": "莘子园食堂",
+              "arrival": 726,
+              "begin": 736,
+              "end": 756
+            },
+            {
+              "id": "study_d5cdd71ad49a4a2aa25c7f8d760c364b",
+              "place": "鼎新图书馆",
+              "arrival": 773,
+              "begin": 773,
+              "end": 783
+            }
+          ],
+          "arrival": 788,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "打印材料：最晚 12:01 开始办理，12:07 办完离开。",
+            "吃午饭：最晚 12:28 开始办理，12:48 办完离开。",
+            "复习C语言指针：最晚 13:05 开始办理，13:15 办完离开。",
+            "本次暂缓取快递，优先满足已选事项及到课时限。",
+            "打印材料最晚 12:01 开始办理，12:07 办完离开，请尽早出发避免排队延长。",
+            "吃午饭最晚 12:28 开始办理，12:48 办完离开，注意食堂窗口现场排队情况。",
+            "复习C语言指针最晚 13:05 开始办理，13:15 办完离开，建议控制复习时长以免影响到达。",
+            "取快递为可选任务，本次已暂缓；如后续时间宽裕可另行安排。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 4,
+            "prompt_tokens": 3553,
+            "completion_tokens": 634,
+            "cost": 0.001657,
+            "elapsed_ms": 5067.19
+          }
+        }
+      }
+    }
+  ],
+  "3_monday_queue_spike_replan": [
+    {
+      "seq": 1,
+      "event_uuid": "9041a0160ff64f6bbb2121f6acb26fea",
+      "at": "2026-12-05T09:56:09.178959+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-07",
+        "start": "敬信教学楼",
+        "now": 700,
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel",
+          "study_d5cdd71ad49a4a2aa25c7f8d760c364b"
+        ],
+        "goal": "逸夫教学楼",
+        "deadline": 800
+      }
+    },
+    {
+      "seq": 2,
+      "event_uuid": "e5d342027cda4a0bbb341993d2c1b44b",
+      "at": "2026-12-05T09:56:09.182073+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 3,
+      "event_uuid": "1d763e5f6fff47ddb504522da5c309e2",
+      "at": "2026-12-05T09:56:10.617274+00:00",
+      "role": "行程管家",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 0,
+        "model": "deepseek-chat",
+        "latency_ms": 1431.81,
+        "prompt_tokens": 286,
+        "completion_tokens": 105,
+        "cost_usd": 0.000193,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 4,
+      "event_uuid": "2d935704c14a4b489acf43f46b6809cc",
+      "at": "2026-12-05T09:56:11.777548+00:00",
+      "role": "校园信息员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 0,
+        "model": "deepseek-chat",
+        "latency_ms": 1156.77,
+        "prompt_tokens": 836,
+        "completion_tokens": 202,
+        "cost_usd": 0.000448,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 5,
+      "event_uuid": "ae7d95e0dfa44f219940e5a63a2227c0",
+      "at": "2026-12-05T09:56:11.780688+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 0,
+        "start": "敬信教学楼",
+        "now": 700,
+        "goal": "逸夫教学楼",
+        "deadline": 800,
+        "tasks": [
+          {
+            "id": "lunch",
+            "label": "吃午饭",
+            "place": "莘子园食堂",
+            "service": 20,
+            "queue": 10,
+            "opens": 660,
+            "closes": 810,
+            "priority": 3,
+            "source": "前卫南区莘子园食堂午餐规划假设 11:00–13:30，核对现场窗口",
+            "required": true
+          },
+          {
+            "id": "print",
+            "label": "打印材料",
+            "place": "经信文印店",
+            "service": 6,
+            "queue": 4,
+            "opens": 480,
+            "closes": 1080,
+            "priority": 2,
+            "source": "校内文印点规划假设 08:00–18:00，含排队估计",
+            "required": true
+          },
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "南苑菜鸟驿站",
+            "service": 5,
+            "queue": 6,
+            "opens": 540,
+            "closes": 1200,
+            "priority": 1,
+            "source": "前卫南区菜鸟驿站规划假设 09:00–20:00，以取件通知为准",
+            "required": false
+          },
+          {
+            "id": "study_d5cdd71ad49a4a2aa25c7f8d760c364b",
+            "label": "复习C语言指针",
+            "place": "鼎新图书馆",
+            "service": 10,
+            "queue": 0,
+            "opens": 0,
+            "closes": 1440,
+            "priority": 2,
+            "kind": "learning",
+            "source": "个人学习任务",
+            "required": false
+          }
+        ],
+        "done": [],
+        "sources": {
+          "schedule": "地探大一典型课表 · 周一第5-6节 程序设计基础(C语言) 13:30-15:10",
+          "tasks": {
+            "lunch": "前卫南区莘子园食堂午餐规划假设 11:00–13:30，核对现场窗口",
+            "print": "校内文印点规划假设 08:00–18:00，含排队估计",
+            "parcel": "前卫南区菜鸟驿站规划假设 09:00–20:00，以取件通知为准",
+            "study_d5cdd71ad49a4a2aa25c7f8d760c364b": "个人学习任务"
+          }
+        },
+        "edges": [
+          [
+            "经信教学楼",
+            "敬信教学楼",
+            5
+          ],
+          [
+            "经信教学楼",
+            "李四光楼",
+            8
+          ],
+          [
+            "经信教学楼",
+            "经信文印店",
+            4
+          ],
+          [
+            "经信教学楼",
+            "莘子园食堂",
+            7
+          ],
+          [
+            "敬信教学楼",
+            "莘子园食堂",
+            6
+          ],
+          [
+            "敬信教学楼",
+            "经信文印店",
+            5
+          ],
+          [
+            "莘子园食堂",
+            "南苑菜鸟驿站",
+            6
+          ],
+          [
+            "莘子园食堂",
+            "湖畔餐厅",
+            5
+          ],
+          [
+            "湖畔餐厅",
+            "逸夫教学楼",
+            7
+          ],
+          [
+            "南苑菜鸟驿站",
+            "逸夫教学楼",
+            9
+          ],
+          [
+            "经信文印店",
+            "南苑菜鸟驿站",
+            7
+          ],
+          [
+            "逸夫教学楼",
+            "李四光楼",
+            10
+          ],
+          [
+            "逸夫教学楼",
+            "鼎新图书馆",
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 6,
+      "event_uuid": "e0a51774bcc040149918705e93ba27e4",
+      "at": "2026-12-05T09:56:11.783440+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 0,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 7,
+      "event_uuid": "4822b43b27844fb8a280b1742f94ca82",
+      "at": "2026-12-05T09:56:11.785909+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 0,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 8,
+      "event_uuid": "6ca2fb8580654875b89f20c12cdbd37c",
+      "at": "2026-12-05T09:56:11.855430+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 0,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "print",
+              "place": "经信文印店",
+              "arrival": 705,
+              "begin": 709,
+              "end": 715
+            },
+            {
+              "id": "lunch",
+              "place": "莘子园食堂",
+              "arrival": 726,
+              "begin": 736,
+              "end": 756
+            },
+            {
+              "id": "study_d5cdd71ad49a4a2aa25c7f8d760c364b",
+              "place": "鼎新图书馆",
+              "arrival": 773,
+              "begin": 773,
+              "end": 783
+            }
+          ],
+          "arrival": 788,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "打印材料：最晚 12:01 开始办理，12:07 办完离开。",
+            "吃午饭：最晚 12:28 开始办理，12:48 办完离开。",
+            "复习C语言指针：最晚 13:05 开始办理，13:15 办完离开。",
+            "本次暂缓取快递，优先满足已选事项及到课时限。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 9,
+      "event_uuid": "7ec6d12bd0a3451292a77e6345f4d401",
+      "at": "2026-12-05T09:56:13.109843+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 0,
+        "model": "deepseek-chat",
+        "latency_ms": 1251.1,
+        "prompt_tokens": 1196,
+        "completion_tokens": 213,
+        "cost_usd": 0.000557,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 10,
+      "event_uuid": "007b3a14de9448a988c3db25a5178484",
+      "at": "2026-12-05T09:56:13.112849+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 0,
+        "recipient": "行程审核员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 11,
+      "event_uuid": "4d9dc4ff0d454996a885208dd80aa0aa",
+      "at": "2026-12-05T09:56:13.115992+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 0,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 12,
+      "event_uuid": "ad77202ab0a643439970abf5d28376e5",
+      "at": "2026-12-05T09:56:14.243481+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 0,
+        "model": "deepseek-chat",
+        "latency_ms": 1059.26,
+        "prompt_tokens": 1235,
+        "completion_tokens": 114,
+        "cost_usd": 0.000459,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 13,
+      "event_uuid": "52ef1ec75e3c47d0b4c0a69c8b94939e",
+      "at": "2026-12-05T09:56:14.246610+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 0,
+        "round": 1
+      }
+    },
+    {
+      "seq": 14,
+      "event_uuid": "967589409a1144319c299f775946a56f",
+      "at": "2026-12-05T09:56:14.249270+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 0,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "print",
+              "place": "经信文印店",
+              "arrival": 705,
+              "begin": 709,
+              "end": 715
+            },
+            {
+              "id": "lunch",
+              "place": "莘子园食堂",
+              "arrival": 726,
+              "begin": 736,
+              "end": 756
+            },
+            {
+              "id": "study_d5cdd71ad49a4a2aa25c7f8d760c364b",
+              "place": "鼎新图书馆",
+              "arrival": 773,
+              "begin": 773,
+              "end": 783
+            }
+          ],
+          "arrival": 788,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "打印材料：最晚 12:01 开始办理，12:07 办完离开。",
+            "吃午饭：最晚 12:28 开始办理，12:48 办完离开。",
+            "复习C语言指针：最晚 13:05 开始办理，13:15 办完离开。",
+            "本次暂缓取快递，优先满足已选事项及到课时限。",
+            "打印材料最晚 12:01 开始办理，12:07 办完离开，请尽早出发避免排队延长。",
+            "吃午饭最晚 12:28 开始办理，12:48 办完离开，注意食堂窗口现场排队情况。",
+            "复习C语言指针最晚 13:05 开始办理，13:15 办完离开，建议控制复习时长以免影响到达。",
+            "取快递为可选任务，本次已暂缓；如后续时间宽裕可另行安排。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 4,
+            "prompt_tokens": 3553,
+            "completion_tokens": 634,
+            "cost": 0.001657,
+            "elapsed_ms": 5067.19
+          }
+        }
+      }
+    },
+    {
+      "seq": 15,
+      "event_uuid": "7dd50d2de1f447ea8047343f30d75563",
+      "at": "2026-12-05T09:56:16.661756+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "南苑菜鸟驿站",
+        "now": 758,
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "queues": {
+          "parcel": 35
+        }
+      }
+    },
+    {
+      "seq": 16,
+      "event_uuid": "8be11f49bb5141b5a9237863ecb2c66a",
+      "at": "2026-12-05T09:56:16.664656+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 17,
+      "event_uuid": "f9214c17d69b4dc28667633cc4a1e3e8",
+      "at": "2026-12-05T09:56:17.423025+00:00",
+      "role": "行程管家",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 754.98,
+        "prompt_tokens": 288,
+        "completion_tokens": 96,
+        "cost_usd": 0.000183,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 18,
+      "event_uuid": "74af9d8d06524818a9a4713817480222",
+      "at": "2026-12-05T09:56:18.421438+00:00",
+      "role": "校园信息员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 995.14,
+        "prompt_tokens": 669,
+        "completion_tokens": 124,
+        "cost_usd": 0.000317,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 19,
+      "event_uuid": "d7222a385cb94ebfb7c8ec3a21cdc4bc",
+      "at": "2026-12-05T09:56:18.424555+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "南苑菜鸟驿站",
+        "now": 758,
+        "goal": "逸夫教学楼",
+        "deadline": 800,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "南苑菜鸟驿站",
+            "service": 5,
+            "queue": 35,
+            "opens": 540,
+            "closes": 1200,
+            "priority": 1,
+            "source": "前卫南区菜鸟驿站规划假设 09:00–20:00，以取件通知为准",
+            "required": false
+          },
+          {
+            "id": "study_d5cdd71ad49a4a2aa25c7f8d760c364b",
+            "label": "复习C语言指针",
+            "place": "鼎新图书馆",
+            "service": 10,
+            "queue": 0,
+            "opens": 0,
+            "closes": 1440,
+            "priority": 2,
+            "kind": "learning",
+            "source": "个人学习任务",
+            "required": false
+          }
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "sources": {
+          "schedule": "地探大一典型课表 · 周一第5-6节 程序设计基础(C语言) 13:30-15:10",
+          "tasks": {
+            "lunch": "前卫南区莘子园食堂午餐规划假设 11:00–13:30，核对现场窗口",
+            "print": "校内文印点规划假设 08:00–18:00，含排队估计",
+            "parcel": "本次行程现场更新",
+            "study_d5cdd71ad49a4a2aa25c7f8d760c364b": "个人学习任务"
+          }
+        },
+        "edges": [
+          [
+            "经信教学楼",
+            "敬信教学楼",
+            5
+          ],
+          [
+            "经信教学楼",
+            "李四光楼",
+            8
+          ],
+          [
+            "经信教学楼",
+            "经信文印店",
+            4
+          ],
+          [
+            "经信教学楼",
+            "莘子园食堂",
+            7
+          ],
+          [
+            "敬信教学楼",
+            "莘子园食堂",
+            6
+          ],
+          [
+            "敬信教学楼",
+            "经信文印店",
+            5
+          ],
+          [
+            "莘子园食堂",
+            "南苑菜鸟驿站",
+            6
+          ],
+          [
+            "莘子园食堂",
+            "湖畔餐厅",
+            5
+          ],
+          [
+            "湖畔餐厅",
+            "逸夫教学楼",
+            7
+          ],
+          [
+            "南苑菜鸟驿站",
+            "逸夫教学楼",
+            9
+          ],
+          [
+            "经信文印店",
+            "南苑菜鸟驿站",
+            7
+          ],
+          [
+            "逸夫教学楼",
+            "李四光楼",
+            10
+          ],
+          [
+            "逸夫教学楼",
+            "鼎新图书馆",
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 20,
+      "event_uuid": "7e915cc1042b4f48b383c196ee3d9a80",
+      "at": "2026-12-05T09:56:18.427496+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 21,
+      "event_uuid": "30ae2387886046bcb3c6c21a090d18ae",
+      "at": "2026-12-05T09:56:18.430150+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 22,
+      "event_uuid": "67ae8bde3d2c46ccb7f71781ade29716",
+      "at": "2026-12-05T09:56:18.495750+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "study_d5cdd71ad49a4a2aa25c7f8d760c364b",
+              "place": "鼎新图书馆",
+              "arrival": 772,
+              "begin": 772,
+              "end": 782
+            }
+          ],
+          "arrival": 787,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "复习C语言指针：最晚 13:05 开始办理，13:15 办完离开。",
+            "建议推迟取快递。从南苑菜鸟驿站最晚 12:51 离开；如要办理，最晚 12:46 开始。预计需排队 35 分钟。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 23,
+      "event_uuid": "ecedb238db8d404d85367781b50a6793",
+      "at": "2026-12-05T09:56:19.566939+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1067.74,
+        "prompt_tokens": 867,
+        "completion_tokens": 137,
+        "cost_usd": 0.000385,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 24,
+      "event_uuid": "46fa0c0f004a4b5b989e22224aa02878",
+      "at": "2026-12-05T09:56:19.570565+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 25,
+      "event_uuid": "af45be2df37c4732b766bdcd4e4311f5",
+      "at": "2026-12-05T09:56:19.573384+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 26,
+      "event_uuid": "1d13e72d46d741cf9dfdd62d3ae6a912",
+      "at": "2026-12-05T09:56:20.428704+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 792.68,
+        "prompt_tokens": 934,
+        "completion_tokens": 100,
+        "cost_usd": 0.000362,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 27,
+      "event_uuid": "00496b04125f4a38b88ab2f93e14cbcd",
+      "at": "2026-12-05T09:56:20.431436+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 1
+      }
+    },
+    {
+      "seq": 28,
+      "event_uuid": "4e2a14404bdd40798506c31a49afe2b4",
+      "at": "2026-12-05T09:56:20.434072+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "study_d5cdd71ad49a4a2aa25c7f8d760c364b",
+              "place": "鼎新图书馆",
+              "arrival": 772,
+              "begin": 772,
+              "end": 782
+            }
+          ],
+          "arrival": 787,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "复习C语言指针：最晚 13:05 开始办理，13:15 办完离开。",
+            "建议推迟取快递。从南苑菜鸟驿站最晚 12:51 离开；如要办理，最晚 12:46 开始。预计需排队 35 分钟。",
+            "取快递排队35分钟加服务5分钟共40分钟，若在起点办理将无法在截止前到达逸夫教学楼，故按计划跳过。",
+            "如需取快递，可参考 plan 建议：从南苑菜鸟驿站最晚12:51离开，如要办理最晚12:46开始。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 4,
+            "prompt_tokens": 2758,
+            "completion_tokens": 457,
+            "cost": 0.001247,
+            "elapsed_ms": 3769.38
+          }
+        }
+      }
+    }
+  ],
+  "4_tuesday_20min_break_infeasible": [
+    {
+      "seq": 29,
+      "event_uuid": "519b448e8c57478bb807a070efd6373a",
+      "at": "2026-12-05T09:56:22.643809+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-08",
+        "start": "敬信教学楼",
+        "now": 580,
+        "required": [
+          "print"
+        ],
+        "optional": [],
+        "goal": "经信教学楼",
+        "deadline": 595
+      }
+    },
+    {
+      "seq": 30,
+      "event_uuid": "3b76e37b4d60449fa1487311c25d4799",
+      "at": "2026-12-05T09:56:22.646562+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 31,
+      "event_uuid": "66925db76d7343ef971440e65b2b2bdc",
+      "at": "2026-12-05T09:56:23.384607+00:00",
+      "role": "行程管家",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 0,
+        "model": "deepseek-chat",
+        "latency_ms": 734.74,
+        "prompt_tokens": 286,
+        "completion_tokens": 92,
+        "cost_usd": 0.000178,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 32,
+      "event_uuid": "96179962aec54ec2bd3e95bb61222e68",
+      "at": "2026-12-05T09:56:24.431025+00:00",
+      "role": "校园信息员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 0,
+        "model": "deepseek-chat",
+        "latency_ms": 1042.88,
+        "prompt_tokens": 566,
+        "completion_tokens": 109,
+        "cost_usd": 0.000273,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 33,
+      "event_uuid": "749d2058d6ce4572a04c5c68ea9706cd",
+      "at": "2026-12-05T09:56:24.433730+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 0,
+        "start": "敬信教学楼",
+        "now": 580,
+        "goal": "经信教学楼",
+        "deadline": 595,
+        "tasks": [
+          {
+            "id": "print",
+            "label": "打印材料",
+            "place": "经信文印店",
+            "service": 6,
+            "queue": 10,
+            "opens": 480,
+            "closes": 1080,
+            "priority": 2,
+            "source": "校内文印点规划假设 08:00–18:00，含排队估计",
+            "required": true
+          }
+        ],
+        "done": [],
+        "sources": {
+          "schedule": "地探大一典型课表 · 周二第3-4节 线性代数 10:00-11:40",
+          "tasks": {
+            "print": "周二上午大课间打印高峰实况通知（前卫南区经信文印店）"
+          }
+        },
+        "edges": [
+          [
+            "经信教学楼",
+            "敬信教学楼",
+            5
+          ],
+          [
+            "经信教学楼",
+            "李四光楼",
+            8
+          ],
+          [
+            "经信教学楼",
+            "经信文印店",
+            4
+          ],
+          [
+            "经信教学楼",
+            "莘子园食堂",
+            7
+          ],
+          [
+            "敬信教学楼",
+            "莘子园食堂",
+            6
+          ],
+          [
+            "敬信教学楼",
+            "经信文印店",
+            5
+          ],
+          [
+            "莘子园食堂",
+            "南苑菜鸟驿站",
+            6
+          ],
+          [
+            "莘子园食堂",
+            "湖畔餐厅",
+            5
+          ],
+          [
+            "湖畔餐厅",
+            "逸夫教学楼",
+            7
+          ],
+          [
+            "南苑菜鸟驿站",
+            "逸夫教学楼",
+            9
+          ],
+          [
+            "经信文印店",
+            "南苑菜鸟驿站",
+            7
+          ],
+          [
+            "逸夫教学楼",
+            "李四光楼",
+            10
+          ],
+          [
+            "逸夫教学楼",
+            "鼎新图书馆",
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 34,
+      "event_uuid": "989c43b58c984f4e9343584b2499fe56",
+      "at": "2026-12-05T09:56:24.436473+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 0,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 35,
+      "event_uuid": "61189f7b8ad7497c8c056ca81db569e8",
+      "at": "2026-12-05T09:56:24.439153+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 0,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 36,
+      "event_uuid": "0b0c70b3687f4e6bbae6b77d16163db3",
+      "at": "2026-12-05T09:56:24.502009+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 0,
+        "candidate": {
+          "status": "handoff",
+          "reason": "仅完成“打印材料”也要 10:05 才到课。请确认该事项或到达要求。",
+          "stops": [],
+          "arrival": null,
+          "skipped": [
+            "print"
+          ],
+          "advice": []
+        }
+      }
+    },
+    {
+      "seq": 37,
+      "event_uuid": "9ac4630198384e0ca7e9125e618a1776",
+      "at": "2026-12-05T09:56:25.921502+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 0,
+        "model": "deepseek-chat",
+        "latency_ms": 1416.51,
+        "prompt_tokens": 665,
+        "completion_tokens": 154,
+        "cost_usd": 0.000349,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 38,
+      "event_uuid": "946511776f58499bb48d68a3fb7ee52e",
+      "at": "2026-12-05T09:56:25.924264+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 0,
+        "recipient": "行程审核员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 39,
+      "event_uuid": "bc366365d5294cc0b981c24c3bbc4138",
+      "at": "2026-12-05T09:56:25.927030+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 0,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 40,
+      "event_uuid": "1b22d4255ab24ad5ace9d55fa06a68d7",
+      "at": "2026-12-05T09:56:26.879520+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 0,
+        "model": "deepseek-chat",
+        "latency_ms": 889.87,
+        "prompt_tokens": 707,
+        "completion_tokens": 86,
+        "cost_usd": 0.000285,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 41,
+      "event_uuid": "30894545b41a4233adec96dbe51d7265",
+      "at": "2026-12-05T09:56:26.882410+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 0,
+        "round": 1,
+        "verdict": "pass"
+      }
+    },
+    {
+      "seq": 42,
+      "event_uuid": "6b18c0cde8b0427fa498501985df71b2",
+      "at": "2026-12-05T09:56:26.884905+00:00",
+      "role": "行程管家",
+      "event": "转人工",
+      "detail": {
+        "revision": 0,
+        "result": {
+          "status": "handoff",
+          "reason": "仅完成“打印材料”也要 10:05 才到课。请确认该事项或到达要求。",
+          "stops": [],
+          "arrival": null,
+          "skipped": [
+            "print"
+          ],
+          "advice": [
+            "请确认“打印材料”是否必须在本时段完成，或放宽到达经信教学楼的时间要求。",
+            "若打印可延后，建议先按时到达经信教学楼，另择开放窗口（08:00–18:00）内完成打印。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 4,
+            "prompt_tokens": 2224,
+            "completion_tokens": 441,
+            "cost": 0.001085,
+            "elapsed_ms": 4238.24
+          }
+        }
+      }
+    }
+  ],
+  "5_wednesday_fault_rework": [
+    {
+      "seq": 43,
+      "event_uuid": "bc5f22762f24485c9248c23b2d5c0676",
+      "at": "2026-12-05T09:56:26.888768+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-09",
+        "start": "逸夫教学楼",
+        "now": 700,
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "李四光楼",
+        "deadline": 800
+      }
+    },
+    {
+      "seq": 44,
+      "event_uuid": "3bf6f3f21ed84298a3b82bb346068464",
+      "at": "2026-12-05T09:56:26.891059+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 45,
+      "event_uuid": "e4c5584626604b01b4f30a0f26d21fdf",
+      "at": "2026-12-05T09:56:27.761492+00:00",
+      "role": "行程管家",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 0,
+        "model": "deepseek-chat",
+        "latency_ms": 867.04,
+        "prompt_tokens": 287,
+        "completion_tokens": 100,
+        "cost_usd": 0.000187,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 46,
+      "event_uuid": "d030e6cf71054be0851c8596e6087722",
+      "at": "2026-12-05T09:56:28.689838+00:00",
+      "role": "校园信息员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 0,
+        "model": "deepseek-chat",
+        "latency_ms": 925.01,
+        "prompt_tokens": 741,
+        "completion_tokens": 148,
+        "cost_usd": 0.000363,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 47,
+      "event_uuid": "ba61cfbcc4684f69a5cd49b78af02d89",
+      "at": "2026-12-05T09:56:28.692555+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 0,
+        "start": "逸夫教学楼",
+        "now": 700,
+        "goal": "李四光楼",
+        "deadline": 800,
+        "tasks": [
+          {
+            "id": "lunch",
+            "label": "吃午饭",
+            "place": "莘子园食堂",
+            "service": 20,
+            "queue": 10,
+            "opens": 660,
+            "closes": 810,
+            "priority": 3,
+            "source": "前卫南区莘子园食堂午餐规划假设 11:00–13:30，核对现场窗口",
+            "required": true
+          },
+          {
+            "id": "print",
+            "label": "打印材料",
+            "place": "经信文印店",
+            "service": 6,
+            "queue": 4,
+            "opens": 480,
+            "closes": 1080,
+            "priority": 2,
+            "source": "校内文印点规划假设 08:00–18:00，含排队估计",
+            "required": true
+          },
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "南苑菜鸟驿站",
+            "service": 5,
+            "queue": 6,
+            "opens": 540,
+            "closes": 1200,
+            "priority": 1,
+            "source": "前卫南区菜鸟驿站规划假设 09:00–20:00，以取件通知为准",
+            "required": false
+          }
+        ],
+        "done": [],
+        "sources": {
+          "schedule": "地探大一典型课表 · 周三第5-6节 普通地质学(标本实验) 13:30-15:10",
+          "tasks": {
+            "lunch": "前卫南区莘子园食堂午餐规划假设 11:00–13:30，核对现场窗口",
+            "print": "校内文印点规划假设 08:00–18:00，含排队估计",
+            "parcel": "前卫南区菜鸟驿站规划假设 09:00–20:00，以取件通知为准"
+          }
+        },
+        "edges": [
+          [
+            "经信教学楼",
+            "敬信教学楼",
+            5
+          ],
+          [
+            "经信教学楼",
+            "李四光楼",
+            8
+          ],
+          [
+            "经信教学楼",
+            "经信文印店",
+            4
+          ],
+          [
+            "经信教学楼",
+            "莘子园食堂",
+            7
+          ],
+          [
+            "敬信教学楼",
+            "莘子园食堂",
+            6
+          ],
+          [
+            "敬信教学楼",
+            "经信文印店",
+            5
+          ],
+          [
+            "莘子园食堂",
+            "南苑菜鸟驿站",
+            6
+          ],
+          [
+            "莘子园食堂",
+            "湖畔餐厅",
+            5
+          ],
+          [
+            "湖畔餐厅",
+            "逸夫教学楼",
+            7
+          ],
+          [
+            "南苑菜鸟驿站",
+            "逸夫教学楼",
+            9
+          ],
+          [
+            "经信文印店",
+            "南苑菜鸟驿站",
+            7
+          ],
+          [
+            "逸夫教学楼",
+            "李四光楼",
+            10
+          ],
+          [
+            "逸夫教学楼",
+            "鼎新图书馆",
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 48,
+      "event_uuid": "e83be9a8c7f34b37b1d9f1e505112d06",
+      "at": "2026-12-05T09:56:28.695302+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 0,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 49,
+      "event_uuid": "257035ba50a047899268c099167af3d2",
+      "at": "2026-12-05T09:56:28.698010+00:00",
+      "role": "路线规划员",
+      "event": "固定测试故障",
+      "detail": {
+        "revision": 0,
+        "detail": "本轮向规划工具提供遗漏排队时长的输入"
+      }
+    },
+    {
+      "seq": 50,
+      "event_uuid": "47d42d80e04a49529aee47e8e0d2b4b1",
+      "at": "2026-12-05T09:56:28.700723+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 0,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 51,
+      "event_uuid": "32e6bffb6d0b42afb7888238065ea8ad",
+      "at": "2026-12-05T09:56:28.767296+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 0,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "莘子园食堂",
+              "arrival": 712,
+              "begin": 712,
+              "end": 732
+            },
+            {
+              "id": "parcel",
+              "place": "南苑菜鸟驿站",
+              "arrival": 738,
+              "begin": 738,
+              "end": 743
+            },
+            {
+              "id": "print",
+              "place": "经信文印店",
+              "arrival": 750,
+              "begin": 750,
+              "end": 756
+            }
+          ],
+          "arrival": 768,
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:24 开始办理，12:44 办完离开。",
+            "取快递：最晚 12:50 开始办理，12:55 办完离开。",
+            "打印材料：最晚 13:02 开始办理，13:08 办完离开。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 52,
+      "event_uuid": "c738520570bb408484dca445c1b5be8a",
+      "at": "2026-12-05T09:56:30.123933+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 0,
+        "model": "deepseek-chat",
+        "latency_ms": 1353.42,
+        "prompt_tokens": 1030,
+        "completion_tokens": 162,
+        "cost_usd": 0.000456,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 53,
+      "event_uuid": "e411dd58d46247d5a227cb9097b9dea7",
+      "at": "2026-12-05T09:56:30.126963+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 0,
+        "recipient": "行程审核员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 54,
+      "event_uuid": "c27ef144d01d4f658ee8762ceae83ee6",
+      "at": "2026-12-05T09:56:30.129540+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 0,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 55,
+      "event_uuid": "8768a1b9768246ef8d039344f195f736",
+      "at": "2026-12-05T09:56:31.122661+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 0,
+        "model": "deepseek-chat",
+        "latency_ms": 930.68,
+        "prompt_tokens": 1207,
+        "completion_tokens": 171,
+        "cost_usd": 0.000514,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 56,
+      "event_uuid": "7d1f2bd67b3f4b859f93ebda4eba6bd3",
+      "at": "2026-12-05T09:56:31.125480+00:00",
+      "role": "行程审核员",
+      "event": "审核退回",
+      "detail": {
+        "revision": 0,
+        "round": 1,
+        "issues": [
+          "“吃午饭”时间不符；计入步行、开门、排队 10 分钟和办理后，应 11:52 到达、12:02 开始、12:22 办完。",
+          "“取快递”时间不符；计入步行、开门、排队 6 分钟和办理后，应 12:28 到达、12:34 开始、12:39 办完。",
+          "“打印材料”时间不符；计入步行、开门、排队 4 分钟和办理后，应 12:46 到达、12:50 开始、12:56 办完。",
+          "终点到达时刻应为 13:08。",
+          "“吃午饭”时间不符：应为 11:52 到达、12:02 开始、12:22 办完。",
+          "“取快递”时间不符：应为 12:28 到达、12:34 开始、12:39 办完。",
+          "“打印材料”时间不符：应为 12:46 到达、12:50 开始、12:56 办完。",
+          "终点到达时刻应为 13:08，而非候选行程中的 12:48。"
+        ]
+      }
+    },
+    {
+      "seq": 57,
+      "event_uuid": "ec0f2d44d30040028257da746cfa6648",
+      "at": "2026-12-05T09:56:31.128183+00:00",
+      "role": "行程管家",
+      "event": "要求返工",
+      "detail": {
+        "revision": 0,
+        "issues": [
+          "“吃午饭”时间不符；计入步行、开门、排队 10 分钟和办理后，应 11:52 到达、12:02 开始、12:22 办完。",
+          "“取快递”时间不符；计入步行、开门、排队 6 分钟和办理后，应 12:28 到达、12:34 开始、12:39 办完。",
+          "“打印材料”时间不符；计入步行、开门、排队 4 分钟和办理后，应 12:46 到达、12:50 开始、12:56 办完。",
+          "终点到达时刻应为 13:08。",
+          "“吃午饭”时间不符：应为 11:52 到达、12:02 开始、12:22 办完。",
+          "“取快递”时间不符：应为 12:28 到达、12:34 开始、12:39 办完。",
+          "“打印材料”时间不符：应为 12:46 到达、12:50 开始、12:56 办完。",
+          "终点到达时刻应为 13:08，而非候选行程中的 12:48。"
+        ],
+        "recipient": "路线规划员"
+      }
+    },
+    {
+      "seq": 58,
+      "event_uuid": "8170e242b26d41ec8bc1a88ac41096ea",
+      "at": "2026-12-05T09:56:31.131072+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 0,
+        "recipient": "路线规划员",
+        "round": 2
+      }
+    },
+    {
+      "seq": 59,
+      "event_uuid": "23dc1aff34c049c697e7f8f6be54fa50",
+      "at": "2026-12-05T09:56:31.133977+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 0,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 60,
+      "event_uuid": "350c5954129042558813138405e5a0b2",
+      "at": "2026-12-05T09:56:31.194706+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 0,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "莘子园食堂",
+              "arrival": 712,
+              "begin": 722,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "南苑菜鸟驿站",
+              "arrival": 748,
+              "begin": 754,
+              "end": 759
+            },
+            {
+              "id": "print",
+              "place": "经信文印店",
+              "arrival": 766,
+              "begin": 770,
+              "end": 776
+            }
+          ],
+          "arrival": 788,
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:14 开始办理，12:34 办完离开。",
+            "取快递：最晚 12:46 开始办理，12:51 办完离开。",
+            "打印材料：最晚 13:02 开始办理，13:08 办完离开。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 61,
+      "event_uuid": "2c487a8110294834a33a0e2939c7529e",
+      "at": "2026-12-05T09:56:32.884501+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 0,
+        "model": "deepseek-chat",
+        "latency_ms": 1686.46,
+        "prompt_tokens": 1282,
+        "completion_tokens": 315,
+        "cost_usd": 0.000693,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 62,
+      "event_uuid": "e9d7235e83d84831ba554a93fdd60e6e",
+      "at": "2026-12-05T09:56:32.887446+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 0,
+        "recipient": "行程审核员",
+        "round": 2
+      }
+    },
+    {
+      "seq": 63,
+      "event_uuid": "1c99ff73edd9422987116e09cb0f4ac6",
+      "at": "2026-12-05T09:56:32.890172+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 0,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 64,
+      "event_uuid": "9b0fb28a6817456e9ef9320f2a3ced24",
+      "at": "2026-12-05T09:56:33.820069+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 0,
+        "model": "deepseek-chat",
+        "latency_ms": 867.35,
+        "prompt_tokens": 1137,
+        "completion_tokens": 107,
+        "cost_usd": 0.000425,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 65,
+      "event_uuid": "8eb92074437545c29a799078a7367fb5",
+      "at": "2026-12-05T09:56:33.822802+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 0,
+        "round": 2
+      }
+    },
+    {
+      "seq": 66,
+      "event_uuid": "ea2296bd3a29448ca69d52ff0391dd07",
+      "at": "2026-12-05T09:56:33.825476+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 0,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "莘子园食堂",
+              "arrival": 712,
+              "begin": 722,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "南苑菜鸟驿站",
+              "arrival": 748,
+              "begin": 754,
+              "end": 759
+            },
+            {
+              "id": "print",
+              "place": "经信文印店",
+              "arrival": 766,
+              "begin": 770,
+              "end": 776
+            }
+          ],
+          "arrival": 788,
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:14 开始办理，12:34 办完离开。",
+            "取快递：最晚 12:46 开始办理，12:51 办完离开。",
+            "打印材料：最晚 13:02 开始办理，13:08 办完离开。",
+            "午饭窗口 11:00–13:30 较紧，工具建议最晚 12:14 开始办理、12:34 办完离开，请优先保障午饭。",
+            "取快递为可选任务，工具已将其纳入且未跳过；若现场排队明显超出估计，可考虑放弃取快递以留出缓冲。",
+            "打印材料为必办，工具建议最晚 13:02 开始办理、13:08 办完离开，请留意文印店排队情况。",
+            "全程终点为李四光楼，工具预计 13:08 到达，晚于 13:00 截止时间，请提前确认是否可接受或需压缩可选任务。"
+          ],
+          "metrics": {
+            "tool_calls": 4,
+            "rounds": 2,
+            "model_calls": 6,
+            "prompt_tokens": 5684,
+            "completion_tokens": 1003,
+            "cost": 0.002638,
+            "elapsed_ms": 6934.34
+          }
+        }
+      }
+    }
+  ]
+}

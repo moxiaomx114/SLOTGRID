@@ -1,0 +1,12 @@
+{
+  "name": "lan-pinned-fetch",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.ts",
+  "react-native": "src/index.ts",
+  "browser": "src/index.web.ts",
+  "types": "src/index.ts",
+  "peerDependencies": {
+    "expo": "*"
+  }
+}

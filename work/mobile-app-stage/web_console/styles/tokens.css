@@ -1,0 +1,118 @@
+@font-face {
+  font-family: "Saira";
+  src: url("../fonts/Saira.ttf") format("truetype");
+  font-style: normal;
+  font-stretch: 50% 125%;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root,
+[data-theme="day"] {
+  color-scheme: light;
+  --sg-canvas: #f0f0ec;
+  --sg-panel: #ffffff;
+  --sg-recess: #e4e5df;
+  --sg-elevated: #d7d8d1;
+  --sg-ink: #141517;
+  --sg-ink-2: #4f5351;
+  --sg-ink-3: #707570;
+  --sg-text-muted: #5e635e;
+  --sg-line: rgba(20, 21, 23, 0.18);
+  --sg-line-strong: rgba(20, 21, 23, 0.42);
+  --sg-focus: #164aa4;
+  --sg-signal: #fffa00;
+  --sg-on-signal: #141517;
+  --sg-trace: #141517;
+  --sg-warm: #e5be01;
+  --sg-ok: #147353;
+  --sg-ok-soft: rgba(20, 115, 83, 0.12);
+  --sg-warn: #a66b00;
+  --sg-warn-soft: rgba(166, 107, 0, 0.15);
+  --sg-alert: #b3261e;
+  --sg-alert-soft: rgba(179, 38, 30, 0.12);
+  --sg-danger: #b3261e;
+  --sg-on-danger: #ffffff;
+  --sg-cmd-bg: #141517;
+  --sg-cmd-surface: #24272b;
+  --sg-cmd-ink: #f4f4ee;
+  --sg-cmd-muted: #aeb3b2;
+  --sg-cmd-line: rgba(244, 244, 238, 0.18);
+  --sg-scrim: rgba(20, 21, 23, 0.72);
+  --sg-ruler: rgba(20, 21, 23, 0.16);
+}
+
+[data-theme="night"] {
+  color-scheme: dark;
+  --sg-canvas: #111416;
+  --sg-panel: #1b1f22;
+  --sg-recess: #0b0e10;
+  --sg-elevated: #272c31;
+  --sg-ink: #f0f1eb;
+  --sg-ink-2: #b2b8b7;
+  --sg-ink-3: #858d8d;
+  --sg-text-muted: #a4abaa;
+  --sg-line: rgba(240, 241, 235, 0.16);
+  --sg-line-strong: rgba(240, 241, 235, 0.42);
+  --sg-focus: #fffa00;
+  --sg-signal: #fffa00;
+  --sg-on-signal: #141517;
+  --sg-trace: #fffa00;
+  --sg-warm: #e5be01;
+  --sg-ok: #5bd4aa;
+  --sg-ok-soft: rgba(91, 212, 170, 0.15);
+  --sg-warn: #f0b429;
+  --sg-warn-soft: rgba(240, 180, 41, 0.17);
+  --sg-alert: #ff8268;
+  --sg-alert-soft: rgba(255, 130, 104, 0.16);
+  --sg-danger: #ff8268;
+  --sg-on-danger: #141517;
+  --sg-cmd-bg: #090b0d;
+  --sg-cmd-surface: #1b2024;
+  --sg-cmd-ink: #f5f5ef;
+  --sg-cmd-muted: #a1a9aa;
+  --sg-cmd-line: rgba(245, 245, 239, 0.16);
+  --sg-scrim: rgba(0, 0, 0, 0.78);
+  --sg-ruler: rgba(240, 241, 235, 0.16);
+}
+
+:root {
+  --sg-font-ui: "Saira", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", sans-serif;
+  --sg-font-body: "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  --sg-font-mono: "Saira", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --sg-cut-xs: 5px;
+  --sg-cut-sm: 7px;
+  --sg-cut-md: 10px;
+  --sg-cut-lg: 14px;
+  --sg-cut-xs-shape: polygon(0 0, 100% 0, 100% calc(100% - var(--sg-cut-xs)), calc(100% - var(--sg-cut-xs)) 100%, 0 100%);
+  --sg-cut-sm-shape: polygon(0 0, 100% 0, 100% calc(100% - var(--sg-cut-sm)), calc(100% - var(--sg-cut-sm)) 100%, 0 100%);
+  --sg-cut-md-shape: polygon(0 0, 100% 0, 100% calc(100% - var(--sg-cut-md)), calc(100% - var(--sg-cut-md)) 100%, 0 100%);
+  --sg-cut-lg-shape: polygon(0 0, 100% 0, 100% calc(100% - var(--sg-cut-lg)), calc(100% - var(--sg-cut-lg)) 100%, 0 100%);
+  --sg-cut-md-top-shape: polygon(0 0, calc(100% - var(--sg-cut-md)) 0, 100% var(--sg-cut-md), 100% 100%, 0 100%);
+  --ef-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --ef-mech: cubic-bezier(0.7, 0, 0.2, 1);
+  --ef-ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ef-dur-press: 100ms;
+  --ef-dur-micro: 160ms;
+  --ef-dur-view: 280ms;
+  --ef-dur-shell: 220ms;
+
+  /* Compatibility aliases retained for the existing L1–L5 views. */
+  --paper: var(--sg-canvas);
+  --board: var(--sg-panel);
+  --ink: var(--sg-ink);
+  --muted: var(--sg-text-muted);
+  --line: var(--sg-line-strong);
+  --yellow: #fffa00;
+  --signal: var(--sg-signal);
+  --warm-yellow: #e5be01;
+  --blue: #245b9b;
+  --ok: var(--sg-ok);
+  --danger: var(--sg-danger);
+  --mono: var(--sg-font-mono);
+  --cell: 12px;
+  --gap: 16px;
+}
+
+html[data-theme="day"] { --yellow: #fffa00; }
+html[data-theme="night"] { --yellow: #fffa00; }

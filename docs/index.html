@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN" data-ark-theme="endfield" data-ark-depth="complex">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="SLOTGRID 时隙协议，按课表、校园通勤和休息时段排任务。Android 离线可用，可选 AI 规划与电脑 USB 同步。">
+  <title>SLOTGRID 时隙协议 · 校园排程</title>
+  <link rel="stylesheet" href="./assets/endfield-site.css">
+  <script defer src="./assets/endfield-site.js"></script>
+</head>
+<body id="top" data-page="home">
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="topbar">
+    <div class="wrap bar-inner">
+      <a class="brand" href="./index.html" aria-label="SLOTGRID 首页">
+        <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true"><path d="M3 3H25L33 11V33H11L3 25Z" stroke="currentColor" stroke-width="3" fill="none"/>
+      <path d="M18 5L31 18L18 31L5 18Z" fill="currentColor"/>
+      <path d="M18 13L23 18L18 23L13 18Z" fill="var(--logo-core, #FFFA00)"/></svg>
+        SLOTGRID
+      </a>
+      <nav class="tabs" aria-label="主导航">
+        <a href="./index.html" data-page-link="home">首页概览</a>
+        <a href="./guide.html" data-page-link="guide">使用指南</a>
+      </nav>
+      <div class="utilities">
+        <button id="theme" type="button" aria-label="切换到夜间模式">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path class="moon" d="M21 15A10 10 0 0 1 9 2a10.3 10.3 0 1 0 12 13Z"/>
+            <g class="sun"><circle cx="12" cy="12" r="5"/><path stroke="currentColor" stroke-width="2" d="M12 1V5M12 19V23M1 12H5M19 12H23M4 4L7 7M17 17L20 20M4 20L7 17M17 7L20 4"/></g>
+          </svg>
+          <span>夜间</span>
+        </button>
+        <a class="repo" href="#repository" data-github>GitHub
+          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M3 3H13V13" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </a>
+        <button type="button" class="menu" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false" aria-label="打开菜单">
+          <svg width="23" height="20" viewBox="0 0 24 18" aria-hidden="true"><path d="M1 2H23M1 9H23M7 16H23" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <dialog id="drawer" aria-label="站点菜单">
+    <button class="close" type="button" data-close>关闭 ×</button>
+    <nav aria-label="移动导航">
+      <a href="./index.html" data-page-link="home">首页概览</a>
+      <a href="./guide.html" data-page-link="guide">使用指南</a>
+      <a href="#repository" data-github>GitHub 仓库 ↗</a>
+    </nav>
+  </dialog>
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">// 校园排程协议 · v2.10.14 · Android versionCode 47</div>
+          <h1>把下一段空窗，排成可执行的日程。<span>SLOTGRID // 时隙协议</span></h1>
+          <p class="hero-lead">课表、校园通勤、休息边界和待办任务，都在本机变成可以检查、可以撤回的排程。需要时再接入 AI，双端只走 USB 隧道。</p>
+          <div class="telemetry"><span class="chip signal">LOCAL-FIRST</span><span class="chip">MULTI-AGENT</span><span class="chip">USB ONLY</span><span class="chip">MIT</span></div>
+          <div class="actions"><a class="btn primary" href="./guide.html">阅读完整使用指南 →</a><a class="btn" href="#gallery">查看真机实测 ↓</a></div>
+        </div>
+        <div class="phone-stack" aria-label="真机页面叠层预览">
+          <figure class="phone"><img src="./screenshots/03-agent-pipeline.jpg" width="465" height="1024" alt="03 PLAN 四级多智能体流水线" loading="eager"></figure>
+          <figure class="phone"><img src="./screenshots/01-shutter-intro.jpg" width="465" height="1024" alt="01 TRIP 快门转场和 SLOTGRID 字标" loading="eager"></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="problem">
+      <div class="wrap">
+        <div class="section-head"><div><div class="eyebrow">// 01 / FIELD PROBLEM</div><h2>校园日程里，难的是边界。</h2></div><p class="section-intro">空窗不等于可用时间。跨楼通勤、午休、静默时段、硬截止和“先做 A 再做 B”需要同时成立。</p></div>
+        <div class="grid grid-3">
+          <article class="card pain-card signal-top"><span class="index">01</span><b>课表挤出碎片空窗</b><p>系统把有课、课间和待排积木放在同一张日视图里，能看到 90 分钟空窗，也能知道它是否值得使用。</p></article>
+          <article class="card pain-card"><span class="index">02</span><b>通勤被当作隐形成本</b><p>校园拓扑保存楼宇与路段耗时，步行、骑行和雪天速度分别校准，排程前先留出真实路程。</p></article>
+          <article class="card pain-card"><span class="index">03</span><b>AI 计划需要可回退</b><p>多级智能体只提供预览。零记忆审计通过后，用户确认才写入本机，受控删除也先预览并支持撤回。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="roles">
+      <div class="wrap">
+        <div class="section-head"><div><div class="eyebrow">// 02 / TWO ENDS</div><h2>手机负责执行，电脑负责协同。</h2></div><p class="section-intro">两端共享 V2 增量同步协议，数据各自落盘。USB 数据线配合 <code>adb reverse</code>，刻意屏蔽 Wi-Fi 局域网配对。</p></div>
+        <div class="split">
+          <article class="dark-panel"><div class="eyebrow">ANDROID · LOCAL SQLITE</div><h3>本机工作台</h3><p>课表导入、日视图、校园建图、排程预览、确认落盘和备份恢复。离线模式无需 Key，默认片头为冷启动与热启动完整动画。</p><p class="code">01 TRIP　02 SLOTS　03 PLAN　04 SETUP</p></article>
+          <article class="card"><div class="eyebrow">PC · FASTAPI HTTPS</div><h3>桌面控制台</h3><p>配对审批、L1 智能体总控、L2 周视图、L3 校园拓扑、L4 黑匣基准、L5 同步工坊。启动时显式绑定回环地址与 8766 端口。</p><p class="code">127.0.0.1:8766　USB tunnel</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="gallery">
+      <div class="wrap">
+        <div class="section-head"><div><div class="eyebrow">// 03 / FIELD RECEIPTS</div><h2>七张真机实测图。</h2></div><p class="section-intro">Android 端实测图已做隐私脱敏。点击任意图进入放大预览，筛选器只改变当前画廊的可见项。</p></div>
+        <div class="signal-rule"></div>
+        <div class="gallery-tools" role="toolbar" aria-label="实测图分类">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">全部 07</button><button class="filter" type="button" data-filter="启动" aria-pressed="false">启动</button><button class="filter" type="button" data-filter="课表" aria-pressed="false">课表</button><button class="filter" type="button" data-filter="规划" aria-pressed="false">规划</button><button class="filter" type="button" data-filter="校园" aria-pressed="false">校园</button>
+        </div>
+        <div class="gallery"><figure data-category="启动" class="shot">
+          <button type="button" data-zoom aria-label="放大查看，快门切入行程页">
+            <img src="./screenshots/01-shutter-intro.jpg" width="465" height="1024" loading="lazy" alt="快门切入行程页" style="object-position: center center">
+          </button>
+          <figcaption><strong>快门切入行程页</strong><p>机械字标随黄线扫过，左侧露出 01 TRIP 行程页。</p></figcaption>
+        </figure><figure data-category="课表" class="shot">
+          <button type="button" data-zoom aria-label="放大查看，无课日，跳到下一堂课">
+            <img src="./screenshots/02-slots-week.jpg" width="465" height="1024" loading="lazy" alt="无课日，跳到下一堂课" style="object-position: center 32%">
+          </button>
+          <figcaption><strong>无课日，跳到下一堂课</strong><p>切到整周课表，周一无课时可直接点「看星期二」。</p></figcaption>
+        </figure><figure data-category="规划" class="shot">
+          <button type="button" data-zoom aria-label="放大查看，一句话拆成两项任务">
+            <img src="./screenshots/03-agent-pipeline.jpg" width="465" height="1024" loading="lazy" alt="一句话拆成两项任务" style="object-position: center 54%">
+          </button>
+          <figcaption><strong>一句话拆成两项任务</strong><p>DeepSeek-flash 读出「再去」的顺序，四张阶段卡分别记录耗时。</p></figcaption>
+        </figure><figure data-category="校园" class="shot">
+          <button type="button" data-zoom aria-label="放大查看，在沙盘上接通两栋楼">
+            <img src="./screenshots/04-campus-25d-sandbox.jpg" width="465" height="1024" loading="lazy" alt="在沙盘上接通两栋楼" style="object-position: center 78%">
+          </button>
+          <figcaption><strong>在沙盘上接通两栋楼</strong><p>吉林大学·前卫南区，8 个节点。拖动楼宇，手动连路或断路，切换步行、骑行和雪天。</p></figcaption>
+        </figure><figure data-category="规划" class="shot">
+          <button type="button" data-zoom aria-label="放大查看，审计后，决定是否采纳">
+            <img src="./screenshots/05-agent-audit-review.jpg" width="465" height="1024" loading="lazy" alt="审计后，决定是否采纳" style="object-position: center 77%">
+          </button>
+          <figcaption><strong>审计后，决定是否采纳</strong><p>逐项核对时间和四步明细，选择「确认采纳并落盘」或「取消」。</p></figcaption>
+        </figure><figure data-category="课表" class="shot">
+          <button type="button" data-zoom aria-label="放大查看，三块任务依次落盘">
+            <img src="./screenshots/06-slots-blocks-placed.jpg" width="465" height="1024" loading="lazy" alt="三块任务依次落盘" style="object-position: center 77%">
+          </button>
+          <figcaption><strong>三块任务依次落盘</strong><p>背单词 30 分、写实验报告 60 分、取快递 15 分。待排积木留在底槽。</p></figcaption>
+        </figure><figure data-category="课表" class="shot">
+          <button type="button" data-zoom aria-label="放大查看，找到 90 分钟空窗">
+            <img src="./screenshots/07-slots-gap-window.jpg" width="465" height="1024" loading="lazy" alt="找到 90 分钟空窗" style="object-position: center 80%">
+          </button>
+          <figcaption><strong>找到 90 分钟空窗</strong><p>08:30–10:00 之间可排任务。点选待排积木，或把它拖进空窗。</p></figcaption>
+        </figure></div>
+      </div>
+    </section>
+
+    <section class="section" id="pipeline">
+      <div class="wrap">
+        <div class="section-head"><div><div class="eyebrow">// 04 / CONTROLLED INTELLIGENCE</div><h2>四级流水线，逐步亮灯。</h2></div><p class="section-intro">这组演练器使用真机截图里的阶段名、模型和耗时。点击阶段卡，查看它负责的动作和硬审计边界。</p></div>
+        <div class="agent-demo">
+          <div class="stage-buttons" role="group" aria-label="多智能体阶段">
+            <button class="stage-btn" type="button" aria-pressed="true" data-stage="0"><strong>01 ROUTER</strong><span>意图路由<small>DeepSeek-flash · 917ms</small></span></button>
+            <button class="stage-btn" type="button" aria-pressed="false" data-stage="1"><strong>02 STRUCT</strong><span>结构化<small>DeepSeek-flash · 828ms</small></span></button>
+            <button class="stage-btn" type="button" aria-pressed="false" data-stage="2"><strong>03 PLAN</strong><span>排程<small>DeepSeek-flash · 9401ms</small></span></button>
+            <button class="stage-btn" type="button" aria-pressed="false" data-stage="3"><strong>04 AUDIT</strong><span>零记忆审计<small>deterministic · 0ms</small></span></button>
+          </div>
+          <article class="dark-panel stage-copy" aria-live="polite"><div class="eyebrow" data-stage-source>DeepSeek-flash</div><div class="metric" data-stage-time>917ms</div><h3 data-stage-title>意图路由</h3><p data-stage-copy>把“写实验报告 60 分再去取快递”识别为一个有先后关系的安排请求。</p><div class="audit"><span class="eyebrow">AUDIT RULE</span><br><span data-stage-audit>确定任务边界，保留用户原话。</span></div></article>
+        </div>
+        <button class="btn" type="button" data-replay style="margin-top:14px">回放实测轨迹 →</button>
+        <div class="grid grid-4" style="margin-top:28px">
+          <article class="card"><span class="index">01</span><h3>Windows 作业沙盒</h3><p>实测后端是 <code>windows_restricted_job</code>，包含 RestrictedToken、Low IL、Job Object、ACL、audit hook 和超时强杀。</p></article>
+          <article class="card"><span class="index">02</span><h3>零记忆硬审计</h3><p>审计阶段不读取长期记忆来改写用户事实。任务字段、依赖和空窗都能在预览卡里追踪。</p></article>
+          <article class="card"><span class="index">03</span><h3>受控删除与撤回</h3><p>批量删除或暂停先生成预览，确认后写入 revision，保留一键撤销入口。</p></article>
+          <article class="card"><span class="index">04</span><h3>进化提案待审</h3><p>真实样本经过隔离和离群过滤后生成提案，用户采纳后才更新速度、排队或留白校准。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="benchmarks">
+      <div class="wrap">
+        <div class="section-head"><div><div class="eyebrow">// 05 / VERIFIED RANGE</div><h2>把数字放回它的样例集。</h2></div><p class="section-intro">B4 只代表固定的 18 个用例。B1 和 M4 也各自注明运行边界，方便复现时知道数字能说明什么。</p></div>
+        <div class="dashboard">
+          <article class="card">
+            <div class="dashboard-switch" role="group" aria-label="B4 模式"><button type="button" data-benchmark-mode="real" aria-pressed="true">真实 DeepSeek API</button><button type="button" data-benchmark-mode="offline" aria-pressed="false">纯离线模式</button></div>
+            <div class="bar-chart"><div class="bar"><i data-benchmark-bar aria-label="脚本"></i><span>脚本</span></div><div class="bar"><i data-benchmark-bar aria-label="单智能体"></i><span>单智能体</span></div><div class="bar"><i data-benchmark-bar aria-label="多级智能体"></i><span>多级智能体</span></div></div>
+            <div class="stat-list"><div class="stat"><b data-benchmark-stat></b><span>B4 固定集</span></div><div class="stat"><b data-benchmark-stat></b><span>B4 固定集</span></div><div class="stat"><b data-benchmark-stat></b><span>B4 固定集</span></div><div class="stat"><b data-benchmark-stat></b><span>B4 固定集</span></div></div>
+            <p class="eyebrow" data-benchmark-note>真实 DeepSeek API 臂，费用为源码 Token 估算。</p>
+          </article>
+          <div class="grid">
+            <article class="card signal-top"><span class="index">B1</span><h3>46 / 46 沙盒用例</h3><p>activeBackend 为 windows_restricted_job。Docker 当时不可用，没有容器实测。</p></article>
+            <article class="card"><span class="index">M4</span><h3>11 / 11 Android E2E</h3><p>Android 14 隔离模拟器通过，验证双向同步、409、幂等、重配和清理。不是实体机 E2E。</p></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="quickstart">
+      <div class="wrap">
+        <div class="section-head"><div><div class="eyebrow">// 06 / START HERE</div><h2>按你的设备分流。</h2></div><p class="section-intro">每张卡都落到指南中的具体锚点，复制命令时保持回环地址，避免把本机服务暴露到局域网。</p></div>
+        <div class="quick-grid">
+          <article class="card quick"><div class="eyebrow">MOBILE ONLY</div><h3>只用手机离线排程</h3><p>安装双 ABI APK，首启从本机默认资料开始。课表可本地导入，AI 配置留空也能使用。</p><a class="btn" href="./guide.html#scene-mobile">进入场景一 →</a></article>
+          <article class="card quick"><div class="eyebrow">AI OPTIONAL</div><h3>接入 OpenAI 兼容接口</h3><p>在 06/07 配置端点、模型和 API Key。Key 只写入 Android 系统密钥库，文档示例统一使用占位符。</p><a class="btn" href="./guide.html#scene-ai">进入场景三 →</a></article>
+          <article class="card quick"><div class="eyebrow">USB SYNC</div><h3>手机和电脑同步</h3><p>启动 FastAPI HTTPS，执行 adb reverse，电脑端批准配对，遇到 409 按 revision 处理。</p><a class="btn primary" href="./guide.html#scene-usb-sync">进入场景五 →</a></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="map">
+      <div class="wrap">
+        <div class="section-head"><div><div class="eyebrow">// 07 / REPOSITORY MAP</div><h2>文档和源码，按层摆放。</h2></div></div>
+        <div class="grid grid-4">
+          <article class="card"><div class="eyebrow">docs/</div><h3>展示与指南</h3><p><code>index.html</code>、<code>guide.html</code>、SVG 头图、共享 CSS/JS、7 张脱敏实测图。</p></article>
+          <article class="card"><div class="eyebrow">mobile/</div><h3>Android 壳</h3><p>Expo / React Native、SQLite、WebView 桥、USB 同步与本机 SecureStore。</p></article>
+          <article class="card"><div class="eyebrow">web_console/</div><h3>电脑端 L1–L5</h3><p>智能体总控台、周视图、校园拓扑、黑匣基准和同步工坊。</p></article>
+          <article class="card"><div class="eyebrow">协议与测试</div><h3>服务端与验证</h3><p>FastAPI HTTPS、V2 同步协议、多级智能体、沙盒、B4 基准和 M4 E2E。</p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="repository">
+    <div class="wrap">
+      <div class="foot-title"><strong>SLOTGRID <span>// 时隙协议</span></strong><a href="#top">回到顶部 ↑</a></div>
+      <div class="foot-grid">
+        <div>
+          <h2>GitHub 仓库</h2>
+          <p data-repo-note>从项目仓库的 Releases 查找安装包。离线阅读时，可从本地仓库的远程地址进入 GitHub。</p>
+          <p><a href="./guide.html">完整使用指南 →</a>　MIT · v2.10.14</p>
+        </div>
+        <div>
+          <h2>源码目录</h2>
+          <p><code>docs/</code> 官网、使用指南与真机图</p>
+          <p><code>work/mobile-app-stage/</code> 服务与测试</p>
+          <p>其中 <code>mobile/</code> 是 Android 工程，<code>web_workbench/</code> 是手机工作台，<code>web_console/</code> 是桌面控制台。</p>
+        </div>
+        <div>
+          <h2>隐私与连接</h2>
+          <p>课表与日程保存在本机。调用在线模型时，相关输入与上下文会发给所选服务。密钥、配对串和个人备份请留在本地。</p>
+          <p>双端仅通过 USB 隧道同步。本站只在浏览器保存主题偏好。</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <dialog id="lightbox" aria-label="真机截图预览">
+    <div class="viewer">
+      <div class="viewer-head"><span aria-live="polite"></span><button type="button" class="close" data-close>关闭 ×</button></div>
+      <div class="full-image"><img alt=""></div>
+      <div class="viewer-foot">
+        <button type="button" data-step="-1" aria-label="上一张">←</button>
+        <strong></strong>
+        <button type="button" data-step="1" aria-label="下一张">→</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

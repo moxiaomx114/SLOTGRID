@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="day" data-motion="on" data-nav-collapsed="false" data-ef-accent="yellow" data-ef-paper="warm" data-ef-cut="standard" data-ef-ground="plain" data-ef-density="standard">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="时隙协议 · SLOTGRID v2.9.0 桌面指挥台">
+  <title>时隙协议 · SLOTGRID v2.9.0</title>
+  <link rel="stylesheet" href="./styles/console.css">
+</head>
+<body class="sg-v290">
+  <a class="skip-link" href="#console-main">跳到指挥台</a>
+  <header class="topbar">
+    <a class="brand" href="#agent" aria-label="SLOTGRID v2.9.0 · 时隙协议桌面控制台">
+      <span class="brand-mark" data-icon="logo" aria-hidden="true"></span>
+      <span class="brand-copy">SLOTGRID · 时隙协议<small>DESKTOP / 2.9.0</small></span>
+    </a>
+    <div class="workspace-context">
+      <span class="eyebrow" data-workspace-eyebrow>// L5 / SYNC WORKSHOP</span>
+      <strong data-workspace-name>设备与同步工坊</strong>
+    </div>
+    <div class="top-actions">
+      <label class="campus-select"><span data-icon="campus-pin" aria-hidden="true"></span>校区 <select data-campus aria-label="当前校区"><option value="default">默认校区</option></select></label>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="切换深色主题" aria-pressed="false"><span data-icon="theme-day" aria-hidden="true"></span><span data-theme-label>浅色</span></button>
+      <button type="button" class="theme-toggle" data-motion-toggle aria-label="关闭动效" aria-pressed="false"><span data-icon="motion" aria-hidden="true"></span><span data-motion-label>动效已开</span></button>
+    </div>
+  </header>
+  <section class="telemetry-band" aria-label="连接与数据状态">
+    <span class="telemetry-chip" data-telemetry="session" data-status="muted" data-connection-state="offline"><span data-icon="session" aria-hidden="true"></span><i data-connection-dot data-state="offline"></i><span data-connection-label>桌面会话未连接</span><span data-connection-detail>等待一次性口令</span><span data-session-detail class="is-hidden">等待一次性口令</span></span>
+    <span class="telemetry-chip" data-telemetry="mobile" data-status="muted"><span data-icon="mobile" aria-hidden="true"></span><i class="status-lamp" aria-hidden="true"></i><span data-mobile-state>手机最近联络未知</span></span>
+    <span class="telemetry-chip" data-telemetry="channel" data-status="muted"><span data-icon="usb" aria-hidden="true"></span><i class="status-lamp" aria-hidden="true"></i><span data-channel-state>USB 通道未知</span></span>
+    <span class="telemetry-chip" data-telemetry="ledger" data-status="muted"><span data-icon="ledger" aria-hidden="true"></span><i class="status-lamp" aria-hidden="true"></i><span data-v2-state>V2 实体数据未知</span></span>
+  </section>
+  <div class="app-frame" data-nav-collapsed="false">
+    <nav id="console-navigation" class="primary-nav" aria-label="五层桌面工作区">
+      <span class="nav-heading">工作区</span>
+      <button type="button" class="nav-item" data-view="agent" aria-current="false"><span class="nav-icon" data-icon="agent" aria-hidden="true"></span><span class="nav-code">L1</span><span class="nav-title">智能体总控台</span></button>
+      <button type="button" class="nav-item" data-view="horizon" aria-current="false"><span class="nav-icon" data-icon="horizon" aria-hidden="true"></span><span class="nav-code">L2</span><span class="nav-title">周视图与习惯</span></button>
+      <button type="button" class="nav-item" data-view="campus" aria-current="false"><span class="nav-icon" data-icon="campus" aria-hidden="true"></span><span class="nav-code">L3</span><span class="nav-title">校园拓扑</span></button>
+      <button type="button" class="nav-item" data-view="blackbox" aria-current="false"><span class="nav-icon" data-icon="blackbox" aria-hidden="true"></span><span class="nav-code">L4</span><span class="nav-title">黑匣与基准</span></button>
+      <button type="button" class="nav-item" data-view="sync" aria-current="true"><span class="nav-icon" data-icon="sync" aria-hidden="true"></span><span class="nav-code">L5</span><span class="nav-title">同步工坊</span></button>
+      <button type="button" class="nav-collapse" data-nav-toggle aria-controls="console-navigation" aria-expanded="true" aria-label="折叠左侧导航"><span data-icon="collapse" aria-hidden="true"></span><span class="nav-collapse-label">折叠导航</span></button>
+    </nav>
+    <main id="console-main" class="console-shell">
+      <section class="auth-panel is-hidden" data-auth-panel>
+        <div><strong>本机会话</strong><span data-auth-status>粘贴启动时生成的一次性口令，连接桌面服务。</span></div>
+        <form data-ticket-form><label for="ticket-input">一次性口令</label><input id="ticket-input" name="ticket" required autocomplete="off"><button type="submit" class="signal-button">连接</button></form>
+      </section>
+      <div class="view-host" data-view-host></div>
+    </main>
+  </div>
+  <div class="toast-stack" data-toast-stack aria-live="polite"></div>
+  <script type="module" src="./js/console.js"></script>
+</body>
+</html>

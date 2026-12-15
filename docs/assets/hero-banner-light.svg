@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="title desc">
+  <title id="title">SLOTGRID // 时隙协议 v2.10.14</title>
+  <desc id="desc">用课表和通勤时间，排好下一段空窗。三层积木从下到上依次为背单词、写实验报告和取快递。</desc>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M0 32V0H32" stroke="#151618" stroke-opacity=".13" fill="none"/>
+      <path d="M0 0H2V2H0Z" fill="#151618" opacity=".18"/>
+    </pattern>
+    <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1 -1M0 9L9 0M8 10L10 8" stroke="#151618" opacity=".35"/>
+    </pattern>
+    <g id="word"><path fill-rule="evenodd" d="M12 0H70V18H20V29H61L72 40V64L60 76H0V58H52V47H11L0 36V12Z
+    M84 0H105V57H145V76H84Z
+    M167 0H219L231 12V64L219 76H167L155 64V12ZM176 18V58H210V18Z
+    M242 0H316V19H290V76H268V19H242Z
+    M339 0H401V18H348V58H383V47H362V30H403V76H339L327 64V12Z
+    M416 0H478L490 12V40L480 50L493 76H469L457 52H437V76H416ZM437 18V35H469V18Z
+    M503 0H525V76H503Z
+    M539 0H598L615 17V59L598 76H539ZM560 18V58H588L594 52V24L588 18Z"/></g>
+    <g id="slot" stroke="#151618" stroke-width="2" stroke-linejoin="round">
+      <path d="M0 0L148 62V82L0 20Z" fill="#BBC0BD"/>
+      <path d="M148 62L296 0V20L148 82Z" fill="#40454C"/>
+      <path d="M0 0L148 -62L296 0L148 62Z"/>
+      <path d="M18 0L148 -54L278 0L148 54Z" stroke-width="1" opacity=".6" fill="none"/>
+      <path d="M162 66L196 52" stroke="#FFFA00" stroke-width="5"/>
+    </g>
+  </defs>
+  <path fill="#EFEFEC" d="M0 0H1280V360H0Z"/>
+  <path fill="url(#grid)" d="M0 0H1280V360H0Z"/>
+  <path d="M12 12H1228L1268 52V348H52L12 308Z" fill="none" stroke="#525554"/>
+  <path d="M12 12H309L296 25H12Z" fill="#151618"/>
+  <path d="M1080 12H1130V18H1080Z" fill="#00D8FF"/>
+  <path d="M1130 12H1180V18H1130Z" fill="#FFFA00"/>
+  <path d="M1180 12H1228V18H1180Z" fill="#FF3E9D"/>
+  <path d="M910 13H960L801 347H751Z" fill="url(#hatch)"/>
+  <path d="M988 13H1114L955 347H829Z" fill="#FFFA00" opacity=".82"/>
+  <g font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" fill="#151618">
+    <g transform="translate(60 44)" color="#151618"><path d="M3 3H25L33 11V33H11L3 25Z" stroke="currentColor" stroke-width="3" fill="none"/>
+      <path d="M18 5L31 18L18 31L5 18Z" fill="currentColor"/>
+      <path d="M18 13L23 18L18 23L13 18Z" fill="#EFEFEC"/></g>
+    <text x="116" y="71" font-size="26" font-weight="800" letter-spacing="3">// 时隙协议</text>
+    <text x="306" y="70" font-family="Consolas, monospace" font-size="21">v2.10.14</text>
+    <use href="#word" x="61" y="108" stroke="#151618" fill="none" stroke-width="2"/>
+    <use href="#word" x="61" y="102" fill="#151618"/>
+    <text x="60" y="244" font-size="32" font-weight="700">用课表和通勤时间，排好下一段空窗。</text>
+    <path d="M61 275H577L565 315H61Z" fill="#151618"/>
+    <path d="M61 275H69V315H61Z" fill="#FFFA00"/>
+    <text x="89" y="302" font-size="20" font-weight="600" fill="#F0F0EB">本地优先　/　多智能体排程　/　USB 直连</text>
+    <g fill="none" stroke="#525554">
+      <path stroke-dasharray="4 5" d="M805 92V258M953 23V338M1101 88V257M806 167L954 105L1101 167L954 229Z"/>
+      <path d="M1101 92H1230M1101 167H1230M1101 242H1230"/>
+    </g>
+    <use href="#slot" x="805" y="242" fill="#FFFFFF"/>
+    <use href="#slot" x="805" y="167" fill="#FFFFFF"/>
+    <use href="#slot" x="805" y="92" fill="#FFFA00"/>
+    <path d="M953 64L1019 92L953 120L887 92ZM953 81L927 92L953 103L979 92Z" fill-rule="evenodd" fill="#151618"/>
+    <g font-size="18" font-weight="700">
+      <text x="1120" y="83">取快递</text>
+      <text x="1120" y="158">写实验报告</text>
+      <text x="1120" y="233">背单词</text>
+    </g>
+    <g font-size="16" font-family="Consolas,monospace">
+      <text x="1120" y="115">09:30</text>
+      <text x="1120" y="190">08:30</text>
+      <text x="1120" y="265">08:00</text>
+    </g>
+  </g>
+</svg>

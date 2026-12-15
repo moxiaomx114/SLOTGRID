@@ -1,0 +1,315 @@
+{
+  "generated_at": "2026-12-05T09:56:39.191485+00:00",
+  "campus": "吉林大学前卫南区（中心校区 · 地球探测科学与技术学院大一）",
+  "model": "deepseek-chat",
+  "endpoint": "https://api.deepseek.com/chat/completions",
+  "passed": true,
+  "cases_passed": 6,
+  "cases_total": 6,
+  "total_elapsed_ms": 31227.45,
+  "total_model_calls_tracked": 27,
+  "total_prompt_tokens": 21114,
+  "total_completion_tokens": 3956,
+  "total_cost_usd_est": 0.010052,
+  "cases": [
+    {
+      "case": "1_real_llm_intent",
+      "title": "自然语言待办受理（正常分类 + 歧义追问）",
+      "passed": true,
+      "elapsed_ms": 942.33,
+      "normal_input": "刚上完敬信楼思修，午饭必须去莘子园吃，下午逸夫楼上机前还要打印材料，有空顺便去南苑驿站取快递。",
+      "normal_draft": {
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel"
+        ],
+        "metadata": {
+          "mode": "llm",
+          "model": "deepseek-chat",
+          "calls": 1,
+          "prompt_tokens": 238,
+          "completion_tokens": 23,
+          "needs_confirmation": true
+        }
+      },
+      "ambiguous_input": "午饭必须吃，快递今天先不拿了，打印材料或者复习C语言指针二选一？",
+      "clarification": "需要你确认：打印材料和复习C语言指针，你想选哪一个？"
+    },
+    {
+      "case": "2_monday_lunch_auto_schedule_and_baseline",
+      "title": "周一午休自动匹配 13:30 逸夫教学楼 C 语言（四角色真模型 vs 单智能体对比）",
+      "passed": true,
+      "matched_schedule": "地探大一典型课表 · 周一第5-6节 程序设计基础(C语言) 13:30-15:10",
+      "route_window": "11:40 敬信教学楼 -> 最晚 13:20 到 逸夫教学楼（上课 13:30）",
+      "oracle": {
+        "status": "ok",
+        "reason": "可按预计耗时完成所选事项并准时到达。",
+        "stops": [
+          {
+            "id": "print",
+            "place": "经信文印店",
+            "arrival": 705,
+            "begin": 709,
+            "end": 715
+          },
+          {
+            "id": "lunch",
+            "place": "莘子园食堂",
+            "arrival": 726,
+            "begin": 736,
+            "end": 756
+          },
+          {
+            "id": "study_d5cdd71ad49a4a2aa25c7f8d760c364b",
+            "place": "鼎新图书馆",
+            "arrival": 773,
+            "begin": 773,
+            "end": 783
+          }
+        ],
+        "arrival": 788,
+        "skipped": [
+          "parcel"
+        ],
+        "advice": [
+          "打印材料：最晚 12:01 开始办理，12:07 办完离开。",
+          "吃午饭：最晚 12:28 开始办理，12:48 办完离开。",
+          "复习C语言指针：最晚 13:05 开始办理，13:15 办完离开。",
+          "本次暂缓取快递，优先满足已选事项及到课时限。"
+        ]
+      },
+      "rules_workflow": {
+        "status": "ok",
+        "arrival": "13:08",
+        "metrics": {
+          "tool_calls": 2,
+          "rounds": 1,
+          "model_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "cost": 0,
+          "elapsed_ms": 160.58
+        }
+      },
+      "llm_workflow": {
+        "status": "ok",
+        "arrival": "13:08",
+        "stops": [
+          "经信文印店(11:45-11:55)",
+          "莘子园食堂(12:06-12:36)",
+          "鼎新图书馆(12:53-13:03)"
+        ],
+        "skipped": [
+          "parcel"
+        ],
+        "audit_errors": [],
+        "metrics": {
+          "tool_calls": 2,
+          "rounds": 1,
+          "model_calls": 4,
+          "prompt_tokens": 3553,
+          "completion_tokens": 634,
+          "cost": 0.001657,
+          "elapsed_ms": 5067.19
+        },
+        "card": "2026-12-07   敬信教学楼 → 逸夫教学楼\n预计 13:08 到教室，最晚 13:20 到。\n到达余量 12 分钟\n\n11:45 到经信文印店 · 打印材料\n    11:49 开始，11:55 离开\n12:06 到莘子园食堂 · 吃午饭\n    12:16 开始，12:36 离开\n12:53 到鼎新图书馆 · 复习C语言指针\n    12:53 开始，13:03 离开\n13:08 到逸夫教学楼\n\n本次暂缓：取快递\n\n打印材料：最晚 12:01 开始办理，12:07 办完离开。\n吃午饭：最晚 12:28 开始办理，12:48 办完离开。\n复习C语言指针：最晚 13:05 开始办理，13:15 办完离开。\n本次暂缓取快递，优先满足已选事项及到课时限。\n打印材料最晚 12:01 开始办理，12:07 办完离开，请尽早出发避免排队延长。\n吃午饭最晚 12:28 开始办理，12:48 办完离开，注意食堂窗口现场排队情况。\n复习C语言指针最晚 13:05 开始办理，13:15 办完离开，建议控制复习时长以免影响到达。\n取快递为可选任务，本次已暂缓；如后续时间宽裕可另行安排。"
+      },
+      "single_llm_baseline": {
+        "passed_strict_judge": false,
+        "status": "ok",
+        "arrival": 777,
+        "audit_errors": [
+          "候选包含无法识别的事项。"
+        ],
+        "metrics": {
+          "elapsed_ms": 2407.4900000000002,
+          "tool_calls": 0,
+          "model_calls": 2,
+          "prompt_tokens": 2282,
+          "completion_tokens": 521,
+          "cost": 0.001189
+        }
+      }
+    },
+    {
+      "case": "3_monday_queue_spike_replan",
+      "title": "周一 12:38 南苑菜鸟驿站突发排队 35 分钟重排（四角色真模型 vs 单智能体）",
+      "passed": true,
+      "llm_workflow": {
+        "status": "ok",
+        "arrival": "13:07",
+        "stops": [
+          "鼎新图书馆(12:52-13:02)"
+        ],
+        "skipped": [
+          "parcel"
+        ],
+        "advice": [
+          "复习C语言指针：最晚 13:05 开始办理，13:15 办完离开。",
+          "建议推迟取快递。从南苑菜鸟驿站最晚 12:51 离开；如要办理，最晚 12:46 开始。预计需排队 35 分钟。",
+          "取快递排队35分钟加服务5分钟共40分钟，若在起点办理将无法在截止前到达逸夫教学楼，故按计划跳过。",
+          "如需取快递，可参考 plan 建议：从南苑菜鸟驿站最晚12:51离开，如要办理最晚12:46开始。"
+        ],
+        "audit_errors": [],
+        "metrics": {
+          "tool_calls": 2,
+          "rounds": 1,
+          "model_calls": 4,
+          "prompt_tokens": 2758,
+          "completion_tokens": 457,
+          "cost": 0.001247,
+          "elapsed_ms": 3769.38
+        },
+        "card": "2026-12-07   南苑菜鸟驿站 → 逸夫教学楼\n预计 13:07 到教室，最晚 13:20 到。\n到达余量 13 分钟\n\n12:52 到鼎新图书馆 · 复习C语言指针\n    12:52 开始，13:02 离开\n13:07 到逸夫教学楼\n\n本次暂缓：取快递\n\n复习C语言指针：最晚 13:05 开始办理，13:15 办完离开。\n建议推迟取快递。从南苑菜鸟驿站最晚 12:51 离开；如要办理，最晚 12:46 开始。预计需排队 35 分钟。\n取快递排队35分钟加服务5分钟共40分钟，若在起点办理将无法在截止前到达逸夫教学楼，故按计划跳过。\n如需取快递，可参考 plan 建议：从南苑菜鸟驿站最晚12:51离开，如要办理最晚12:46开始。"
+      },
+      "single_llm_baseline": {
+        "passed_strict_judge": false,
+        "status": "ok",
+        "arrival": 800,
+        "audit_errors": [
+          "“取快递”时间不符；计入步行、开门、排队 35 分钟和办理后，应 12:38 到达、13:13 开始、13:18 办完。",
+          "终点到达时刻应为 13:27。",
+          "预计 13:27 到达，晚于要求 13:20。"
+        ],
+        "metrics": {
+          "elapsed_ms": 2203.84,
+          "tool_calls": 0,
+          "model_calls": 2,
+          "prompt_tokens": 1809,
+          "completion_tokens": 353,
+          "cost": 0.000877
+        }
+      }
+    },
+    {
+      "case": "4_tuesday_20min_break_infeasible",
+      "title": "周二 09:40–10:00 20分钟大课间 + overrides 排队高峰必办冲突转人工",
+      "passed": true,
+      "matched_schedule": "地探大一典型课表 · 周二第3-4节 线性代数 10:00-11:40",
+      "override_source": "周二上午大课间打印高峰实况通知（前卫南区经信文印店）",
+      "llm_workflow": {
+        "status": "handoff",
+        "reason": "仅完成“打印材料”也要 10:05 才到课。请确认该事项或到达要求。",
+        "skipped": [
+          "print"
+        ],
+        "audit_errors": [],
+        "metrics": {
+          "tool_calls": 2,
+          "rounds": 1,
+          "model_calls": 4,
+          "prompt_tokens": 2224,
+          "completion_tokens": 441,
+          "cost": 0.001085,
+          "elapsed_ms": 4238.24
+        }
+      }
+    },
+    {
+      "case": "5_wednesday_fault_rework",
+      "title": "周三午休 逸夫教学楼 -> 李四光楼 故障注入审核退回与返工修复闭环",
+      "passed": true,
+      "matched_schedule": "地探大一典型课表 · 周三第5-6节 普通地质学(标本实验) 13:30-15:10",
+      "event_chain": [
+        "行程受理",
+        "委派信息整理",
+        "角色模型调用",
+        "角色模型调用",
+        "回传有效约束",
+        "委派路线规划",
+        "固定测试故障",
+        "工具调用",
+        "回传候选",
+        "角色模型调用",
+        "委派审核",
+        "工具调用",
+        "角色模型调用",
+        "审核退回",
+        "要求返工",
+        "委派路线规划",
+        "工具调用",
+        "回传候选",
+        "角色模型调用",
+        "委派审核",
+        "工具调用",
+        "角色模型调用",
+        "审核通过",
+        "交付"
+      ],
+      "llm_workflow": {
+        "status": "ok",
+        "arrival": "13:08",
+        "stops": [
+          "莘子园食堂(11:52-12:22)",
+          "南苑菜鸟驿站(12:28-12:39)",
+          "经信文印店(12:46-12:56)"
+        ],
+        "skipped": [],
+        "audit_errors": [],
+        "metrics": {
+          "tool_calls": 4,
+          "rounds": 2,
+          "model_calls": 6,
+          "prompt_tokens": 5684,
+          "completion_tokens": 1003,
+          "cost": 0.002638,
+          "elapsed_ms": 6934.34
+        }
+      }
+    },
+    {
+      "case": "6_cancel_persistence_and_https_workbench_import",
+      "title": "CancelToken 主动停止 + 跨日记忆持久化 + 实时 HTTPS 工作台导入前卫南区并真模型规划周五午休",
+      "passed": true,
+      "cancel_status": "cancelled",
+      "cross_day_pending": [
+        {
+          "id": "parcel",
+          "label": "取快递",
+          "since": "2026-12-07"
+        }
+      ],
+      "thursday_parcel_queue_reset": 6,
+      "https_imported_campus": "吉林大学前卫南区（地探学院大一）课间路网",
+      "https_campus_revision": 1,
+      "https_friday_intent": {
+        "required": [
+          "lunch"
+        ],
+        "optional": [
+          "parcel"
+        ],
+        "metadata": {
+          "mode": "llm",
+          "model": "deepseek-chat",
+          "calls": 1,
+          "prompt_tokens": 188,
+          "completion_tokens": 20,
+          "needs_confirmation": true
+        }
+      },
+      "https_friday_result": {
+        "goal": "逸夫教学楼",
+        "schedule_source": "本次明确指定",
+        "status": "ok",
+        "arrival": "12:51",
+        "stops": [
+          "莘子园食堂(11:55-12:25)",
+          "南苑菜鸟驿站(12:31-12:42)"
+        ],
+        "metrics": {
+          "tool_calls": 2,
+          "rounds": 1,
+          "model_calls": 4,
+          "prompt_tokens": 2804,
+          "completion_tokens": 547,
+          "cost": 0.001359,
+          "elapsed_ms": 4231.21
+        }
+      }
+    }
+  ]
+}

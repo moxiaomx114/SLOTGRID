@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN" data-ark-theme="endfield" data-ark-depth="complex" data-ef-variant="standard">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>方向 A · 前卫南区路线手册 — 下课顺路办 双端工业科技风原型</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="ef ef-contours">
+  <div class="ef-tri" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="cmd-bar">
+    <div class="cmd-left">
+      <a class="cmd-back" href="../index.html">← 返回三案总览</a>
+      <span class="cmd-sep" aria-hidden="true">│</span>
+      <span class="cmd-brand">下课顺路办 <small>A · 前卫南区路线手册</small></span>
+    </div>
+    <nav class="cmd-switcher" aria-label="切换参考方案">
+      <a class="cmd-pill active" href="./index.html" aria-current="page">A 终末地路线手册</a>
+      <a class="cmd-pill" href="../02-trip-readiness/index.html">B 黑钢行程就绪台</a>
+      <a class="cmd-pill" href="../03-dispatch-waybill/index.html">C 企鹅顺路任务单</a>
+    </nav>
+    <div class="cmd-actions">
+      <button type="button" class="cmd-btn" data-action="reset-baseline">基线 37 分余量</button>
+      <button type="button" class="cmd-btn signal" data-action="load-50">载入 50 分拥堵</button>
+      <button type="button" class="cmd-btn" data-action="apply-bike">试算骑行救回</button>
+    </div>
+  </header>
+
+  <section class="variant-banner" aria-label="设计契约与数据声明">
+    <div class="variant-meta">
+      <span class="tag-dark">方案 A</span>
+      <span><strong>Endfield Standard 工业手册</strong> │ 浅纸 #F4F4F2 + 炭墨 #161616 + 唯一信号黄 #FFFA00（仅作填充） │ 0px 圆角 │ 切角 = 可点击</span>
+    </div>
+    <div class="variant-status" id="global-toast" role="status" aria-live="polite"></div>
+  </section>
+
+  <div class="dual-stage">
+    <!-- ==================== 桌面端工作台 (Desktop Console) ==================== -->
+    <section class="desktop-frame" aria-label="桌面端 Web 工作台预览">
+      <div class="frame-header">
+        <div>
+          <div class="ef-eyebrow">// DESKTOP WORKBENCH · 1280–1440PX CONSOLE</div>
+          <h1 class="frame-title">桌面端工作台 · 前卫南区路线手册</h1>
+        </div>
+        <div class="frame-meta-fields" id="desktop-header-meta"></div>
+      </div>
+      <div class="ef-tri ef-tri-local" aria-hidden="true"><i></i><i></i><i></i></div>
+
+      <div class="desktop-shell">
+        <aside class="desktop-nav" aria-label="桌面端工作区导航">
+          <div class="nav-group-label">// WORKSPACE</div>
+          <button type="button" class="nav-item" data-desktop-view="trip">
+            <span class="nav-en">01 // TRIP</span>
+            <span class="nav-zh">行程与路网</span>
+          </button>
+          <button type="button" class="nav-item" data-desktop-view="schedule">
+            <span class="nav-en">02 // WINDOWS</span>
+            <span class="nav-zh">课表与空窗</span>
+          </button>
+          <button type="button" class="nav-item" data-desktop-view="arrange">
+            <span class="nav-en">03 // PLAN</span>
+            <span class="nav-zh">待办与安排</span>
+          </button>
+          <button type="button" class="nav-item" data-desktop-view="profile">
+            <span class="nav-en">04 // SYSTEM</span>
+            <span class="nav-zh">预设与设置</span>
+          </button>
+
+          <div class="nav-footnote">
+            <div class="ef-eyebrow">// DATA SOURCE</div>
+            <p>地名对应吉林大学前卫南区；路时与排队为校内建模估算与演示回放，非实测 GPS 或现场实时客流。</p>
+          </div>
+        </aside>
+
+        <main class="desktop-main" id="desktop-main"></main>
+      </div>
+    </section>
+
+    <!-- ==================== 移动端 Android 独立 App (390px) ==================== -->
+    <aside class="mobile-stage" aria-label="Android 独立 App 390px 预览">
+      <div class="mobile-stage-head">
+        <div class="ef-eyebrow">// ANDROID STANDALONE · 390×844 DP</div>
+        <div class="mobile-stage-sub">独立单手纵向流 · 48dp 触控区 · 与左侧同步回放</div>
+      </div>
+
+      <div class="phone-device">
+        <div class="phone-status-bar">
+          <span class="mono-num">11:40</span>
+          <span>下课顺路办 · 本地离线引擎</span>
+          <span class="mono-num">4G │ 86%</span>
+        </div>
+        <div class="ef-tri" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="phone-screen" id="mobile-screen"></div>
+        <nav class="phone-tabbar" aria-label="Android 底部四标签导航" id="mobile-tabbar"></nav>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="proto-footer">
+    <span>字体：Saira（SIL OFL 1.1，本地自托管于 shared/assets/Saira.ttf）+ 系统黑体；原创校园业务词汇与前卫南区节点，不含任何第三方受版权保护游戏素材。</span>
+    <span>无障碍检查：全键盘焦点可见 · 支持 prefers-reduced-motion · 浅底不使用黄字与黄线</span>
+  </footer>
+
+  <script src="../shared/scenario-fixtures.js"></script>
+  <script src="../shared/prototype-state.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

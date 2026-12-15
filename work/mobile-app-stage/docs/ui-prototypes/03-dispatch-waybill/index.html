@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN" data-terra-faction="penguin-logistics-street" data-terra-depth="complex"
+      data-terra-task="route" data-terra-element="removable-waybill-stub" data-terra-layout="diagonal-handoff-lane"
+      data-terra-interaction="removable-ticket" data-terra-control="courier-relay-rail"
+      data-ef-accent="paper-white" data-ef-paper="cool" data-ef-cut="tight" data-ef-ground="plain">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081A2F">
+  <title>企鹅物流 · 顺路任务单</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <svg viewBox="0 0 42 36" aria-hidden="true"><path fill="currentColor" d="M1 7h20l-5 5H1zm0 9h12l-5 5H1zm24-14 16 15-17 17H12l17-17L15 2z"/></svg>
+      <span>PENGUIN<br><b>LOGISTICS</b></span>
+    </div>
+    <nav class="prototypes" aria-label="原型方案">
+      <a class="overview" href="../index.html"><span aria-hidden="true">↖</span> 返回总览</a>
+      <a href="../01-route-handbook/index.html" aria-label="方向 A 路线手册">A <span>路线手册</span></a>
+      <a href="../02-trip-readiness/index.html" aria-label="方向 B 行程就绪台">B <span>就绪台</span></a>
+      <a href="../03-dispatch-waybill/index.html" aria-current="page" aria-label="方向 C 顺路任务单">C <span>任务单</span></a>
+    </nav>
+  </header>
+  <main class="workbench">
+    <section class="desk" id="console" data-device="desktop" aria-label="桌面任务单工作台">
+      <div class="surface-label"><span><i></i> 桌面工作台</span><span>DISPATCH DESK</span><a class="jump" href="#handset">前往手机 ↓</a></div>
+      <div class="desk-title"><div><p class="eyebrow">// CAMPUS WAYBILL</p><h1>顺路任务单</h1></div>
+        <div class="campus-heading"><b id="campus"></b><span>企鹅物流 / 校园交接</span></div></div>
+      <nav class="desk-tabs" aria-label="桌面工作区"></nav>
+      <div class="desk-view" id="desktop-view"></div>
+    </section>
+    <aside class="device-column" aria-label="手机端预览" id="handset" data-device="mobile">
+      <div class="surface-label"><span><i></i> 随身终端</span><span>ANDROID</span><a class="jump" href="#console">返回桌面 ↑</a></div>
+      <div class="handset">
+        <div class="statusbar"><span id="phone-clock" title="场景出发时间"></span><span>场景时钟</span><b>ANDROID</b></div>
+        <div class="mobile-view" id="mobile-view" tabindex="-1" aria-label="手机工作区内容"></div>
+        <nav class="phone-tabs" aria-label="手机底部导航"></nav>
+        <div class="gesture" aria-hidden="true"></div>
+      </div>
+    </aside>
+  </main>
+  <dialog id="action-dialog" aria-labelledby="dialog-title">
+    <form method="dialog">
+      <p class="eyebrow">// HANDOFF DESK</p><h2 id="dialog-title"></h2>
+      <p id="dialog-description"></p>
+      <input id="manual-code" aria-label="手动复制取件码" type="text" readonly hidden>
+      <div class="dialog-actions"><button value="cancel">返回</button><button class="light" value="confirm">确认</button></div>
+    </form>
+  </dialog>
+  <div id="feedback" role="status" aria-live="polite"></div>
+  <script src="../shared/scenario-fixtures.js"></script>
+  <script src="../shared/prototype-state.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

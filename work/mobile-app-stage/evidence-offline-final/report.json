@@ -1,0 +1,2254 @@
+{
+  "generated_at_utc": "2026-12-05T08:54:00.023314+00:00",
+  "passed": true,
+  "data_source": "campus.json（虚构校园固定数据）",
+  "time_format": "当天零时后的分钟数；760=12:40，755=12:35，770=12:50",
+  "design": "四个成对的路线案例用相同事实和固定答案。脚本直接调用一次同一规划工具；工作流另行审核、返工。两组用同一独立审核规则与手算答案计分，计分在被测过程外进行。",
+  "scope": "桌面离线测试，固定成对案例重复 3 次。耗时含子进程开销；工具调用计数仅算发给工具代理的请求。零模型调用及零 API 费用不含电脑本地运行成本。虚构校园样本只展示行为，无法估计真实校园成功概率。",
+  "score_rule": "状态、到达时刻、站点顺序、跳过事项、指定决策时刻均须匹配且独立审核无误。正确转交人工视为通过。feasible_optional_count 仅统计复核可行交付中的可选事项。",
+  "run_count": 3,
+  "paired_summary": {
+    "workflow": {
+      "passed": 12,
+      "total": 12,
+      "success_rate": 1.0,
+      "audit_error_messages": 0,
+      "feasible_optional_count": 3,
+      "mean_elapsed_ms": 175.0,
+      "tool_calls": 30,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "api_cost": 0,
+      "api_cost_unit_prices_usd_per_million": {
+        "input": 0.27,
+        "output": 1.1
+      }
+    },
+    "script": {
+      "passed": 9,
+      "total": 12,
+      "success_rate": 0.75,
+      "audit_error_messages": 9,
+      "feasible_optional_count": 3,
+      "mean_elapsed_ms": 59.6,
+      "tool_calls": 12,
+      "model_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "api_cost": 0,
+      "api_cost_unit_prices_usd_per_million": {
+        "input": 0.27,
+        "output": 1.1
+      }
+    }
+  },
+  "stability": {
+    "workflow": {
+      "run_count": 3,
+      "success_rate_min": 1.0,
+      "success_rate_max": 1.0,
+      "mean_elapsed_median_ms": 175.24,
+      "mean_elapsed_min_ms": 173.7,
+      "mean_elapsed_max_ms": 176.04
+    },
+    "script": {
+      "run_count": 3,
+      "success_rate_min": 0.75,
+      "success_rate_max": 0.75,
+      "mean_elapsed_median_ms": 58.04,
+      "mean_elapsed_min_ms": 57.76,
+      "mean_elapsed_max_ms": 63.0
+    }
+  },
+  "run_summaries": [
+    {
+      "workflow": {
+        "passed": 4,
+        "total": 4,
+        "success_rate": 1.0,
+        "audit_error_messages": 0,
+        "feasible_optional_count": 1,
+        "mean_elapsed_ms": 173.7,
+        "tool_calls": 10,
+        "model_calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "api_cost": 0,
+        "api_cost_unit_prices_usd_per_million": {
+          "input": 0.27,
+          "output": 1.1
+        }
+      },
+      "script": {
+        "passed": 3,
+        "total": 4,
+        "success_rate": 0.75,
+        "audit_error_messages": 3,
+        "feasible_optional_count": 1,
+        "mean_elapsed_ms": 63.0,
+        "tool_calls": 4,
+        "model_calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "api_cost": 0,
+        "api_cost_unit_prices_usd_per_million": {
+          "input": 0.27,
+          "output": 1.1
+        }
+      }
+    },
+    {
+      "workflow": {
+        "passed": 4,
+        "total": 4,
+        "success_rate": 1.0,
+        "audit_error_messages": 0,
+        "feasible_optional_count": 1,
+        "mean_elapsed_ms": 175.24,
+        "tool_calls": 10,
+        "model_calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "api_cost": 0,
+        "api_cost_unit_prices_usd_per_million": {
+          "input": 0.27,
+          "output": 1.1
+        }
+      },
+      "script": {
+        "passed": 3,
+        "total": 4,
+        "success_rate": 0.75,
+        "audit_error_messages": 3,
+        "feasible_optional_count": 1,
+        "mean_elapsed_ms": 57.76,
+        "tool_calls": 4,
+        "model_calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "api_cost": 0,
+        "api_cost_unit_prices_usd_per_million": {
+          "input": 0.27,
+          "output": 1.1
+        }
+      }
+    },
+    {
+      "workflow": {
+        "passed": 4,
+        "total": 4,
+        "success_rate": 1.0,
+        "audit_error_messages": 0,
+        "feasible_optional_count": 1,
+        "mean_elapsed_ms": 176.04,
+        "tool_calls": 10,
+        "model_calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "api_cost": 0,
+        "api_cost_unit_prices_usd_per_million": {
+          "input": 0.27,
+          "output": 1.1
+        }
+      },
+      "script": {
+        "passed": 3,
+        "total": 4,
+        "success_rate": 0.75,
+        "audit_error_messages": 3,
+        "feasible_optional_count": 1,
+        "mean_elapsed_ms": 58.04,
+        "tool_calls": 4,
+        "model_calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "api_cost": 0,
+        "api_cost_unit_prices_usd_per_million": {
+          "input": 0.27,
+          "output": 1.1
+        }
+      }
+    }
+  ],
+  "paired_cases": [
+    {
+      "id": "normal",
+      "scenario": "11:45 出发，午饭打印必办，取件可选。",
+      "task_id": "1c9b41346c214e00a0ba0ce259cd40ce",
+      "input": {
+        "trip_id": "1c9b41346c214e00a0ba0ce259cd40ce",
+        "date": "2026-12-02",
+        "start": "教学楼A",
+        "now": 705,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "class_time": 780,
+        "buffer": 10,
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ],
+        "done": [],
+        "closed": false,
+        "revision": 0,
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。"
+          }
+        },
+        "tasks": [
+          {
+            "id": "lunch",
+            "label": "吃午饭",
+            "place": "食堂",
+            "service": 20,
+            "queue": 0,
+            "opens": 660,
+            "closes": 810,
+            "priority": 3,
+            "required": true
+          },
+          {
+            "id": "print",
+            "label": "打印材料",
+            "place": "打印店",
+            "service": 6,
+            "queue": 0,
+            "opens": 540,
+            "closes": 1080,
+            "priority": 2,
+            "required": true
+          },
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 0,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ]
+      },
+      "fault": null,
+      "expected": {
+        "status": "ok",
+        "arrival": 760,
+        "order": [
+          "lunch",
+          "print",
+          "parcel"
+        ],
+        "skipped": []
+      },
+      "workflow": {
+        "actual": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "arrival": 760,
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "食堂",
+              "arrival": 710,
+              "begin": 710,
+              "end": 730
+            },
+            {
+              "id": "print",
+              "place": "打印店",
+              "arrival": 736,
+              "begin": 736,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:00 开始办理，12:20 办完离开。",
+            "打印材料：最晚 12:26 开始办理，12:32 办完离开。",
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 1
+        },
+        "metrics": {
+          "tool_calls": 2,
+          "rounds": 1,
+          "model_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "cost": 0,
+          "elapsed_ms": 140.69
+        }
+      },
+      "script": {
+        "actual": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "arrival": 760,
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "食堂",
+              "arrival": 710,
+              "begin": 710,
+              "end": 730
+            },
+            {
+              "id": "print",
+              "place": "打印店",
+              "arrival": 736,
+              "begin": 736,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:00 开始办理，12:20 办完离开。",
+            "打印材料：最晚 12:26 开始办理，12:32 办完离开。",
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 1
+        },
+        "metrics": {
+          "elapsed_ms": 71.82,
+          "tool_calls": 1,
+          "model_calls": 0,
+          "cost": 0,
+          "rounds": 1
+        }
+      },
+      "run": 1
+    },
+    {
+      "id": "delay",
+      "scenario": "12:27 已完成午饭打印；驿站需再排队 20 分钟。",
+      "task_id": "1c9b41346c214e00a0ba0ce259cd40ce",
+      "input": {
+        "trip_id": "1c9b41346c214e00a0ba0ce259cd40ce",
+        "date": "2026-12-02",
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "class_time": 780,
+        "buffer": 10,
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "closed": false,
+        "revision": 1,
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ]
+      },
+      "fault": null,
+      "expected": {
+        "status": "ok",
+        "arrival": 755,
+        "order": [],
+        "skipped": [
+          "parcel"
+        ],
+        "decision_times": [
+          "12:42",
+          "12:37"
+        ]
+      },
+      "workflow": {
+        "actual": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "arrival": 755,
+          "stops": [],
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true,
+            "decision_times": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 0
+        },
+        "metrics": {
+          "tool_calls": 2,
+          "rounds": 1,
+          "model_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "cost": 0,
+          "elapsed_ms": 138.75
+        }
+      },
+      "script": {
+        "actual": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "arrival": 755,
+          "stops": [],
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true,
+            "decision_times": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 0
+        },
+        "metrics": {
+          "elapsed_ms": 61.62,
+          "tool_calls": 1,
+          "model_calls": 0,
+          "cost": 0,
+          "rounds": 1
+        }
+      },
+      "run": 1
+    },
+    {
+      "id": "infeasible",
+      "scenario": "12:27 到驿站，取件必办；12:50 前抵达教室。",
+      "task_id": "77075d298aa740b2a215ba1c1e8994c0",
+      "input": {
+        "trip_id": "77075d298aa740b2a215ba1c1e8994c0",
+        "date": "2026-12-02",
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "class_time": 780,
+        "buffer": 10,
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ],
+        "done": [],
+        "closed": false,
+        "revision": 1,
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": true
+          }
+        ]
+      },
+      "fault": null,
+      "expected": {
+        "status": "handoff",
+        "arrival": null,
+        "order": [],
+        "skipped": [
+          "parcel"
+        ]
+      },
+      "workflow": {
+        "actual": {
+          "status": "handoff",
+          "reason": "仅完成“取快递”也要 13:00 才到课。请确认该事项或到达要求。",
+          "arrival": null,
+          "stops": [],
+          "skipped": [
+            "parcel"
+          ],
+          "advice": []
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 0
+        },
+        "metrics": {
+          "tool_calls": 2,
+          "rounds": 1,
+          "model_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "cost": 0,
+          "elapsed_ms": 134.99
+        }
+      },
+      "script": {
+        "actual": {
+          "status": "handoff",
+          "reason": "仅完成“取快递”也要 13:00 才到课。请确认该事项或到达要求。",
+          "arrival": null,
+          "stops": [],
+          "skipped": [
+            "parcel"
+          ],
+          "advice": []
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 0
+        },
+        "metrics": {
+          "elapsed_ms": 59.03,
+          "tool_calls": 1,
+          "model_calls": 0,
+          "cost": 0,
+          "rounds": 1
+        }
+      },
+      "run": 1
+    },
+    {
+      "id": "planner_fault",
+      "scenario": "两组首次规划都注入相同故障：忽略已知排队时间。",
+      "task_id": "ea799027d080492b8dcab3b12ebb0183",
+      "input": {
+        "trip_id": "ea799027d080492b8dcab3b12ebb0183",
+        "date": "2026-12-02",
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "class_time": 780,
+        "buffer": 10,
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "closed": false,
+        "revision": 1,
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ]
+      },
+      "fault": "omit_queue",
+      "expected": {
+        "status": "ok",
+        "arrival": 755,
+        "order": [],
+        "skipped": [
+          "parcel"
+        ],
+        "decision_times": [
+          "12:42",
+          "12:37"
+        ]
+      },
+      "workflow": {
+        "actual": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "arrival": 755,
+          "stops": [],
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true,
+            "decision_times": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 0
+        },
+        "metrics": {
+          "tool_calls": 4,
+          "rounds": 2,
+          "model_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "cost": 0,
+          "elapsed_ms": 280.37
+        }
+      },
+      "script": {
+        "actual": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "arrival": 760,
+          "stops": [
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "skipped": [],
+          "advice": [
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        },
+        "quality": {
+          "passed": false,
+          "checks": {
+            "status": true,
+            "arrival": false,
+            "order": false,
+            "skipped": false,
+            "audit": false,
+            "decision_times": true
+          },
+          "audit_errors": [
+            "“取快递”时间不符；计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。",
+            "终点到达时刻应为 13:00。",
+            "预计 13:00 到达，晚于要求 12:50。"
+          ],
+          "feasible_optional_count": 0
+        },
+        "metrics": {
+          "elapsed_ms": 59.55,
+          "tool_calls": 1,
+          "model_calls": 0,
+          "cost": 0,
+          "rounds": 1
+        }
+      },
+      "run": 1
+    },
+    {
+      "id": "normal",
+      "scenario": "11:45 出发，午饭打印必办，取件可选。",
+      "task_id": "c07834ce48404623ad5f1365b9d87ae1",
+      "input": {
+        "trip_id": "c07834ce48404623ad5f1365b9d87ae1",
+        "date": "2026-12-02",
+        "start": "教学楼A",
+        "now": 705,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "class_time": 780,
+        "buffer": 10,
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ],
+        "done": [],
+        "closed": false,
+        "revision": 0,
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。"
+          }
+        },
+        "tasks": [
+          {
+            "id": "lunch",
+            "label": "吃午饭",
+            "place": "食堂",
+            "service": 20,
+            "queue": 0,
+            "opens": 660,
+            "closes": 810,
+            "priority": 3,
+            "required": true
+          },
+          {
+            "id": "print",
+            "label": "打印材料",
+            "place": "打印店",
+            "service": 6,
+            "queue": 0,
+            "opens": 540,
+            "closes": 1080,
+            "priority": 2,
+            "required": true
+          },
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 0,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ]
+      },
+      "fault": null,
+      "expected": {
+        "status": "ok",
+        "arrival": 760,
+        "order": [
+          "lunch",
+          "print",
+          "parcel"
+        ],
+        "skipped": []
+      },
+      "workflow": {
+        "actual": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "arrival": 760,
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "食堂",
+              "arrival": 710,
+              "begin": 710,
+              "end": 730
+            },
+            {
+              "id": "print",
+              "place": "打印店",
+              "arrival": 736,
+              "begin": 736,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:00 开始办理，12:20 办完离开。",
+            "打印材料：最晚 12:26 开始办理，12:32 办完离开。",
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 1
+        },
+        "metrics": {
+          "tool_calls": 2,
+          "rounds": 1,
+          "model_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "cost": 0,
+          "elapsed_ms": 142.71
+        }
+      },
+      "script": {
+        "actual": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "arrival": 760,
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "食堂",
+              "arrival": 710,
+              "begin": 710,
+              "end": 730
+            },
+            {
+              "id": "print",
+              "place": "打印店",
+              "arrival": 736,
+              "begin": 736,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:00 开始办理，12:20 办完离开。",
+            "打印材料：最晚 12:26 开始办理，12:32 办完离开。",
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 1
+        },
+        "metrics": {
+          "elapsed_ms": 56.9,
+          "tool_calls": 1,
+          "model_calls": 0,
+          "cost": 0,
+          "rounds": 1
+        }
+      },
+      "run": 2
+    },
+    {
+      "id": "delay",
+      "scenario": "12:27 已完成午饭打印；驿站需再排队 20 分钟。",
+      "task_id": "c07834ce48404623ad5f1365b9d87ae1",
+      "input": {
+        "trip_id": "c07834ce48404623ad5f1365b9d87ae1",
+        "date": "2026-12-02",
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "class_time": 780,
+        "buffer": 10,
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "closed": false,
+        "revision": 1,
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ]
+      },
+      "fault": null,
+      "expected": {
+        "status": "ok",
+        "arrival": 755,
+        "order": [],
+        "skipped": [
+          "parcel"
+        ],
+        "decision_times": [
+          "12:42",
+          "12:37"
+        ]
+      },
+      "workflow": {
+        "actual": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "arrival": 755,
+          "stops": [],
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true,
+            "decision_times": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 0
+        },
+        "metrics": {
+          "tool_calls": 2,
+          "rounds": 1,
+          "model_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "cost": 0,
+          "elapsed_ms": 137.26
+        }
+      },
+      "script": {
+        "actual": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "arrival": 755,
+          "stops": [],
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true,
+            "decision_times": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 0
+        },
+        "metrics": {
+          "elapsed_ms": 59.72,
+          "tool_calls": 1,
+          "model_calls": 0,
+          "cost": 0,
+          "rounds": 1
+        }
+      },
+      "run": 2
+    },
+    {
+      "id": "infeasible",
+      "scenario": "12:27 到驿站，取件必办；12:50 前抵达教室。",
+      "task_id": "62b1853fadcf4dc2b72d1a403137b927",
+      "input": {
+        "trip_id": "62b1853fadcf4dc2b72d1a403137b927",
+        "date": "2026-12-02",
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "class_time": 780,
+        "buffer": 10,
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ],
+        "done": [],
+        "closed": false,
+        "revision": 1,
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": true
+          }
+        ]
+      },
+      "fault": null,
+      "expected": {
+        "status": "handoff",
+        "arrival": null,
+        "order": [],
+        "skipped": [
+          "parcel"
+        ]
+      },
+      "workflow": {
+        "actual": {
+          "status": "handoff",
+          "reason": "仅完成“取快递”也要 13:00 才到课。请确认该事项或到达要求。",
+          "arrival": null,
+          "stops": [],
+          "skipped": [
+            "parcel"
+          ],
+          "advice": []
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 0
+        },
+        "metrics": {
+          "tool_calls": 2,
+          "rounds": 1,
+          "model_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "cost": 0,
+          "elapsed_ms": 136.69
+        }
+      },
+      "script": {
+        "actual": {
+          "status": "handoff",
+          "reason": "仅完成“取快递”也要 13:00 才到课。请确认该事项或到达要求。",
+          "arrival": null,
+          "stops": [],
+          "skipped": [
+            "parcel"
+          ],
+          "advice": []
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 0
+        },
+        "metrics": {
+          "elapsed_ms": 56.33,
+          "tool_calls": 1,
+          "model_calls": 0,
+          "cost": 0,
+          "rounds": 1
+        }
+      },
+      "run": 2
+    },
+    {
+      "id": "planner_fault",
+      "scenario": "两组首次规划都注入相同故障：忽略已知排队时间。",
+      "task_id": "214e6cf8211f4d5d8cb3659726a19a3a",
+      "input": {
+        "trip_id": "214e6cf8211f4d5d8cb3659726a19a3a",
+        "date": "2026-12-02",
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "class_time": 780,
+        "buffer": 10,
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "closed": false,
+        "revision": 1,
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ]
+      },
+      "fault": "omit_queue",
+      "expected": {
+        "status": "ok",
+        "arrival": 755,
+        "order": [],
+        "skipped": [
+          "parcel"
+        ],
+        "decision_times": [
+          "12:42",
+          "12:37"
+        ]
+      },
+      "workflow": {
+        "actual": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "arrival": 755,
+          "stops": [],
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true,
+            "decision_times": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 0
+        },
+        "metrics": {
+          "tool_calls": 4,
+          "rounds": 2,
+          "model_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "cost": 0,
+          "elapsed_ms": 284.3
+        }
+      },
+      "script": {
+        "actual": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "arrival": 760,
+          "stops": [
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "skipped": [],
+          "advice": [
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        },
+        "quality": {
+          "passed": false,
+          "checks": {
+            "status": true,
+            "arrival": false,
+            "order": false,
+            "skipped": false,
+            "audit": false,
+            "decision_times": true
+          },
+          "audit_errors": [
+            "“取快递”时间不符；计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。",
+            "终点到达时刻应为 13:00。",
+            "预计 13:00 到达，晚于要求 12:50。"
+          ],
+          "feasible_optional_count": 0
+        },
+        "metrics": {
+          "elapsed_ms": 58.09,
+          "tool_calls": 1,
+          "model_calls": 0,
+          "cost": 0,
+          "rounds": 1
+        }
+      },
+      "run": 2
+    },
+    {
+      "id": "normal",
+      "scenario": "11:45 出发，午饭打印必办，取件可选。",
+      "task_id": "313bb85840874bba8e2b678ce82408d9",
+      "input": {
+        "trip_id": "313bb85840874bba8e2b678ce82408d9",
+        "date": "2026-12-02",
+        "start": "教学楼A",
+        "now": 705,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "class_time": 780,
+        "buffer": 10,
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ],
+        "done": [],
+        "closed": false,
+        "revision": 0,
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。"
+          }
+        },
+        "tasks": [
+          {
+            "id": "lunch",
+            "label": "吃午饭",
+            "place": "食堂",
+            "service": 20,
+            "queue": 0,
+            "opens": 660,
+            "closes": 810,
+            "priority": 3,
+            "required": true
+          },
+          {
+            "id": "print",
+            "label": "打印材料",
+            "place": "打印店",
+            "service": 6,
+            "queue": 0,
+            "opens": 540,
+            "closes": 1080,
+            "priority": 2,
+            "required": true
+          },
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 0,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ]
+      },
+      "fault": null,
+      "expected": {
+        "status": "ok",
+        "arrival": 760,
+        "order": [
+          "lunch",
+          "print",
+          "parcel"
+        ],
+        "skipped": []
+      },
+      "workflow": {
+        "actual": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "arrival": 760,
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "食堂",
+              "arrival": 710,
+              "begin": 710,
+              "end": 730
+            },
+            {
+              "id": "print",
+              "place": "打印店",
+              "arrival": 736,
+              "begin": 736,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:00 开始办理，12:20 办完离开。",
+            "打印材料：最晚 12:26 开始办理，12:32 办完离开。",
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 1
+        },
+        "metrics": {
+          "tool_calls": 2,
+          "rounds": 1,
+          "model_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "cost": 0,
+          "elapsed_ms": 140.04
+        }
+      },
+      "script": {
+        "actual": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "arrival": 760,
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "食堂",
+              "arrival": 710,
+              "begin": 710,
+              "end": 730
+            },
+            {
+              "id": "print",
+              "place": "打印店",
+              "arrival": 736,
+              "begin": 736,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:00 开始办理，12:20 办完离开。",
+            "打印材料：最晚 12:26 开始办理，12:32 办完离开。",
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 1
+        },
+        "metrics": {
+          "elapsed_ms": 58.76,
+          "tool_calls": 1,
+          "model_calls": 0,
+          "cost": 0,
+          "rounds": 1
+        }
+      },
+      "run": 3
+    },
+    {
+      "id": "delay",
+      "scenario": "12:27 已完成午饭打印；驿站需再排队 20 分钟。",
+      "task_id": "313bb85840874bba8e2b678ce82408d9",
+      "input": {
+        "trip_id": "313bb85840874bba8e2b678ce82408d9",
+        "date": "2026-12-02",
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "class_time": 780,
+        "buffer": 10,
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "closed": false,
+        "revision": 1,
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ]
+      },
+      "fault": null,
+      "expected": {
+        "status": "ok",
+        "arrival": 755,
+        "order": [],
+        "skipped": [
+          "parcel"
+        ],
+        "decision_times": [
+          "12:42",
+          "12:37"
+        ]
+      },
+      "workflow": {
+        "actual": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "arrival": 755,
+          "stops": [],
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true,
+            "decision_times": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 0
+        },
+        "metrics": {
+          "tool_calls": 2,
+          "rounds": 1,
+          "model_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "cost": 0,
+          "elapsed_ms": 140.63
+        }
+      },
+      "script": {
+        "actual": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "arrival": 755,
+          "stops": [],
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true,
+            "decision_times": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 0
+        },
+        "metrics": {
+          "elapsed_ms": 58.38,
+          "tool_calls": 1,
+          "model_calls": 0,
+          "cost": 0,
+          "rounds": 1
+        }
+      },
+      "run": 3
+    },
+    {
+      "id": "infeasible",
+      "scenario": "12:27 到驿站，取件必办；12:50 前抵达教室。",
+      "task_id": "170974af4bf440f8b2be88ba47636277",
+      "input": {
+        "trip_id": "170974af4bf440f8b2be88ba47636277",
+        "date": "2026-12-02",
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "class_time": 780,
+        "buffer": 10,
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ],
+        "done": [],
+        "closed": false,
+        "revision": 1,
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": true
+          }
+        ]
+      },
+      "fault": null,
+      "expected": {
+        "status": "handoff",
+        "arrival": null,
+        "order": [],
+        "skipped": [
+          "parcel"
+        ]
+      },
+      "workflow": {
+        "actual": {
+          "status": "handoff",
+          "reason": "仅完成“取快递”也要 13:00 才到课。请确认该事项或到达要求。",
+          "arrival": null,
+          "stops": [],
+          "skipped": [
+            "parcel"
+          ],
+          "advice": []
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 0
+        },
+        "metrics": {
+          "tool_calls": 2,
+          "rounds": 1,
+          "model_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "cost": 0,
+          "elapsed_ms": 140.11
+        }
+      },
+      "script": {
+        "actual": {
+          "status": "handoff",
+          "reason": "仅完成“取快递”也要 13:00 才到课。请确认该事项或到达要求。",
+          "arrival": null,
+          "stops": [],
+          "skipped": [
+            "parcel"
+          ],
+          "advice": []
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 0
+        },
+        "metrics": {
+          "elapsed_ms": 58.67,
+          "tool_calls": 1,
+          "model_calls": 0,
+          "cost": 0,
+          "rounds": 1
+        }
+      },
+      "run": 3
+    },
+    {
+      "id": "planner_fault",
+      "scenario": "两组首次规划都注入相同故障：忽略已知排队时间。",
+      "task_id": "2464836c7465454db0796eebdadb23d0",
+      "input": {
+        "trip_id": "2464836c7465454db0796eebdadb23d0",
+        "date": "2026-12-02",
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "class_time": 780,
+        "buffer": 10,
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "closed": false,
+        "revision": 1,
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ]
+      },
+      "fault": "omit_queue",
+      "expected": {
+        "status": "ok",
+        "arrival": 755,
+        "order": [],
+        "skipped": [
+          "parcel"
+        ],
+        "decision_times": [
+          "12:42",
+          "12:37"
+        ]
+      },
+      "workflow": {
+        "actual": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "arrival": 755,
+          "stops": [],
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        },
+        "quality": {
+          "passed": true,
+          "checks": {
+            "status": true,
+            "arrival": true,
+            "order": true,
+            "skipped": true,
+            "audit": true,
+            "decision_times": true
+          },
+          "audit_errors": [],
+          "feasible_optional_count": 0
+        },
+        "metrics": {
+          "tool_calls": 4,
+          "rounds": 2,
+          "model_calls": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "cost": 0,
+          "elapsed_ms": 283.4
+        }
+      },
+      "script": {
+        "actual": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "arrival": 760,
+          "stops": [
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "skipped": [],
+          "advice": [
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        },
+        "quality": {
+          "passed": false,
+          "checks": {
+            "status": true,
+            "arrival": false,
+            "order": false,
+            "skipped": false,
+            "audit": false,
+            "decision_times": true
+          },
+          "audit_errors": [
+            "“取快递”时间不符；计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。",
+            "终点到达时刻应为 13:00。",
+            "预计 13:00 到达，晚于要求 12:50。"
+          ],
+          "feasible_optional_count": 0
+        },
+        "metrics": {
+          "elapsed_ms": 56.35,
+          "tool_calls": 1,
+          "model_calls": 0,
+          "cost": 0,
+          "rounds": 1
+        }
+      },
+      "run": 3
+    }
+  ],
+  "other_checks": [
+    {
+      "id": "memory",
+      "task_id": "4e0347801d7e4eb19036072ca3734c09",
+      "input": "前一天确认延期取件、记录排队 20 分钟，保存个人提前量 15 分钟；关闭 SQLite 后重启。",
+      "check": "逐项比较次日待办、课表来源、个人提前量换算的截止时间、已完成项和排队时长。",
+      "expected": {
+        "pending": [
+          "parcel"
+        ],
+        "deadline": 765,
+        "done": [],
+        "queues": {
+          "parcel": 0
+        },
+        "schedule_source": "示例秋季学期课表"
+      },
+      "actual": {
+        "pending": [
+          "parcel"
+        ],
+        "deadline": 765,
+        "done": [],
+        "queues": {
+          "parcel": 0
+        },
+        "schedule_source": "示例秋季学期课表"
+      },
+      "passed": true,
+      "run": 1
+    },
+    {
+      "id": "memory",
+      "task_id": "3ee0cab736b643cdb10acbfc2611dc69",
+      "input": "前一天确认延期取件、记录排队 20 分钟，保存个人提前量 15 分钟；关闭 SQLite 后重启。",
+      "check": "逐项比较次日待办、课表来源、个人提前量换算的截止时间、已完成项和排队时长。",
+      "expected": {
+        "pending": [
+          "parcel"
+        ],
+        "deadline": 765,
+        "done": [],
+        "queues": {
+          "parcel": 0
+        },
+        "schedule_source": "示例秋季学期课表"
+      },
+      "actual": {
+        "pending": [
+          "parcel"
+        ],
+        "deadline": 765,
+        "done": [],
+        "queues": {
+          "parcel": 0
+        },
+        "schedule_source": "示例秋季学期课表"
+      },
+      "passed": true,
+      "run": 2
+    },
+    {
+      "id": "memory",
+      "task_id": "cc9588cb06374239901ebe185ca0f929",
+      "input": "前一天确认延期取件、记录排队 20 分钟，保存个人提前量 15 分钟；关闭 SQLite 后重启。",
+      "check": "逐项比较次日待办、课表来源、个人提前量换算的截止时间、已完成项和排队时长。",
+      "expected": {
+        "pending": [
+          "parcel"
+        ],
+        "deadline": 765,
+        "done": [],
+        "queues": {
+          "parcel": 0
+        },
+        "schedule_source": "示例秋季学期课表"
+      },
+      "actual": {
+        "pending": [
+          "parcel"
+        ],
+        "deadline": 765,
+        "done": [],
+        "queues": {
+          "parcel": 0
+        },
+        "schedule_source": "示例秋季学期课表"
+      },
+      "passed": true,
+      "run": 3
+    },
+    {
+      "id": "isolation",
+      "runs": 3,
+      "input": "仓内可信测试夹具单独发起越界读取、套接字创建、Job Object 资源限制和慢工具调用。",
+      "expected": "阻断文件及网络访问，限制 Windows worker 的活动进程、内存和 CPU；超时后终止并回收进程。",
+      "check": "每次运行都通过 test_sandbox.py 的隔离断言；所有退出码为 0 表示通过。",
+      "actual_exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "passed": true,
+      "transcript": "isolation.txt"
+    }
+  ],
+  "workflow_transitions": {
+    "rework": {
+      "task_id": "2464836c7465454db0796eebdadb23d0",
+      "expected": [
+        "审核退回",
+        "要求返工",
+        "审核通过",
+        "交付",
+        "关闭"
+      ],
+      "actual": [
+        "审核退回",
+        "要求返工",
+        "审核通过",
+        "交付",
+        "关闭"
+      ],
+      "passed": true
+    },
+    "handoff": {
+      "task_id": "170974af4bf440f8b2be88ba47636277",
+      "expected": [
+        "转人工",
+        "关闭"
+      ],
+      "actual": [
+        "转人工",
+        "关闭"
+      ],
+      "passed": true
+    }
+  },
+  "llm_workflow_transitions": {},
+  "full_task_log": "task-log.json"
+}

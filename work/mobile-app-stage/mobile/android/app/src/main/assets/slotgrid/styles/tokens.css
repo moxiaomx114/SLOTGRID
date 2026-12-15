@@ -1,0 +1,235 @@
+@font-face {
+  font-family: 'Saira';
+  src: url('../assets/Saira.ttf') format('truetype');
+  font-weight: 100 900;
+  font-stretch: 50% 125%;
+  font-display: swap;
+}
+
+/* ==========================================================================
+   《时隙协议 SLOTGRID》 V2 双主题工业设计 Token
+   - 日间：瑞士国际主义工业手册（外锐内净鲜明轮廓 + 45°硬边斜纹厚影）
+   - 夜间：终末地实机深炭战术 HUD（四级炭黑明度分层 + 金属顶棱 + 4px硬阶底影）
+   - 氛围：常态 NOMINAL ↔ 影拓丰碑高危警戒态 CRITICAL 自动转档
+   - 红线：0 圆角 / 0 模糊阴影 / 0 霓虹发光 / 单屏唯一主 CTA 实心黄 / 0 彩条残留
+   ========================================================================== */
+
+:root,
+[data-theme='day'] {
+  color-scheme: light;
+  --ark-ink: var(--sg-ink);
+  --ark-paper: var(--sg-canvas);
+  --ark-signal: var(--sg-signal);
+  /* 4-tier luminance hierarchy */
+  --sg-canvas: #EFEFEC;
+  --sg-panel: #FFFFFF;
+  --sg-recess: #E5E5E0;
+  --sg-elevated: #D9D9D3;
+
+  /* Ink & crisp outer vs whisper inner dividers ("外锐内净") */
+  --sg-ink: #141517;
+  --sg-ink-2: #4E4F4C;
+  --sg-ink-3: #7A7B76;
+  --sg-text-muted: #686B67;
+  --sg-line-required: rgba(20, 21, 23, 0.54);
+  --sg-focus: #225BCB;
+  --sg-danger: #B52A1B;
+  --sg-on-danger: #FFFFFF;
+  --sg-notice-fill: #F2EDC3;
+  --sg-line: rgba(20, 21, 23, 0.14);
+  --sg-line-strong: rgba(20, 21, 23, 0.34);
+  --sg-border-outer: rgba(20, 21, 23, 0.36);
+  --sg-action-border: #5D5F59;
+  --sg-action-shadow: #A3A49D;
+  --sg-border-beam: #141517;
+  --sg-top-bevel: rgba(255, 255, 255, 0.85);
+  --sg-groove-border: rgba(20, 21, 23, 0.26);
+  --sg-groove-inset: rgba(20, 21, 23, 0.12);
+  --sg-step-shadow: rgba(20, 21, 23, 0.22);
+  --sg-hatch-shadow: rgba(20, 21, 23, 0.24);
+  --sg-corner: rgba(20, 21, 23, 0.68);
+  --sg-keycap-lip: #141517;
+  --sg-keycap-lip-soft: rgba(20, 21, 23, 0.32);
+
+  /* Command bar (always deep industrial charcoal anchor) */
+  --sg-cmd-bg: #131518;
+  --sg-cmd-surface: #1F2228;
+  --sg-cmd-ink: #F2F2EC;
+  --sg-cmd-muted: #989EA6;
+  --sg-cmd-line: rgba(255, 255, 255, 0.14);
+
+  /* Signal Yellow — ONLY Primary CTA & active tiny indicator traces */
+  --sg-signal: #FFFA00;
+  --sg-signal-soft: rgba(255,250,0,.14);
+  --sg-on-signal: #141517;
+  --sg-trace: #141517;
+
+  /* Active Tab inverted contrast (prevents yellow-vs-yellow clash with CTA) */
+  --sg-tab-active-bg: #141517;
+  --sg-alloy: #ABB4BB;
+  --sg-tab-active-fg: #F7F7F2;
+
+  /* Functional semantic accents (low saturation industrial, never neon) */
+  --sg-warn: #D98200;
+  --sg-warn-soft: rgba(217, 130, 0, 0.14);
+  --sg-alert: #D9381E;
+  --sg-alert-soft: rgba(217, 56, 30, 0.13);
+  --sg-alert-stripe: repeating-linear-gradient(-45deg, #D9381E 0 5px, #141517 5px 10px);
+  --sg-ok: #167A5C;
+  --sg-ok-soft: rgba(22, 122, 92, 0.13);
+  --sg-weather: #24849B;
+  --sg-weather-soft: rgba(36, 132, 155, 0.13);
+
+  /* 5 Event-block muted industrial category tones */
+  --sg-cat-cycle: #35667F;
+  --sg-cat-ddl: #C93D24;
+  --sg-cat-fixed: #655387;
+  --sg-cat-habit: #23765D;
+  --sg-cat-errand: #9B7710;
+
+  /* Optical calibration hard-stop bars (1%-1.5% transient blade edge only) */
+  --sg-cal-a: #FF00F0;
+  --sg-cal-b: #FFFA00;
+  --sg-cal-c: #00FFA2;
+  --sg-cal-d: #FFFFFF;
+
+  /* Ambient ground & hatching */
+  --sg-hatch-color: rgba(20, 21, 23, 0.18);
+  --sg-watermark-color: rgba(20, 21, 23, 0.055);
+  --sg-ruler-color: rgba(20, 21, 23, 0.15);
+  --sg-scrim: rgba(14, 15, 18, 0.62);
+
+  /* Motion tokens — Smooth Bearing Damping + Crisp Snap + Mechanical Gate */
+  --ef-bearing: cubic-bezier(0.16, 0.92, 0.24, 1);
+  --ef-snap: cubic-bezier(0.18, 0.94, 0.3, 1);
+  --ef-detent: cubic-bezier(.7,0,.2,1);
+  --ef-mech: cubic-bezier(0.65, 0, 0.2, 1);
+  --ef-ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ef-dur-press: 130ms;
+  --ef-dur-micro: 240ms;
+  --ef-dur-chevron: 360ms;
+  --ef-dur-shutter: 480ms;
+  --ef-dur-gate: 480ms;
+  --ef-dur-reveal: 420ms;
+  --ef-dur-wire: 680ms;
+
+  /* Geometry — strictly 0 radius, unified chamfers */
+  --sg-cut-xs: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
+  --sg-cut-sm: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+  --sg-cut-md: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  --sg-cut-lg: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+  --sg-cut-dual: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+
+  /* Typography */
+  --sg-font-ui: 'Saira', 'Microsoft YaHei UI', 'PingFang SC', 'Noto Sans SC', sans-serif;
+  --sg-font-body: 'Microsoft YaHei UI', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+  --sg-font-mono: 'Saira', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+[data-theme='night'] {
+  color-scheme: dark;
+  /* 4-tier matte charcoal hierarchy — sharp outer chassis, quiet inner planes */
+  --sg-canvas: #121417;
+  --sg-panel: #1C1F25;
+  --sg-recess: #0D0F12;
+  --sg-elevated: #272B33;
+
+  /* Crisp off-white ink + metallic top bevel + sharp outer contour */
+  --sg-ink: #F0F0EB;
+  --sg-ink-2: #A0A6B0;
+  --sg-ink-3: #6C737E;
+  --sg-text-muted: #A0A6B0;
+  --sg-line-required: rgba(240, 240, 235, 0.48);
+  --sg-focus: #F0F0EB;
+  --sg-danger: #FF8268;
+  --sg-on-danger: #171719;
+  --sg-notice-fill: #28291C;
+  --sg-line: rgba(255, 255, 255, 0.08);
+  --sg-line-strong: rgba(255, 255, 255, 0.18);
+  --sg-border-outer: rgba(255, 255, 255, 0.17);
+  --sg-action-border: #9098A4;
+  --sg-action-shadow: #343941;
+  --sg-border-beam: rgba(240, 240, 235, 0.72);
+  --sg-top-bevel: rgba(255, 255, 255, 0.22);
+  --sg-groove-border: rgba(255, 255, 255, 0.15);
+  --sg-groove-inset: rgba(0, 0, 0, 0.55);
+  --sg-step-shadow: #060709;
+  --sg-hatch-shadow: rgba(255, 255, 255, 0.14);
+  --sg-corner: rgba(240, 240, 235, 0.52);
+  --sg-keycap-lip: #060709;
+  --sg-keycap-lip-soft: #060709;
+
+  /* Command bar deeper matte black */
+  --sg-cmd-bg: #0A0B0E;
+  --sg-cmd-surface: #1A1D23;
+  --sg-cmd-ink: #F3F3EE;
+  --sg-cmd-muted: #8E95A0;
+  --sg-cmd-line: rgba(255, 255, 255, 0.10);
+
+  /* Signal Yellow — pure black ink ALWAYS */
+  --sg-signal: #FFFA00;
+  --sg-on-signal: #111214;
+  --sg-trace: #FFFA00;
+
+  /* Active Tab inverted contrast */
+  --sg-tab-active-bg: #EEEEEA;
+  --sg-alloy: #626B78;
+  --sg-tab-active-fg: #121417;
+
+  /* Functional semantic accents */
+  --sg-warn: #F0B429;
+  --sg-warn-soft: rgba(240, 180, 41, 0.16);
+  --sg-alert: #F2573B;
+  --sg-alert-soft: rgba(242, 87, 59, 0.17);
+  --sg-alert-stripe: repeating-linear-gradient(-45deg, #F2573B 0 5px, #121417 5px 10px);
+  --sg-ok: #5BD4AA;
+  --sg-ok-soft: rgba(91, 212, 170, 0.15);
+  --sg-weather: #58C2D9;
+  --sg-weather-soft: rgba(88, 194, 217, 0.16);
+
+  /* 5 Event-block muted dark-mode industrial category tones */
+  --sg-cat-cycle: #66A0BC;
+  --sg-cat-ddl: #F06247;
+  --sg-cat-fixed: #A08EC4;
+  --sg-cat-habit: #52BA96;
+  --sg-cat-errand: #DFB745;
+
+  /* Ambient ground & hatching */
+  --sg-hatch-color: rgba(255, 255, 255, 0.13);
+  --sg-watermark-color: rgba(255, 255, 255, 0.045);
+  --sg-ruler-color: rgba(255, 255, 255, 0.14);
+  --sg-scrim: rgba(4, 5, 8, 0.76);
+}
+
+/* Reduced / calm motion policies */
+[data-motion='calm'] {
+  --ef-dur-press: 80ms;
+  --ef-dur-micro: 120ms;
+  --ef-dur-chevron: 160ms;
+  --ef-dur-shutter: 0ms;
+  --ef-dur-gate: 0ms;
+  --ef-dur-reveal: 140ms;
+  --ef-dur-wire: 200ms;
+}
+
+[data-motion='off'] {
+  --ef-dur-press: 0ms;
+  --ef-dur-micro: 0ms;
+  --ef-dur-chevron: 0ms;
+  --ef-dur-shutter: 0ms;
+  --ef-dur-gate: 0ms;
+  --ef-dur-reveal: 0ms;
+  --ef-dur-wire: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ef-dur-press: 0ms;
+    --ef-dur-micro: 0ms;
+    --ef-dur-chevron: 0ms;
+    --ef-dur-shutter: 0ms;
+    --ef-dur-gate: 0ms;
+    --ef-dur-reveal: 0ms;
+    --ef-dur-wire: 0ms;
+  }
+}

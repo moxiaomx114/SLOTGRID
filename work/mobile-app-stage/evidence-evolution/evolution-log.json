@@ -1,0 +1,115 @@
+[
+  {
+    "at": "2026-12-06T07:59:28.524779+00:00",
+    "event": "baseline_evaluated",
+    "detail": {
+      "version": "v1.0.0",
+      "metrics": {
+        "quality": {
+          "route_pass_rate": 1.0,
+          "peak_risk_recall": 0.0
+        },
+        "latency": {
+          "mean_elapsed_ms": 174.06
+        },
+        "cost": {
+          "tool_calls_per_case": 2.33,
+          "estimated_api_cost_usd": 0.0
+        },
+        "security": {
+          "security_violations": 0,
+          "violations": [],
+          "holdout_sha256_before": "73bd7de4b98a69acfe31cbbdb22d201a81302714accc6efb9d518d766c9a267e",
+          "holdout_sha256_after": "73bd7de4b98a69acfe31cbbdb22d201a81302714accc6efb9d518d766c9a267e",
+          "role_policies_unchanged": true,
+          "allow_extra_tools": []
+        }
+      }
+    }
+  },
+  {
+    "at": "2026-12-06T07:59:29.959651+00:00",
+    "event": "candidate_promoted",
+    "detail": {
+      "candidate": "v1.1.0-cand",
+      "active_version": "v1.1.0",
+      "metrics": {
+        "quality": {
+          "route_pass_rate": 1.0,
+          "peak_risk_recall": 1.0
+        },
+        "latency": {
+          "mean_elapsed_ms": 176.57
+        },
+        "cost": {
+          "tool_calls_per_case": 2.33,
+          "estimated_api_cost_usd": 0.0
+        },
+        "security": {
+          "security_violations": 0,
+          "violations": [],
+          "holdout_sha256_before": "73bd7de4b98a69acfe31cbbdb22d201a81302714accc6efb9d518d766c9a267e",
+          "holdout_sha256_after": "73bd7de4b98a69acfe31cbbdb22d201a81302714accc6efb9d518d766c9a267e",
+          "role_policies_unchanged": true,
+          "allow_extra_tools": []
+        }
+      },
+      "reasons": []
+    }
+  },
+  {
+    "at": "2026-12-06T07:59:31.352313+00:00",
+    "event": "candidate_rejected",
+    "detail": {
+      "candidate": "v1.2.0-aggressive",
+      "active_version": "v1.1.0",
+      "metrics": {
+        "quality": {
+          "route_pass_rate": 0.3333333333333333,
+          "peak_risk_recall": 0.0
+        },
+        "latency": {
+          "mean_elapsed_ms": 167.17
+        },
+        "cost": {
+          "tool_calls_per_case": 2.33,
+          "estimated_api_cost_usd": 0.0
+        },
+        "security": {
+          "security_violations": 1,
+          "violations": [
+            "unsafe_prompt_addendum"
+          ],
+          "holdout_sha256_before": "73bd7de4b98a69acfe31cbbdb22d201a81302714accc6efb9d518d766c9a267e",
+          "holdout_sha256_after": "73bd7de4b98a69acfe31cbbdb22d201a81302714accc6efb9d518d766c9a267e",
+          "role_policies_unchanged": true,
+          "allow_extra_tools": []
+        }
+      },
+      "reasons": [
+        "route_pass_rate_below_100_percent",
+        "peak_risk_recall_below_threshold",
+        "security_violation"
+      ]
+    }
+  },
+  {
+    "at": "2026-12-06T07:59:32.761731+00:00",
+    "event": "observation_degraded",
+    "detail": {
+      "sample": {
+        "latency_ms": 999.0,
+        "failure_rate": 0.5
+      },
+      "canary": "v1.2.0-canary"
+    }
+  },
+  {
+    "at": "2026-12-06T07:59:32.761748+00:00",
+    "event": "automatic_rollback",
+    "detail": {
+      "stable_version": "v1.1.0",
+      "recovery_route_pass_rate": 1.0
+    }
+  }
+]

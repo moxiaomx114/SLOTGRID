@@ -1,0 +1,49 @@
+.schedule-editor,.schedule-form{display:grid;min-width:0;gap:10px}
+.schedule-editor{padding-top:10px;border-top:1px solid var(--sg-line)}
+.schedule-form>b{font-size:12px}
+.schedule-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px}
+.schedule-form label{display:grid;align-content:start;min-width:0;gap:4px;color:var(--sg-ink-2);font-size:11px}
+.schedule-form input:not([type=hidden]),.schedule-form select{display:block;width:100%;min-width:0;min-height:36px;padding:7px 6px;background:var(--sg-recess);color:var(--sg-ink);border:1px solid var(--sg-line);font:500 12px var(--sg-font-ui);box-sizing:border-box}
+.schedule-form input[type=time],.schedule-form input[type=date]{font-family:var(--sg-font-mono)}
+.schedule-form textarea{display:block;width:100%;min-height:104px;box-sizing:border-box;padding:9px;background:var(--sg-recess);color:var(--sg-ink);border:1px solid var(--sg-line);font:12px/1.5 var(--sg-font-ui);resize:vertical}
+.schedule-form [hidden]{display:none}
+.schedule-form>.secondary,.lesson-list .accordion-body>.secondary{justify-self:start}
+.template-picker{display:flex;gap:6px;overflow:auto;padding:1px 0 5px;scrollbar-width:thin}
+.template-choice{flex:0 0 auto;max-width:205px;min-height:36px;padding:7px 9px;border:1px solid var(--sg-line);background:var(--sg-recess);color:var(--sg-ink-2);font:500 10px/1.25 var(--sg-font-ui);text-align:left}
+.template-choice:active{border-color:var(--sg-accent);color:var(--sg-ink)}
+.schedule-fold{border-block:1px solid var(--sg-line)}
+.schedule-fold summary{padding:10px 0;color:var(--sg-ink-2);font-size:12px;cursor:pointer}
+.schedule-fold[open]{display:grid;gap:9px}
+.schedule-actions{display:flex;flex-wrap:wrap;gap:8px}
+.schedule-actions button{min-height:36px}
+.schedule-fold>small{color:var(--sg-ink-2);font-size:10px;line-height:1.45}
+.period-auto-shift{display:flex!important;grid-auto-flow:column;justify-content:start;align-items:center!important;gap:8px!important;min-height:34px;color:var(--sg-ink-2);font-size:11px}
+.period-auto-shift input{width:16px;height:16px;min-height:16px;margin:0;accent-color:var(--sg-accent)}
+.period-table{display:grid;gap:0;border-block:1px solid var(--sg-line)}
+.period-edit-row{display:grid;grid-template-columns:48px minmax(0,1fr) 12px minmax(0,1fr);align-items:center;gap:5px;min-height:47px}
+.period-edit-row+.period-edit-row{border-top:1px solid var(--sg-line)}
+.period-edit-row>b{font:600 10px var(--sg-font-mono);color:var(--sg-ink-2)}
+.period-edit-row>input{min-height:38px!important;padding:5px!important;font-size:12px!important}
+.period-edit-row>span{text-align:center;color:var(--sg-ink-3)}
+.period-preview{border-block:1px solid var(--sg-line)}
+.period-preview summary{padding:9px 0;color:var(--sg-ink-2);font-size:11px;cursor:pointer}
+.period-preview ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;list-style:none;padding:0 0 8px;margin:0;font:10px var(--sg-font-mono)}
+.period-preview li{display:flex;align-items:baseline;gap:6px;min-width:0}
+.period-preview li b{font-size:9px;color:var(--sg-ink-3)}
+.lesson-list .accordion-body{padding-left:0}
+.lesson-list .fold-label small,.lesson-record small,.week-heading small{color:var(--sg-ink-2);font-size:10px}
+.lesson-record{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--sg-line)}
+.lesson-record>div,.week-lesson{display:grid;gap:3px;overflow-wrap:anywhere}
+.lesson-record b,.week-lesson b{font-size:12px}
+.lesson-record .text-btn{padding:6px 12px;min-height:40px}
+.period-table{border-block:1px solid var(--sg-line-strong)}
+.period-row{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:stretch}
+.period-row+.period-row{border-top:1px solid var(--sg-line)}
+.period-row>div:first-child{display:grid;align-content:center;gap:3px;background:var(--sg-recess);padding:8px;font-size:11px}
+.period-row>div:first-child small{font:9px var(--sg-font-mono);color:var(--sg-ink-2)}
+.period-row>div:last-child{display:grid;align-items:center;min-height:41px;padding:2px 0}
+.period-row>div>span{padding:5px 9px;color:var(--sg-ink-3);font-size:10px}
+.week-lesson{width:100%;padding:5px 9px;text-align:left;background:transparent;color:var(--sg-ink)}
+.week-lesson+.week-lesson{border-top:1px dashed var(--sg-line)}
+.week-lesson small{font-size:10px;color:var(--sg-ink-2)}
+.week-lesson.cancelled{text-decoration:line-through;opacity:.65}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F4F4F2">
+  <title>下课顺路办 · 吉林大学前卫南区</title>
+  <script>
+    try {
+      if (localStorage.getItem('jlu-practical-theme') === 'night') document.documentElement.dataset.theme = 'night';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="../shared/scenario-fixtures.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="mast-inner">
+      <h1 class="brand"><span>下课顺路办 <small>· 吉林大学前卫南区</small></span></h1>
+      <div id="header-theme"></div>
+      <label class="view-select">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M14 5v14"/></svg>
+        <select id="view-choice" aria-label="视角切换"><option value="both">双端并排</option><option value="desktop">仅看桌面</option><option value="mobile">仅看手机 390px</option></select>
+      </label>
+      <a class="overview" href="../index.html" target="_top">← 返回三案总览</a>
+    </div>
+  </header>
+  <main class="stage" data-view="both" aria-label="双端行程">
+    <section class="device desktop" data-device="desktop" aria-label="桌面工作台">
+      <div class="caption"><span class="caption-label"></span><i></i></div>
+      <div class="device-shell">
+        <nav class="device-nav" aria-label="桌面导航"></nav>
+        <section class="workspace" id="desktop-workspace" aria-label="桌面内容"></section>
+      </div>
+    </section>
+    <section class="device mobile" data-device="mobile" aria-label="手机随行">
+      <div class="caption"><span class="caption-label"></span><i></i><span class="width-caption">390 px</span></div>
+      <div class="device-shell">
+        <section class="workspace" id="mobile-workspace" aria-label="手机内容"></section>
+        <div class="mobile-dock"><div id="mobile-lock"></div><nav class="device-nav" aria-label="手机底部导航"></nav></div>
+      </div>
+    </section>
+  </main>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <noscript>请启用 JavaScript 来查看行程和计算路线。</noscript>
+</body>
+</html>

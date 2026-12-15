@@ -1,0 +1,7493 @@
+{
+  "llm:normal:1": [
+    {
+      "seq": 1,
+      "event_uuid": "7cff4cfc53294320a671dda5ffee63b6",
+      "at": "2026-12-05T04:43:00.781837+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "教学楼A",
+        "now": 705,
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 2,
+      "event_uuid": "ba1a2a5e46024f1caacd9c63bdf469c6",
+      "at": "2026-12-05T04:43:00.784585+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "教学楼A",
+        "now": 705,
+        "done": [],
+        "queues": {
+          "lunch": 0,
+          "print": 0,
+          "parcel": 0
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "event_uuid": "00d99d1fd99b4d3897aaa628dd3d4b67",
+      "at": "2026-12-05T04:43:00.788389+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 4,
+      "event_uuid": "9ca2be3ad11241e3a62302ca1e76def4",
+      "at": "2026-12-05T04:43:02.129491+00:00",
+      "role": "行程管家",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1337.18,
+        "prompt_tokens": 284,
+        "completion_tokens": 88,
+        "cost_usd": 0.000173,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 5,
+      "event_uuid": "5e2762b2e19e4e51b9a98fbaa9deb29a",
+      "at": "2026-12-05T04:43:03.126199+00:00",
+      "role": "校园信息员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 993.83,
+        "prompt_tokens": 419,
+        "completion_tokens": 106,
+        "cost_usd": 0.00023,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 6,
+      "event_uuid": "851561c3d3b748d1995187beb2e79593",
+      "at": "2026-12-05T04:43:03.129179+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "教学楼A",
+        "now": 705,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "lunch",
+            "label": "吃午饭",
+            "place": "食堂",
+            "service": 20,
+            "queue": 0,
+            "opens": 660,
+            "closes": 810,
+            "priority": 3,
+            "required": true
+          },
+          {
+            "id": "print",
+            "label": "打印材料",
+            "place": "打印店",
+            "service": 6,
+            "queue": 0,
+            "opens": 540,
+            "closes": 1080,
+            "priority": 2,
+            "required": true
+          },
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 0,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ],
+        "done": [],
+        "sources": {
+          "schedule": "本次明确指定",
+          "tasks": {
+            "lunch": "本次行程现场更新",
+            "print": "本次行程现场更新",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 7,
+      "event_uuid": "6c8362877d7d453795ee77a5fc46ef3f",
+      "at": "2026-12-05T04:43:03.131830+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 8,
+      "event_uuid": "ecf4007374194db786883db93c1e3a2d",
+      "at": "2026-12-05T04:43:03.134314+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 9,
+      "event_uuid": "11e8d382da814376915e4d92c6a8f11e",
+      "at": "2026-12-05T04:43:03.178634+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "食堂",
+              "arrival": 710,
+              "begin": 710,
+              "end": 730
+            },
+            {
+              "id": "print",
+              "place": "打印店",
+              "arrival": 736,
+              "begin": 736,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "arrival": 760,
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:00 开始办理，12:20 办完离开。",
+            "打印材料：最晚 12:26 开始办理，12:32 办完离开。",
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 10,
+      "event_uuid": "34ddc7153e804f88bee820815dcccfdb",
+      "at": "2026-12-05T04:43:04.689044+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1507.58,
+        "prompt_tokens": 753,
+        "completion_tokens": 161,
+        "cost_usd": 0.00038,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 11,
+      "event_uuid": "cb0316de322b4c8e8d9952e6c75956ba",
+      "at": "2026-12-05T04:43:04.691656+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 12,
+      "event_uuid": "566ea5178a1c47cb9b484c73278c94ec",
+      "at": "2026-12-05T04:43:04.694127+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 13,
+      "event_uuid": "28f0a63a86fd4447b9e2de682184d84e",
+      "at": "2026-12-05T04:43:05.951550+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1211.8,
+        "prompt_tokens": 733,
+        "completion_tokens": 110,
+        "cost_usd": 0.000319,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 14,
+      "event_uuid": "8c0b6cf70c4d4ff6a80e2c4d4d1bb2e1",
+      "at": "2026-12-05T04:43:05.954348+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 1
+      }
+    },
+    {
+      "seq": 15,
+      "event_uuid": "8273a82548e544b092b886c43c3dde0c",
+      "at": "2026-12-05T04:43:05.956814+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "食堂",
+              "arrival": 710,
+              "begin": 710,
+              "end": 730
+            },
+            {
+              "id": "print",
+              "place": "打印店",
+              "arrival": 736,
+              "begin": 736,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "arrival": 760,
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:00 开始办理，12:20 办完离开。",
+            "打印材料：最晚 12:26 开始办理，12:32 办完离开。",
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。",
+            "关键决策时刻请以工具产出为准：午饭 12:00 前开始、12:20 前离开；打印 12:26 前开始、12:32 前离开；取快递 12:37 前开始、12:42 前离开。",
+            "当前排队均为 0，若现场出现排队，请优先保证午饭与打印两项必需任务，取快递为可选任务可酌情放弃。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 4,
+            "prompt_tokens": 2189,
+            "completion_tokens": 465,
+            "cost": 0.001102,
+            "elapsed_ms": 5168.39
+          }
+        }
+      }
+    },
+    {
+      "seq": 16,
+      "event_uuid": "4ed35178d7644fae9404d004cb940631",
+      "at": "2026-12-05T04:43:05.959632+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "llm:delay:1": [
+    {
+      "seq": 1,
+      "event_uuid": "4d9e5451b0d2466a9daaba0481558391",
+      "at": "2026-12-05T04:43:08.506121+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "驿站",
+        "now": 747,
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 2,
+      "event_uuid": "d7c702e04b5f48f1ab01fd1948054156",
+      "at": "2026-12-05T04:43:08.508861+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "驿站",
+        "now": 747,
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "queues": {
+          "parcel": 20
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "event_uuid": "e7fbfc8522bd4b8a8a6b3591db69cd74",
+      "at": "2026-12-05T04:43:08.511147+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 4,
+      "event_uuid": "1cffce2dbb294db8aa7fd923145bc94d",
+      "at": "2026-12-05T04:43:09.468042+00:00",
+      "role": "行程管家",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 954.28,
+        "prompt_tokens": 283,
+        "completion_tokens": 83,
+        "cost_usd": 0.000168,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 5,
+      "event_uuid": "857b51b68c464c3698201e4d8e6489c4",
+      "at": "2026-12-05T04:43:10.547664+00:00",
+      "role": "校园信息员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1076.8,
+        "prompt_tokens": 305,
+        "completion_tokens": 125,
+        "cost_usd": 0.00022,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 6,
+      "event_uuid": "79a9556624d74aee834e11fd5e6ae57b",
+      "at": "2026-12-05T04:43:10.550096+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "sources": {
+          "schedule": "本次明确指定",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 7,
+      "event_uuid": "9dd0a02543834e049262783b2f6c7226",
+      "at": "2026-12-05T04:43:10.552445+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 8,
+      "event_uuid": "03ccaf50a2fd4858a285180155c521ff",
+      "at": "2026-12-05T04:43:10.554828+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 9,
+      "event_uuid": "2ae88d4ca9404efb82f6fb7295b03c7e",
+      "at": "2026-12-05T04:43:10.599185+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 10,
+      "event_uuid": "b5f2425e48e9408fa74d2f7ee966900e",
+      "at": "2026-12-05T04:43:11.674763+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1072.42,
+        "prompt_tokens": 534,
+        "completion_tokens": 107,
+        "cost_usd": 0.000262,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 11,
+      "event_uuid": "98174ebaa2634e0cb66f0611b78a1fcc",
+      "at": "2026-12-05T04:43:11.677325+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 12,
+      "event_uuid": "85c5f5a89d86412e92eb8f1639343964",
+      "at": "2026-12-05T04:43:11.679692+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 13,
+      "event_uuid": "bb682d701e8e4f40b67e31e3817a2587",
+      "at": "2026-12-05T04:43:13.157566+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1433.97,
+        "prompt_tokens": 442,
+        "completion_tokens": 64,
+        "cost_usd": 0.00019,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 14,
+      "event_uuid": "2641adfeb1344a4db61ca45bbbfe62de",
+      "at": "2026-12-05T04:43:13.160114+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 1
+      }
+    },
+    {
+      "seq": 15,
+      "event_uuid": "bcd8127ecd0646e6858d3e4de95c03cd",
+      "at": "2026-12-05T04:43:13.162456+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。",
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 4,
+            "prompt_tokens": 1564,
+            "completion_tokens": 379,
+            "cost": 0.00084,
+            "elapsed_ms": 4651.29
+          }
+        }
+      }
+    },
+    {
+      "seq": 16,
+      "event_uuid": "b6e75e3326d14b45a0c49452f20d2052",
+      "at": "2026-12-05T04:43:13.165466+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "a55bf8c4406e4f818d1a819d27e88f5c": [
+    {
+      "seq": 1,
+      "event_uuid": "208c027acaa74418a40e0acc1d931056",
+      "at": "2026-12-05T04:43:00.582091+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "教学楼A",
+        "now": 705,
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 2,
+      "event_uuid": "c1970757b888459f928e39030dd9d154",
+      "at": "2026-12-05T04:43:00.628065+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 3,
+      "event_uuid": "6e02bdabeae348f7885c9cc01c7abc2f",
+      "at": "2026-12-05T04:43:00.630387+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 0,
+        "start": "教学楼A",
+        "now": 705,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "lunch",
+            "label": "吃午饭",
+            "place": "食堂",
+            "service": 20,
+            "queue": 0,
+            "opens": 660,
+            "closes": 810,
+            "priority": 3,
+            "required": true
+          },
+          {
+            "id": "print",
+            "label": "打印材料",
+            "place": "打印店",
+            "service": 6,
+            "queue": 0,
+            "opens": 540,
+            "closes": 1080,
+            "priority": 2,
+            "required": true
+          },
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 0,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ],
+        "done": [],
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "event_uuid": "f8d7b497da9f4531be069173ed6d49a4",
+      "at": "2026-12-05T04:43:00.632683+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 0,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 5,
+      "event_uuid": "f070a13f8ffc4f089c17d35efebee1d7",
+      "at": "2026-12-05T04:43:00.635309+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 0,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 6,
+      "event_uuid": "10ca7b95d09e4035b6b9f82e4c499489",
+      "at": "2026-12-05T04:43:00.681535+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 0,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "食堂",
+              "arrival": 710,
+              "begin": 710,
+              "end": 730
+            },
+            {
+              "id": "print",
+              "place": "打印店",
+              "arrival": 736,
+              "begin": 736,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "arrival": 760,
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:00 开始办理，12:20 办完离开。",
+            "打印材料：最晚 12:26 开始办理，12:32 办完离开。",
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 7,
+      "event_uuid": "98a0c22d98514292b3e2f9cd68f787c5",
+      "at": "2026-12-05T04:43:00.683999+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 0,
+        "recipient": "行程审核员"
+      }
+    },
+    {
+      "seq": 8,
+      "event_uuid": "5cb94b0a328d4329969c2af58c2a73d6",
+      "at": "2026-12-05T04:43:00.686421+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 0,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 9,
+      "event_uuid": "c257a39218fc462d93e7cc9f05f17bcc",
+      "at": "2026-12-05T04:43:00.732986+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 0,
+        "round": 1
+      }
+    },
+    {
+      "seq": 10,
+      "event_uuid": "fe09e467549146c6a98d2ef2d891be9e",
+      "at": "2026-12-05T04:43:00.735621+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 0,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "食堂",
+              "arrival": 710,
+              "begin": 710,
+              "end": 730
+            },
+            {
+              "id": "print",
+              "place": "打印店",
+              "arrival": 736,
+              "begin": 736,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "arrival": 760,
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:00 开始办理，12:20 办完离开。",
+            "打印材料：最晚 12:26 开始办理，12:32 办完离开。",
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "cost": 0,
+            "elapsed_ms": 107.6
+          }
+        }
+      }
+    },
+    {
+      "seq": 11,
+      "event_uuid": "4352bef81a0346f589ab5f083289a865",
+      "at": "2026-12-05T04:43:08.310833+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "驿站",
+        "now": 747,
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "queues": {
+          "parcel": 20
+        }
+      }
+    },
+    {
+      "seq": 12,
+      "event_uuid": "f49713cf75664e2f8095cffd32b3012b",
+      "at": "2026-12-05T04:43:08.355164+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 13,
+      "event_uuid": "e13dde6d39734c2391d5508b2489546d",
+      "at": "2026-12-05T04:43:08.357705+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 14,
+      "event_uuid": "2d0f3e5e07bc4276bf7a25a124908467",
+      "at": "2026-12-05T04:43:08.359968+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 15,
+      "event_uuid": "9f1a1571eacc407da21731bd3d89a907",
+      "at": "2026-12-05T04:43:08.366059+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 16,
+      "event_uuid": "54abb4fa2c9341b782525f81e9e86268",
+      "at": "2026-12-05T04:43:08.409170+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 17,
+      "event_uuid": "0ac3e0391f274e0995be7dccfadf834d",
+      "at": "2026-12-05T04:43:08.411583+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员"
+      }
+    },
+    {
+      "seq": 18,
+      "event_uuid": "58d3c7e384b84aeb943eaa08da8101a1",
+      "at": "2026-12-05T04:43:08.413951+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 19,
+      "event_uuid": "26910ce224824a1f932da308aea61b91",
+      "at": "2026-12-05T04:43:08.457994+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 1
+      }
+    },
+    {
+      "seq": 20,
+      "event_uuid": "5f1413b2783044ec84acd0bcb0e25210",
+      "at": "2026-12-05T04:43:08.460507+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "cost": 0,
+            "elapsed_ms": 105.32
+          }
+        }
+      }
+    },
+    {
+      "seq": 21,
+      "event_uuid": "f97457e4a93d4b9884f41a656c040c7a",
+      "at": "2026-12-05T04:43:15.464775+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": [
+          "parcel"
+        ]
+      }
+    }
+  ],
+  "292750a131024114ba9ddca96c804a40": [
+    {
+      "seq": 22,
+      "event_uuid": "f6a6dbdab3ac406689b62c1d58a8ec33",
+      "at": "2026-12-05T04:43:15.471646+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-03",
+        "start": "教学楼A",
+        "now": 705,
+        "required": [],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "教学楼B",
+        "deadline": 765
+      }
+    },
+    {
+      "seq": 23,
+      "event_uuid": "b1674a0f9799402db97833681ae18765",
+      "at": "2026-12-05T04:43:15.475760+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "llm:infeasible:1": [
+    {
+      "seq": 1,
+      "event_uuid": "d9f47a91c07c4afc8893318fc35f254d",
+      "at": "2026-12-05T04:43:15.677376+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "驿站",
+        "now": 747,
+        "required": [
+          "parcel"
+        ],
+        "optional": [],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 2,
+      "event_uuid": "2fdc145862084e5ca469238a3e397a41",
+      "at": "2026-12-05T04:43:15.680275+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "驿站",
+        "now": 747,
+        "done": [],
+        "queues": {
+          "parcel": 20
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "event_uuid": "3e9148a2961546beba0fb96352db0c30",
+      "at": "2026-12-05T04:43:15.682597+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 4,
+      "event_uuid": "4c0d51ef5fcd4b7c8eac5c8a1372266b",
+      "at": "2026-12-05T04:43:16.654409+00:00",
+      "role": "行程管家",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 968.69,
+        "prompt_tokens": 283,
+        "completion_tokens": 86,
+        "cost_usd": 0.000171,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 5,
+      "event_uuid": "55161461fef84102b30619778a8df1de",
+      "at": "2026-12-05T04:43:17.782285+00:00",
+      "role": "校园信息员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1124.89,
+        "prompt_tokens": 305,
+        "completion_tokens": 125,
+        "cost_usd": 0.00022,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 6,
+      "event_uuid": "9f50c681c0194d7eafb96ff1794897ad",
+      "at": "2026-12-05T04:43:17.785023+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": true
+          }
+        ],
+        "done": [],
+        "sources": {
+          "schedule": "本次明确指定",
+          "tasks": {
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 7,
+      "event_uuid": "a67f2ea95aa84439bad595cf849b01ea",
+      "at": "2026-12-05T04:43:17.787495+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 8,
+      "event_uuid": "dc3e26310b7d4bd6a07e66c71974cfe9",
+      "at": "2026-12-05T04:43:17.789617+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 9,
+      "event_uuid": "22a8f367fd5544f79efeffd1e601e0fe",
+      "at": "2026-12-05T04:43:17.835816+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "handoff",
+          "reason": "仅完成“取快递”也要 13:00 才到课。请确认该事项或到达要求。",
+          "stops": [],
+          "arrival": null,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": []
+        }
+      }
+    },
+    {
+      "seq": 10,
+      "event_uuid": "1e0b04d735714ac1b9d6d341740d8c62",
+      "at": "2026-12-05T04:43:18.991339+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1152.67,
+        "prompt_tokens": 510,
+        "completion_tokens": 158,
+        "cost_usd": 0.000312,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 11,
+      "event_uuid": "714df1e3c5844e0594b92f18bf6881ff",
+      "at": "2026-12-05T04:43:18.993750+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 12,
+      "event_uuid": "dff99a26fdf043e79d6d8e738faf73b2",
+      "at": "2026-12-05T04:43:18.996061+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 13,
+      "event_uuid": "979fef93f5db49cebfb0f876851e870a",
+      "at": "2026-12-05T04:43:20.180979+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1141.09,
+        "prompt_tokens": 455,
+        "completion_tokens": 159,
+        "cost_usd": 0.000298,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 14,
+      "event_uuid": "639e0942777a48bc9b4f3ff21d0c2405",
+      "at": "2026-12-05T04:43:20.183529+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 1,
+        "verdict": "handoff"
+      }
+    },
+    {
+      "seq": 15,
+      "event_uuid": "a2165228a62d42f19b25f490167158b2",
+      "at": "2026-12-05T04:43:20.185769+00:00",
+      "role": "行程管家",
+      "event": "转人工",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "handoff",
+          "reason": "仅完成“取快递”也要 13:00 才到课。请确认该事项或到达要求。",
+          "stops": [],
+          "arrival": null,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "当前剩余 23 分钟不足以完成取快递（排队 20 分钟 + 服务 5 分钟）再步行 8 分钟到教学楼B，建议确认是否可放弃或延后取快递，先赶往教学楼B。",
+            "若取快递为必须事项，请与课程方确认可接受的到达时间，或安排他人代取。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 4,
+            "prompt_tokens": 1553,
+            "completion_tokens": 528,
+            "cost": 0.001001,
+            "elapsed_ms": 4503.18
+          }
+        }
+      }
+    },
+    {
+      "seq": 16,
+      "event_uuid": "36a3f9a62df14b98a4793cafdd221079",
+      "at": "2026-12-05T04:43:20.188349+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "b99a70fd4283492b820247df37db2141": [
+    {
+      "seq": 24,
+      "event_uuid": "8b9be928fc54462d9f69e17e6b4d7ac7",
+      "at": "2026-12-05T04:43:15.480949+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "教学楼A",
+        "now": 705,
+        "required": [
+          "parcel"
+        ],
+        "optional": [],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 25,
+      "event_uuid": "1b20727544244c69bffee466703042e7",
+      "at": "2026-12-05T04:43:15.483683+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "驿站",
+        "now": 747,
+        "done": [],
+        "queues": {
+          "parcel": 20
+        }
+      }
+    },
+    {
+      "seq": 26,
+      "event_uuid": "6cc9e5d561fe49dabe05b40bb694d234",
+      "at": "2026-12-05T04:43:15.527863+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 27,
+      "event_uuid": "89c2076cfb7b4329b332c6d6b134b67b",
+      "at": "2026-12-05T04:43:15.530397+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": true
+          }
+        ],
+        "done": [],
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 28,
+      "event_uuid": "60b563acfde242f884afe6d5035d6672",
+      "at": "2026-12-05T04:43:15.536201+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 29,
+      "event_uuid": "e4f1e7862e1d4b90ada4c3884785ff46",
+      "at": "2026-12-05T04:43:15.538703+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 30,
+      "event_uuid": "29922f739afa47609d6deb9f1f1a71af",
+      "at": "2026-12-05T04:43:15.582918+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "handoff",
+          "reason": "仅完成“取快递”也要 13:00 才到课。请确认该事项或到达要求。",
+          "stops": [],
+          "arrival": null,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": []
+        }
+      }
+    },
+    {
+      "seq": 31,
+      "event_uuid": "1852f4d48a574065acc211618f405e4a",
+      "at": "2026-12-05T04:43:15.585449+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员"
+      }
+    },
+    {
+      "seq": 32,
+      "event_uuid": "910e1aa91792401885b93d4e5f321135",
+      "at": "2026-12-05T04:43:15.587835+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 33,
+      "event_uuid": "295369b2b1fc4dd191b60d6ba370fdec",
+      "at": "2026-12-05T04:43:15.629809+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 1
+      }
+    },
+    {
+      "seq": 34,
+      "event_uuid": "0399a03ab12b4c8a95fff1c8110dcb00",
+      "at": "2026-12-05T04:43:15.632077+00:00",
+      "role": "行程管家",
+      "event": "转人工",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "handoff",
+          "reason": "仅完成“取快递”也要 13:00 才到课。请确认该事项或到达要求。",
+          "stops": [],
+          "arrival": null,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "cost": 0,
+            "elapsed_ms": 104.25
+          }
+        }
+      }
+    },
+    {
+      "seq": 35,
+      "event_uuid": "acf9807e7890413dab3dd317e4cb4cad",
+      "at": "2026-12-05T04:43:23.040532+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "llm:planner_fault:1": [
+    {
+      "seq": 1,
+      "event_uuid": "6559e49ce7bf40a4b5ba75af8b91992e",
+      "at": "2026-12-05T04:43:23.341307+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "驿站",
+        "now": 747,
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 2,
+      "event_uuid": "5651b1016ccb4339b4aed8ecc6fa6432",
+      "at": "2026-12-05T04:43:23.343979+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "驿站",
+        "now": 747,
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "queues": {
+          "parcel": 20
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "event_uuid": "1a6372f0a0eb4ac885bf841b5463b04a",
+      "at": "2026-12-05T04:43:23.346296+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 4,
+      "event_uuid": "de6ad94782a04a3297a9267466ef6c68",
+      "at": "2026-12-05T04:43:24.229580+00:00",
+      "role": "行程管家",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 880.48,
+        "prompt_tokens": 283,
+        "completion_tokens": 84,
+        "cost_usd": 0.000169,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 5,
+      "event_uuid": "2569879ee2ea479a859241dbfd115626",
+      "at": "2026-12-05T04:43:25.695259+00:00",
+      "role": "校园信息员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1462.63,
+        "prompt_tokens": 305,
+        "completion_tokens": 117,
+        "cost_usd": 0.000211,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 6,
+      "event_uuid": "2ecb692e78ec4f7ebc77ba44116d262e",
+      "at": "2026-12-05T04:43:25.698082+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "sources": {
+          "schedule": "本次明确指定",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 7,
+      "event_uuid": "fc0c89db2d51414080da7f05ac7073b5",
+      "at": "2026-12-05T04:43:25.700510+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 8,
+      "event_uuid": "57bc141d84fb40ee924138c30c4714ec",
+      "at": "2026-12-05T04:43:25.702644+00:00",
+      "role": "路线规划员",
+      "event": "固定测试故障",
+      "detail": {
+        "revision": 1,
+        "detail": "本轮向规划工具提供遗漏排队时长的输入"
+      }
+    },
+    {
+      "seq": 9,
+      "event_uuid": "9c3f6515ee7143ec97804a5be8364c49",
+      "at": "2026-12-05T04:43:25.705133+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 10,
+      "event_uuid": "039688d4d7ed4ae3b69ad34f000bf87d",
+      "at": "2026-12-05T04:43:25.749654+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "arrival": 760,
+          "skipped": [],
+          "advice": [
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 11,
+      "event_uuid": "bb71f8433b0948809b8fa7ac0ddc7346",
+      "at": "2026-12-05T04:43:26.890307+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1138.04,
+        "prompt_tokens": 540,
+        "completion_tokens": 151,
+        "cost_usd": 0.000312,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 12,
+      "event_uuid": "c52bfb5aa07c4f79b2b2e374ac891c56",
+      "at": "2026-12-05T04:43:26.892849+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 13,
+      "event_uuid": "f50d35b3eec8461890f51eade604953f",
+      "at": "2026-12-05T04:43:26.895171+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 14,
+      "event_uuid": "5d836b6ceada4c67b3c2c89a98afecd1",
+      "at": "2026-12-05T04:43:28.087871+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1146.51,
+        "prompt_tokens": 559,
+        "completion_tokens": 168,
+        "cost_usd": 0.000336,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 15,
+      "event_uuid": "32a56d12946440b2a8ef30f82fb5169e",
+      "at": "2026-12-05T04:43:28.090662+00:00",
+      "role": "行程审核员",
+      "event": "审核退回",
+      "detail": {
+        "revision": 1,
+        "round": 1,
+        "issues": [
+          "“取快递”时间不符；计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。",
+          "终点到达时刻应为 13:00。",
+          "预计 13:00 到达，晚于要求 12:50。",
+          "“取快递”时间不符：计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。"
+        ]
+      }
+    },
+    {
+      "seq": 16,
+      "event_uuid": "2bdbab8348934fd78af801f83a2e6009",
+      "at": "2026-12-05T04:43:28.093084+00:00",
+      "role": "行程管家",
+      "event": "要求返工",
+      "detail": {
+        "revision": 1,
+        "issues": [
+          "“取快递”时间不符；计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。",
+          "终点到达时刻应为 13:00。",
+          "预计 13:00 到达，晚于要求 12:50。",
+          "“取快递”时间不符：计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。"
+        ],
+        "recipient": "路线规划员"
+      }
+    },
+    {
+      "seq": 17,
+      "event_uuid": "784078f16f8d4cc5a9bf79b76412ebe6",
+      "at": "2026-12-05T04:43:28.095574+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 2
+      }
+    },
+    {
+      "seq": 18,
+      "event_uuid": "5c9a845b8e514f7f8c43c8be2bcc0a97",
+      "at": "2026-12-05T04:43:28.098110+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 19,
+      "event_uuid": "005461b5733a4bdc841ae717b2b969de",
+      "at": "2026-12-05T04:43:28.143312+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 20,
+      "event_uuid": "74d54f479d004d58b35a89e8cb171f88",
+      "at": "2026-12-05T04:43:29.335913+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1189.35,
+        "prompt_tokens": 642,
+        "completion_tokens": 137,
+        "cost_usd": 0.000324,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 21,
+      "event_uuid": "22a9289ae4974d2abee09ccd72deb1aa",
+      "at": "2026-12-05T04:43:29.338369+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员",
+        "round": 2
+      }
+    },
+    {
+      "seq": 22,
+      "event_uuid": "7af6c2153c2e4fdb8cd5b4586ca339f8",
+      "at": "2026-12-05T04:43:29.340983+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 23,
+      "event_uuid": "cbc26b4ab9bb4c529115a73bf1290214",
+      "at": "2026-12-05T04:43:30.175321+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 787.7,
+        "prompt_tokens": 468,
+        "completion_tokens": 56,
+        "cost_usd": 0.000188,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 24,
+      "event_uuid": "8e870011cdb341e9b9ba54ee8bb87a13",
+      "at": "2026-12-05T04:43:30.178102+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 2
+      }
+    },
+    {
+      "seq": 25,
+      "event_uuid": "929bfec5e9b14dd399b4d03547ac79ac",
+      "at": "2026-12-05T04:43:30.180362+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。",
+            "取快递需排队 20 分钟、办理 5 分钟，加上步行 8 分钟，剩余时间不足，建议推迟取快递。",
+            "若仍要取快递，从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。"
+          ],
+          "metrics": {
+            "tool_calls": 4,
+            "rounds": 2,
+            "model_calls": 6,
+            "prompt_tokens": 2797,
+            "completion_tokens": 713,
+            "cost": 0.00154,
+            "elapsed_ms": 6834.04
+          }
+        }
+      }
+    },
+    {
+      "seq": 26,
+      "event_uuid": "93d8b89d4265488e9e5053ad894fef7e",
+      "at": "2026-12-05T04:43:30.183224+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "6e9d128d85f24932ba1b69aee02c891d": [
+    {
+      "seq": 36,
+      "event_uuid": "1d2b71885262480aa287dd3b1d931c50",
+      "at": "2026-12-05T04:43:23.043648+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "教学楼A",
+        "now": 705,
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 37,
+      "event_uuid": "88db41dd2c914554a0a1c8e27f8dd8b4",
+      "at": "2026-12-05T04:43:23.046663+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "驿站",
+        "now": 747,
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "queues": {
+          "parcel": 20
+        }
+      }
+    },
+    {
+      "seq": 38,
+      "event_uuid": "d5925088917044b58f5eb1a9e2d07f7f",
+      "at": "2026-12-05T04:43:23.091438+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 39,
+      "event_uuid": "11b81b62ea924c0586847cd95be2773b",
+      "at": "2026-12-05T04:43:23.093939+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 40,
+      "event_uuid": "2a949b16bafa48baa10a18419e883469",
+      "at": "2026-12-05T04:43:23.096489+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 41,
+      "event_uuid": "dea1674ef16a450e9be49819c69e1840",
+      "at": "2026-12-05T04:43:23.098742+00:00",
+      "role": "路线规划员",
+      "event": "固定测试故障",
+      "detail": {
+        "revision": 1,
+        "detail": "本轮向规划工具提供遗漏排队时长的输入"
+      }
+    },
+    {
+      "seq": 42,
+      "event_uuid": "3826a5123d0e406583f96306c61e38e7",
+      "at": "2026-12-05T04:43:23.101060+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 43,
+      "event_uuid": "8518a0ddb23d4b3dae89e6d8177dcdd4",
+      "at": "2026-12-05T04:43:23.143172+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "arrival": 760,
+          "skipped": [],
+          "advice": [
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 44,
+      "event_uuid": "d85d6822ed044fe3ab96a8f5e7af9b5e",
+      "at": "2026-12-05T04:43:23.145796+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员"
+      }
+    },
+    {
+      "seq": 45,
+      "event_uuid": "52af6574e7b14db48a69e41b9b29a192",
+      "at": "2026-12-05T04:43:23.148196+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 46,
+      "event_uuid": "f1b4a737f2ca4e64b8e2d2f4248d9cd4",
+      "at": "2026-12-05T04:43:23.193080+00:00",
+      "role": "行程审核员",
+      "event": "审核退回",
+      "detail": {
+        "revision": 1,
+        "issues": [
+          "“取快递”时间不符；计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。",
+          "终点到达时刻应为 13:00。",
+          "预计 13:00 到达，晚于要求 12:50。"
+        ]
+      }
+    },
+    {
+      "seq": 47,
+      "event_uuid": "17fab10926d24a9a8ff19861f3a6d5e1",
+      "at": "2026-12-05T04:43:23.195482+00:00",
+      "role": "行程管家",
+      "event": "要求返工",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "issues": [
+          "“取快递”时间不符；计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。",
+          "终点到达时刻应为 13:00。",
+          "预计 13:00 到达，晚于要求 12:50。"
+        ]
+      }
+    },
+    {
+      "seq": 48,
+      "event_uuid": "509e2ea74c954511bafb220f1713d8f6",
+      "at": "2026-12-05T04:43:23.197611+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 2
+      }
+    },
+    {
+      "seq": 49,
+      "event_uuid": "90207883c8e748569bfbd07409bcf715",
+      "at": "2026-12-05T04:43:23.200152+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 50,
+      "event_uuid": "51edbff197164c24967516647dae69f5",
+      "at": "2026-12-05T04:43:23.242875+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 51,
+      "event_uuid": "f866f568c77a432a917d0cbbd3af04eb",
+      "at": "2026-12-05T04:43:23.245182+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员"
+      }
+    },
+    {
+      "seq": 52,
+      "event_uuid": "809f658535034d2e8b57aa9a103772f5",
+      "at": "2026-12-05T04:43:23.247431+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 53,
+      "event_uuid": "13f44a6fc96844ea9e73053fe883e515",
+      "at": "2026-12-05T04:43:23.293848+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 2
+      }
+    },
+    {
+      "seq": 54,
+      "event_uuid": "c51bc1ec54a84323a6c4ad95041319ee",
+      "at": "2026-12-05T04:43:23.296350+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ],
+          "metrics": {
+            "tool_calls": 4,
+            "rounds": 2,
+            "model_calls": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "cost": 0,
+            "elapsed_ms": 204.95
+          }
+        }
+      }
+    },
+    {
+      "seq": 55,
+      "event_uuid": "9ce68463c8ad48928a69963406062cfa",
+      "at": "2026-12-05T04:43:32.023593+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "llm:normal:2": [
+    {
+      "seq": 1,
+      "event_uuid": "717d1e0528d544588a14cea967c48b91",
+      "at": "2026-12-05T04:43:34.236419+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "教学楼A",
+        "now": 705,
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 2,
+      "event_uuid": "dead33af122f42179f56e37d6c2d1aab",
+      "at": "2026-12-05T04:43:34.239061+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "教学楼A",
+        "now": 705,
+        "done": [],
+        "queues": {
+          "lunch": 0,
+          "print": 0,
+          "parcel": 0
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "event_uuid": "e77924d9b4e948e1bb9b5de564e46fb5",
+      "at": "2026-12-05T04:43:34.241419+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 4,
+      "event_uuid": "713e677937344ccb81bd7ed121f368c5",
+      "at": "2026-12-05T04:43:35.158026+00:00",
+      "role": "行程管家",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 913.7,
+        "prompt_tokens": 284,
+        "completion_tokens": 91,
+        "cost_usd": 0.000177,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 5,
+      "event_uuid": "8998adde88f74b0d8a7d145731147cd6",
+      "at": "2026-12-05T04:43:36.383161+00:00",
+      "role": "校园信息员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1221.91,
+        "prompt_tokens": 419,
+        "completion_tokens": 147,
+        "cost_usd": 0.000275,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 6,
+      "event_uuid": "8cf3ce115b024469840611e46156ec4e",
+      "at": "2026-12-05T04:43:36.385966+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "教学楼A",
+        "now": 705,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "lunch",
+            "label": "吃午饭",
+            "place": "食堂",
+            "service": 20,
+            "queue": 0,
+            "opens": 660,
+            "closes": 810,
+            "priority": 3,
+            "required": true
+          },
+          {
+            "id": "print",
+            "label": "打印材料",
+            "place": "打印店",
+            "service": 6,
+            "queue": 0,
+            "opens": 540,
+            "closes": 1080,
+            "priority": 2,
+            "required": true
+          },
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 0,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ],
+        "done": [],
+        "sources": {
+          "schedule": "本次明确指定",
+          "tasks": {
+            "lunch": "本次行程现场更新",
+            "print": "本次行程现场更新",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 7,
+      "event_uuid": "d82c6feb326f4e6aa92dbeaf0d87de2d",
+      "at": "2026-12-05T04:43:36.388449+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 8,
+      "event_uuid": "476226184889438d825f080e2e794fc0",
+      "at": "2026-12-05T04:43:36.390667+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 9,
+      "event_uuid": "c58e681bb2fb4bcbb48ba3bd606041ee",
+      "at": "2026-12-05T04:43:36.434563+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "食堂",
+              "arrival": 710,
+              "begin": 710,
+              "end": 730
+            },
+            {
+              "id": "print",
+              "place": "打印店",
+              "arrival": 736,
+              "begin": 736,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "arrival": 760,
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:00 开始办理，12:20 办完离开。",
+            "打印材料：最晚 12:26 开始办理，12:32 办完离开。",
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 10,
+      "event_uuid": "a5977dd2944b4169aabea3f5ecdb78b5",
+      "at": "2026-12-05T04:43:37.917227+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1479.77,
+        "prompt_tokens": 794,
+        "completion_tokens": 197,
+        "cost_usd": 0.000431,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 11,
+      "event_uuid": "bda3b177f6ad4cc0874d1da1dbeb6460",
+      "at": "2026-12-05T04:43:37.919860+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 12,
+      "event_uuid": "bc37dee71e89412d8861beb0755ac6b7",
+      "at": "2026-12-05T04:43:37.922215+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 13,
+      "event_uuid": "7f2c806fcb9b4429a73fccd78aee4598",
+      "at": "2026-12-05T04:43:38.894394+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 927.61,
+        "prompt_tokens": 741,
+        "completion_tokens": 127,
+        "cost_usd": 0.00034,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 14,
+      "event_uuid": "976fc2a66283461f99dd715968135324",
+      "at": "2026-12-05T04:43:38.897073+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 1
+      }
+    },
+    {
+      "seq": 15,
+      "event_uuid": "3dedc027324946c3beeb92498600e3c4",
+      "at": "2026-12-05T04:43:38.899481+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "食堂",
+              "arrival": 710,
+              "begin": 710,
+              "end": 730
+            },
+            {
+              "id": "print",
+              "place": "打印店",
+              "arrival": 736,
+              "begin": 736,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "arrival": 760,
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:00 开始办理，12:20 办完离开。",
+            "打印材料：最晚 12:26 开始办理，12:32 办完离开。",
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。",
+            "关键时间节点以 plan 的 advice 为准：午饭最晚 12:00 开始、12:20 办完；打印最晚 12:26 开始、12:32 办完；取快递最晚 12:37 开始、12:42 办完。",
+            "若在食堂或打印店出现临时排队，可优先保证 required 的午饭与打印，取快递为可选任务，可考虑跳过以保留缓冲。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 4,
+            "prompt_tokens": 2238,
+            "completion_tokens": 562,
+            "cost": 0.001223,
+            "elapsed_ms": 4658.03
+          }
+        }
+      }
+    },
+    {
+      "seq": 16,
+      "event_uuid": "8f6e6e07341542f5b9a56a4a8c2336e0",
+      "at": "2026-12-05T04:43:38.902362+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "llm:delay:2": [
+    {
+      "seq": 1,
+      "event_uuid": "f51d26e5ee0748a2b18f7615c4173a9c",
+      "at": "2026-12-05T04:43:41.035928+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "驿站",
+        "now": 747,
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 2,
+      "event_uuid": "b36af984bf414e21b40b9d6ebf3bd936",
+      "at": "2026-12-05T04:43:41.038971+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "驿站",
+        "now": 747,
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "queues": {
+          "parcel": 20
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "event_uuid": "c437ba29cfd2479fa68f14383d352cf3",
+      "at": "2026-12-05T04:43:41.041411+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 4,
+      "event_uuid": "ac902ecf4a7d4fa4a23b5972c0582c57",
+      "at": "2026-12-05T04:43:41.787263+00:00",
+      "role": "行程管家",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 743.04,
+        "prompt_tokens": 283,
+        "completion_tokens": 75,
+        "cost_usd": 0.000159,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 5,
+      "event_uuid": "e9279e73579a47349e777f9189042be9",
+      "at": "2026-12-05T04:43:43.296002+00:00",
+      "role": "校园信息员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1505.78,
+        "prompt_tokens": 305,
+        "completion_tokens": 131,
+        "cost_usd": 0.000226,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 6,
+      "event_uuid": "7c29ffd3e2294138bbef4e405812e75f",
+      "at": "2026-12-05T04:43:43.298458+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "sources": {
+          "schedule": "本次明确指定",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 7,
+      "event_uuid": "c7cb84b15954432c807a8dc77c53fdd5",
+      "at": "2026-12-05T04:43:43.300728+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 8,
+      "event_uuid": "998196839158497b829f97328aff5f67",
+      "at": "2026-12-05T04:43:43.303246+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 9,
+      "event_uuid": "73a73ba8538c4f66921176e29a54240b",
+      "at": "2026-12-05T04:43:43.347435+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 10,
+      "event_uuid": "b87a4bef32984e89b8ccde21b92b9d1b",
+      "at": "2026-12-05T04:43:44.468569+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1118.03,
+        "prompt_tokens": 540,
+        "completion_tokens": 122,
+        "cost_usd": 0.00028,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 11,
+      "event_uuid": "3f5c3362d650493097fcad2ec6b508d2",
+      "at": "2026-12-05T04:43:44.471298+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 12,
+      "event_uuid": "71e0e3b355584c0dbcd5451c247b089e",
+      "at": "2026-12-05T04:43:44.473570+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 13,
+      "event_uuid": "946700d1423e47178580b89eb34b3073",
+      "at": "2026-12-05T04:43:45.403757+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 881.3,
+        "prompt_tokens": 463,
+        "completion_tokens": 55,
+        "cost_usd": 0.000186,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 14,
+      "event_uuid": "f8d25fcc26f74945b294cb23a166b25c",
+      "at": "2026-12-05T04:43:45.406556+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 1
+      }
+    },
+    {
+      "seq": 15,
+      "event_uuid": "1ee564b20d614015aa86b09c7803e4ea",
+      "at": "2026-12-05T04:43:45.408764+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。",
+            "取快递需排队20分钟加服务5分钟，共25分钟，当前剩余23分钟不足以完成并准时到达教学楼B，建议推迟取快递。",
+            "若仍要办理取快递，最晚12:37开始，且从驿站最晚12:42离开。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 4,
+            "prompt_tokens": 1591,
+            "completion_tokens": 383,
+            "cost": 0.000851,
+            "elapsed_ms": 4367.33
+          }
+        }
+      }
+    },
+    {
+      "seq": 16,
+      "event_uuid": "e3673a0f3eb1488182c80aaa00638ecd",
+      "at": "2026-12-05T04:43:45.411853+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "aee12b243b5f4fdfb508fa49e41311b1": [
+    {
+      "seq": 1,
+      "event_uuid": "ea0294586d244ee382cb0ba3dbc96b7b",
+      "at": "2026-12-05T04:43:34.043286+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "教学楼A",
+        "now": 705,
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 2,
+      "event_uuid": "bdd83c40c1014f10aa5bbba7e8f14538",
+      "at": "2026-12-05T04:43:34.085746+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 3,
+      "event_uuid": "dae424f6c01945afb128635f1356d987",
+      "at": "2026-12-05T04:43:34.088420+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 0,
+        "start": "教学楼A",
+        "now": 705,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "lunch",
+            "label": "吃午饭",
+            "place": "食堂",
+            "service": 20,
+            "queue": 0,
+            "opens": 660,
+            "closes": 810,
+            "priority": 3,
+            "required": true
+          },
+          {
+            "id": "print",
+            "label": "打印材料",
+            "place": "打印店",
+            "service": 6,
+            "queue": 0,
+            "opens": 540,
+            "closes": 1080,
+            "priority": 2,
+            "required": true
+          },
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 0,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ],
+        "done": [],
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "event_uuid": "02c38cf95eae48ce95a2b36ebe2ef67a",
+      "at": "2026-12-05T04:43:34.090802+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 0,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 5,
+      "event_uuid": "cd38e0fa35084c46abb53281d5f4b3d0",
+      "at": "2026-12-05T04:43:34.092926+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 0,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 6,
+      "event_uuid": "295ac7153e334d69b9925e1526c4f366",
+      "at": "2026-12-05T04:43:34.138184+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 0,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "食堂",
+              "arrival": 710,
+              "begin": 710,
+              "end": 730
+            },
+            {
+              "id": "print",
+              "place": "打印店",
+              "arrival": 736,
+              "begin": 736,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "arrival": 760,
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:00 开始办理，12:20 办完离开。",
+            "打印材料：最晚 12:26 开始办理，12:32 办完离开。",
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 7,
+      "event_uuid": "0a339baf5306417dba2e2dfeb87999a8",
+      "at": "2026-12-05T04:43:34.140740+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 0,
+        "recipient": "行程审核员"
+      }
+    },
+    {
+      "seq": 8,
+      "event_uuid": "683472edb10b4fe68b0b136f9c9c65bf",
+      "at": "2026-12-05T04:43:34.143000+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 0,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 9,
+      "event_uuid": "91108cf0f01b47e9985bb7b560b5cffc",
+      "at": "2026-12-05T04:43:34.187670+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 0,
+        "round": 1
+      }
+    },
+    {
+      "seq": 10,
+      "event_uuid": "a0dd4e0a757b448588d38822272c8b4e",
+      "at": "2026-12-05T04:43:34.190159+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 0,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "食堂",
+              "arrival": 710,
+              "begin": 710,
+              "end": 730
+            },
+            {
+              "id": "print",
+              "place": "打印店",
+              "arrival": 736,
+              "begin": 736,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "arrival": 760,
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:00 开始办理，12:20 办完离开。",
+            "打印材料：最晚 12:26 开始办理，12:32 办完离开。",
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "cost": 0,
+            "elapsed_ms": 104.5
+          }
+        }
+      }
+    },
+    {
+      "seq": 11,
+      "event_uuid": "6e1b58e1b3934151953fb7046df5a433",
+      "at": "2026-12-05T04:43:40.846123+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "驿站",
+        "now": 747,
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "queues": {
+          "parcel": 20
+        }
+      }
+    },
+    {
+      "seq": 12,
+      "event_uuid": "d6bf2deee575416abb5fedf4e0dfabef",
+      "at": "2026-12-05T04:43:40.890216+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 13,
+      "event_uuid": "83ce239e12ac4ea4a7cd07ef1630357a",
+      "at": "2026-12-05T04:43:40.892784+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 14,
+      "event_uuid": "55cbaabd8f574132b9808998c0059b58",
+      "at": "2026-12-05T04:43:40.895119+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 15,
+      "event_uuid": "ec10d33d5ea54cacbc8f5003f3499bd7",
+      "at": "2026-12-05T04:43:40.897450+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 16,
+      "event_uuid": "688eaa4bbed14ccc99773a649cb4d715",
+      "at": "2026-12-05T04:43:40.940269+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 17,
+      "event_uuid": "cd97e929da074c3fae305e5cf2270d10",
+      "at": "2026-12-05T04:43:40.942717+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员"
+      }
+    },
+    {
+      "seq": 18,
+      "event_uuid": "5d0c93d47c37475091fe9b787350cb4f",
+      "at": "2026-12-05T04:43:40.945217+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 19,
+      "event_uuid": "caa2f768d39b4bc4b57871ba4386e12d",
+      "at": "2026-12-05T04:43:40.988203+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 1
+      }
+    },
+    {
+      "seq": 20,
+      "event_uuid": "28f2acb4e29c4bae92b922403ff3e456",
+      "at": "2026-12-05T04:43:40.990670+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "cost": 0,
+            "elapsed_ms": 100.47
+          }
+        }
+      }
+    },
+    {
+      "seq": 21,
+      "event_uuid": "3bdaae762dba46e0a0ac45e58331aec1",
+      "at": "2026-12-05T04:43:47.362588+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": [
+          "parcel"
+        ]
+      }
+    }
+  ],
+  "878dba1f82294a3783931427544071e1": [
+    {
+      "seq": 22,
+      "event_uuid": "c893d71bb2db4d53b2c74dce319a29cd",
+      "at": "2026-12-05T04:43:47.371077+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-03",
+        "start": "教学楼A",
+        "now": 705,
+        "required": [],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "教学楼B",
+        "deadline": 765
+      }
+    },
+    {
+      "seq": 23,
+      "event_uuid": "a01c1fe656d242b0a087ee7fbe818504",
+      "at": "2026-12-05T04:43:47.373719+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "llm:infeasible:2": [
+    {
+      "seq": 1,
+      "event_uuid": "7e9f0154407547109e230fa66315fc99",
+      "at": "2026-12-05T04:43:47.584732+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "驿站",
+        "now": 747,
+        "required": [
+          "parcel"
+        ],
+        "optional": [],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 2,
+      "event_uuid": "a3e94c64acb847fcb7fab9f1b74561eb",
+      "at": "2026-12-05T04:43:47.587450+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "驿站",
+        "now": 747,
+        "done": [],
+        "queues": {
+          "parcel": 20
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "event_uuid": "b5d423862f5647cb9eba569fcdb4cbc0",
+      "at": "2026-12-05T04:43:47.589684+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 4,
+      "event_uuid": "2c606af9993a4857ba93dfa61b07f838",
+      "at": "2026-12-05T04:43:48.298440+00:00",
+      "role": "行程管家",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 706.11,
+        "prompt_tokens": 283,
+        "completion_tokens": 79,
+        "cost_usd": 0.000163,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 5,
+      "event_uuid": "caa99257f2874c1ebdf1ddc0f9d1a6e8",
+      "at": "2026-12-05T04:43:49.475705+00:00",
+      "role": "校园信息员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1174.11,
+        "prompt_tokens": 305,
+        "completion_tokens": 133,
+        "cost_usd": 0.000229,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 6,
+      "event_uuid": "65ce31e6b91e477bbb1ee938122e2fb7",
+      "at": "2026-12-05T04:43:49.478240+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": true
+          }
+        ],
+        "done": [],
+        "sources": {
+          "schedule": "本次明确指定",
+          "tasks": {
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 7,
+      "event_uuid": "057e7c8ccb1c444b93a8572c35c18b3b",
+      "at": "2026-12-05T04:43:49.480750+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 8,
+      "event_uuid": "193852753cb7487b9167fde027ac2fd4",
+      "at": "2026-12-05T04:43:49.483415+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 9,
+      "event_uuid": "efa1a1c6d8cb4aaa90d6a969d8de332f",
+      "at": "2026-12-05T04:43:49.527843+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "handoff",
+          "reason": "仅完成“取快递”也要 13:00 才到课。请确认该事项或到达要求。",
+          "stops": [],
+          "arrival": null,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": []
+        }
+      }
+    },
+    {
+      "seq": 10,
+      "event_uuid": "d786abddbc6c45718072adbe59bda58f",
+      "at": "2026-12-05T04:43:50.482017+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 949.57,
+        "prompt_tokens": 515,
+        "completion_tokens": 110,
+        "cost_usd": 0.00026,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 11,
+      "event_uuid": "ef6849a9e5ee4ab19e41780443842b10",
+      "at": "2026-12-05T04:43:50.484371+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 12,
+      "event_uuid": "cac5fbc1197c4f9593369265548c4284",
+      "at": "2026-12-05T04:43:50.486838+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 13,
+      "event_uuid": "ab98701606b14be1b948312622edc641",
+      "at": "2026-12-05T04:43:51.635434+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1104.54,
+        "prompt_tokens": 416,
+        "completion_tokens": 108,
+        "cost_usd": 0.000231,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 14,
+      "event_uuid": "726ca5932d6c4f188e751204cb71200a",
+      "at": "2026-12-05T04:43:51.638153+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 1,
+        "verdict": "handoff"
+      }
+    },
+    {
+      "seq": 15,
+      "event_uuid": "f2228a87dd7e41dbb7d8372132dc340d",
+      "at": "2026-12-05T04:43:51.640502+00:00",
+      "role": "行程管家",
+      "event": "转人工",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "handoff",
+          "reason": "仅完成“取快递”也要 13:00 才到课。请确认该事项或到达要求。",
+          "stops": [],
+          "arrival": null,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "请确认是否仍必须完成取快递，或放宽到达教学楼B的时间要求。",
+            "若必须按时到课，建议先前往教学楼B，取快递另行安排。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 4,
+            "prompt_tokens": 1519,
+            "completion_tokens": 430,
+            "cost": 0.000883,
+            "elapsed_ms": 4050.79
+          }
+        }
+      }
+    },
+    {
+      "seq": 16,
+      "event_uuid": "be45bfbe380f4c59952e46744827e776",
+      "at": "2026-12-05T04:43:51.643354+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "aa612331593849d4a6024746024e1f9d": [
+    {
+      "seq": 24,
+      "event_uuid": "86dc27cb98f140c4b0e2ce86bd48ee39",
+      "at": "2026-12-05T04:43:47.379164+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "教学楼A",
+        "now": 705,
+        "required": [
+          "parcel"
+        ],
+        "optional": [],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 25,
+      "event_uuid": "1f2b15a98a3a4a9cbbc7d10fcd43626f",
+      "at": "2026-12-05T04:43:47.381927+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "驿站",
+        "now": 747,
+        "done": [],
+        "queues": {
+          "parcel": 20
+        }
+      }
+    },
+    {
+      "seq": 26,
+      "event_uuid": "a3130f5f05324621a4e5af2240015a82",
+      "at": "2026-12-05T04:43:47.427217+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 27,
+      "event_uuid": "7455020d1da34cf18b56ce57ae3bd8a8",
+      "at": "2026-12-05T04:43:47.429860+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": true
+          }
+        ],
+        "done": [],
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 28,
+      "event_uuid": "195065e105294176b058606f8564a242",
+      "at": "2026-12-05T04:43:47.432474+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 29,
+      "event_uuid": "ba76353d9cec45bdbfaa838251416e8d",
+      "at": "2026-12-05T04:43:47.434793+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 30,
+      "event_uuid": "8d4d833061994d6583d84513a444bbc3",
+      "at": "2026-12-05T04:43:47.482623+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "handoff",
+          "reason": "仅完成“取快递”也要 13:00 才到课。请确认该事项或到达要求。",
+          "stops": [],
+          "arrival": null,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": []
+        }
+      }
+    },
+    {
+      "seq": 31,
+      "event_uuid": "d24bd345ecdd489a8615f32617123de5",
+      "at": "2026-12-05T04:43:47.485066+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员"
+      }
+    },
+    {
+      "seq": 32,
+      "event_uuid": "ad651f2f507e4b66b70f0219c1c556cf",
+      "at": "2026-12-05T04:43:47.487504+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 33,
+      "event_uuid": "9faefa0d293a4db7becc365757de8f32",
+      "at": "2026-12-05T04:43:47.531683+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 1
+      }
+    },
+    {
+      "seq": 34,
+      "event_uuid": "0696722db0e944d7a19bd3d86973182a",
+      "at": "2026-12-05T04:43:47.537813+00:00",
+      "role": "行程管家",
+      "event": "转人工",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "handoff",
+          "reason": "仅完成“取快递”也要 13:00 才到课。请确认该事项或到达要求。",
+          "stops": [],
+          "arrival": null,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "cost": 0,
+            "elapsed_ms": 110.68
+          }
+        }
+      }
+    },
+    {
+      "seq": 35,
+      "event_uuid": "ddedc2d2dc3845f1b8b07d889821c07b",
+      "at": "2026-12-05T04:43:53.980177+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "llm:planner_fault:2": [
+    {
+      "seq": 1,
+      "event_uuid": "b88a1a119dce48f79af93e766fdb489d",
+      "at": "2026-12-05T04:43:54.280037+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "驿站",
+        "now": 747,
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 2,
+      "event_uuid": "c71fc28bcd3846bfbecc754c478d80fe",
+      "at": "2026-12-05T04:43:54.282650+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "驿站",
+        "now": 747,
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "queues": {
+          "parcel": 20
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "event_uuid": "b96b385585c6445884e443f5f34fd0ea",
+      "at": "2026-12-05T04:43:54.284983+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 4,
+      "event_uuid": "f9603110091d4e24a6d1a33e04fafc36",
+      "at": "2026-12-05T04:43:55.241989+00:00",
+      "role": "行程管家",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 954.05,
+        "prompt_tokens": 283,
+        "completion_tokens": 84,
+        "cost_usd": 0.000169,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 5,
+      "event_uuid": "3eaf66ffb9904ad19b1e6eaa4005f70e",
+      "at": "2026-12-05T04:43:56.466626+00:00",
+      "role": "校园信息员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1221.4,
+        "prompt_tokens": 305,
+        "completion_tokens": 124,
+        "cost_usd": 0.000219,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 6,
+      "event_uuid": "a8b9680c9d974a3b8a9e3a88eba67ca4",
+      "at": "2026-12-05T04:43:56.469315+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "sources": {
+          "schedule": "本次明确指定",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 7,
+      "event_uuid": "94b36a4a39e84f77be6526a7d1bf1f17",
+      "at": "2026-12-05T04:43:56.471366+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 8,
+      "event_uuid": "893622c9c721448a8f7abd154345a260",
+      "at": "2026-12-05T04:43:56.473909+00:00",
+      "role": "路线规划员",
+      "event": "固定测试故障",
+      "detail": {
+        "revision": 1,
+        "detail": "本轮向规划工具提供遗漏排队时长的输入"
+      }
+    },
+    {
+      "seq": 9,
+      "event_uuid": "9147c512cc404ac3a066ca3a3b523794",
+      "at": "2026-12-05T04:43:56.476273+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 10,
+      "event_uuid": "915dc5b8108d457296b3b76dceb6e303",
+      "at": "2026-12-05T04:43:56.519436+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "arrival": 760,
+          "skipped": [],
+          "advice": [
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 11,
+      "event_uuid": "d6693a554de44da993cb3bc0a20c9f06",
+      "at": "2026-12-05T04:43:58.050407+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1528.22,
+        "prompt_tokens": 547,
+        "completion_tokens": 170,
+        "cost_usd": 0.000335,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 12,
+      "event_uuid": "64c55187d8a84dc8b2f9ba31379d41e8",
+      "at": "2026-12-05T04:43:58.053059+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 13,
+      "event_uuid": "f190dadbf5964f4eb925b36b4b2b79a8",
+      "at": "2026-12-05T04:43:58.055460+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 14,
+      "event_uuid": "5ff3482d45c74716aed1dbac43cb3ba2",
+      "at": "2026-12-05T04:43:59.211260+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1111.09,
+        "prompt_tokens": 579,
+        "completion_tokens": 142,
+        "cost_usd": 0.000313,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 15,
+      "event_uuid": "8e6387c51c95455fba03797f8b92d71a",
+      "at": "2026-12-05T04:43:59.213956+00:00",
+      "role": "行程审核员",
+      "event": "审核退回",
+      "detail": {
+        "revision": 1,
+        "round": 1,
+        "issues": [
+          "“取快递”时间不符；计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。",
+          "终点到达时刻应为 13:00。",
+          "预计 13:00 到达，晚于要求 12:50。",
+          "“取快递”时间不符：计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。"
+        ]
+      }
+    },
+    {
+      "seq": 16,
+      "event_uuid": "13e8667098554a6aae47aea248728d53",
+      "at": "2026-12-05T04:43:59.216400+00:00",
+      "role": "行程管家",
+      "event": "要求返工",
+      "detail": {
+        "revision": 1,
+        "issues": [
+          "“取快递”时间不符；计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。",
+          "终点到达时刻应为 13:00。",
+          "预计 13:00 到达，晚于要求 12:50。",
+          "“取快递”时间不符：计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。"
+        ],
+        "recipient": "路线规划员"
+      }
+    },
+    {
+      "seq": 17,
+      "event_uuid": "5b5a8091855447d8a186852cb8e65fdf",
+      "at": "2026-12-05T04:43:59.218650+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 2
+      }
+    },
+    {
+      "seq": 18,
+      "event_uuid": "774edc4cb8ea41129bbc0ebd0e1d2d98",
+      "at": "2026-12-05T04:43:59.221061+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 19,
+      "event_uuid": "4678d6d7f5fe4e71aae185fe71d4c58f",
+      "at": "2026-12-05T04:43:59.265738+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 20,
+      "event_uuid": "3b24c588d81041459e28d0c042bc19b2",
+      "at": "2026-12-05T04:44:00.509228+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1240.55,
+        "prompt_tokens": 649,
+        "completion_tokens": 153,
+        "cost_usd": 0.000344,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 21,
+      "event_uuid": "7fe540766f894aea823a236f225009e2",
+      "at": "2026-12-05T04:44:00.511712+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员",
+        "round": 2
+      }
+    },
+    {
+      "seq": 22,
+      "event_uuid": "52504a8124f4405fbb846fbb2bb5267d",
+      "at": "2026-12-05T04:44:00.514194+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 23,
+      "event_uuid": "5d242f2bbd124065bec3c4f1feeff9da",
+      "at": "2026-12-05T04:44:01.767835+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1208.32,
+        "prompt_tokens": 442,
+        "completion_tokens": 63,
+        "cost_usd": 0.000189,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 24,
+      "event_uuid": "6cf6ffc5b7544e168917c93af61cefb8",
+      "at": "2026-12-05T04:44:01.770463+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 2
+      }
+    },
+    {
+      "seq": 25,
+      "event_uuid": "dcf70223338e46aa9f05e916dab84082",
+      "at": "2026-12-05T04:44:01.772689+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。",
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ],
+          "metrics": {
+            "tool_calls": 4,
+            "rounds": 2,
+            "model_calls": 6,
+            "prompt_tokens": 2805,
+            "completion_tokens": 736,
+            "cost": 0.001569,
+            "elapsed_ms": 7487.62
+          }
+        }
+      }
+    },
+    {
+      "seq": 26,
+      "event_uuid": "9badbfdf34c04d04a116e8507b21e65b",
+      "at": "2026-12-05T04:44:01.775834+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "b74930f1cc814d90a0d6e6c94c7fc6e5": [
+    {
+      "seq": 36,
+      "event_uuid": "89ad24dc57a14113a8c0d1584f0ae13d",
+      "at": "2026-12-05T04:43:53.983361+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "教学楼A",
+        "now": 705,
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 37,
+      "event_uuid": "8cf895807379435499f71df669d0f1b8",
+      "at": "2026-12-05T04:43:53.986147+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "驿站",
+        "now": 747,
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "queues": {
+          "parcel": 20
+        }
+      }
+    },
+    {
+      "seq": 38,
+      "event_uuid": "9cca3e18ee3748689a543f7887fdeba7",
+      "at": "2026-12-05T04:43:54.029823+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 39,
+      "event_uuid": "ba64167756c24da3ae0eb9ae0f2d1c95",
+      "at": "2026-12-05T04:43:54.032238+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 40,
+      "event_uuid": "39f044cf46ad45c998a54e1a19539ba0",
+      "at": "2026-12-05T04:43:54.034688+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 41,
+      "event_uuid": "14692aa8972b4c6fb44fc15b8616d586",
+      "at": "2026-12-05T04:43:54.037058+00:00",
+      "role": "路线规划员",
+      "event": "固定测试故障",
+      "detail": {
+        "revision": 1,
+        "detail": "本轮向规划工具提供遗漏排队时长的输入"
+      }
+    },
+    {
+      "seq": 42,
+      "event_uuid": "98fea84b3fca47d78c3560055933c5fc",
+      "at": "2026-12-05T04:43:54.039298+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 43,
+      "event_uuid": "d3fe7b5ba0544eb69099ec07e6338628",
+      "at": "2026-12-05T04:43:54.081398+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "arrival": 760,
+          "skipped": [],
+          "advice": [
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 44,
+      "event_uuid": "01ffa0b4f5194ed49d7fc2545ee7468e",
+      "at": "2026-12-05T04:43:54.084056+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员"
+      }
+    },
+    {
+      "seq": 45,
+      "event_uuid": "c986bde60fdf4a548528a8b1f105d325",
+      "at": "2026-12-05T04:43:54.086562+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 46,
+      "event_uuid": "7ed405321a5644798d6d5c4f7da2ad83",
+      "at": "2026-12-05T04:43:54.130006+00:00",
+      "role": "行程审核员",
+      "event": "审核退回",
+      "detail": {
+        "revision": 1,
+        "issues": [
+          "“取快递”时间不符；计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。",
+          "终点到达时刻应为 13:00。",
+          "预计 13:00 到达，晚于要求 12:50。"
+        ]
+      }
+    },
+    {
+      "seq": 47,
+      "event_uuid": "26140447008b468ebe0e5d051f519491",
+      "at": "2026-12-05T04:43:54.132418+00:00",
+      "role": "行程管家",
+      "event": "要求返工",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "issues": [
+          "“取快递”时间不符；计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。",
+          "终点到达时刻应为 13:00。",
+          "预计 13:00 到达，晚于要求 12:50。"
+        ]
+      }
+    },
+    {
+      "seq": 48,
+      "event_uuid": "3f10f7c97cfe4dbea078e4e3bd78ef24",
+      "at": "2026-12-05T04:43:54.134775+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 2
+      }
+    },
+    {
+      "seq": 49,
+      "event_uuid": "07af55b3f1f84eddb913f2f1ba0dcd83",
+      "at": "2026-12-05T04:43:54.137165+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 50,
+      "event_uuid": "adcd126dba1f46d2a31b8c71fc757ac1",
+      "at": "2026-12-05T04:43:54.183750+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 51,
+      "event_uuid": "ec90dcbe787a4d0897ea85a7a3585dfb",
+      "at": "2026-12-05T04:43:54.186381+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员"
+      }
+    },
+    {
+      "seq": 52,
+      "event_uuid": "0bcaf0412be744bca0fb4db60b7b65df",
+      "at": "2026-12-05T04:43:54.188746+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 53,
+      "event_uuid": "3639da6df5df485d919455c5e760301f",
+      "at": "2026-12-05T04:43:54.231826+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 2
+      }
+    },
+    {
+      "seq": 54,
+      "event_uuid": "fa3f1515bd35493cab1b9ccf8f6b4a2b",
+      "at": "2026-12-05T04:43:54.234498+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ],
+          "metrics": {
+            "tool_calls": 4,
+            "rounds": 2,
+            "model_calls": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "cost": 0,
+            "elapsed_ms": 204.71
+          }
+        }
+      }
+    },
+    {
+      "seq": 55,
+      "event_uuid": "b9f4e1c3f7074b00921bde61494e1617",
+      "at": "2026-12-05T04:44:04.327328+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "llm:normal:3": [
+    {
+      "seq": 1,
+      "event_uuid": "7b0c5bcc61ac461e90922c39404d6f13",
+      "at": "2026-12-05T04:44:06.553373+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "教学楼A",
+        "now": 705,
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 2,
+      "event_uuid": "142c0bfc788840cd88a9876da836f643",
+      "at": "2026-12-05T04:44:06.556030+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "教学楼A",
+        "now": 705,
+        "done": [],
+        "queues": {
+          "lunch": 0,
+          "print": 0,
+          "parcel": 0
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "event_uuid": "f42f5a9aec76462382899ae455c76962",
+      "at": "2026-12-05T04:44:06.558344+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 4,
+      "event_uuid": "7b822b8bd7a94263b69b8e4b8ca0e1ea",
+      "at": "2026-12-05T04:44:08.458929+00:00",
+      "role": "行程管家",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1897.62,
+        "prompt_tokens": 284,
+        "completion_tokens": 88,
+        "cost_usd": 0.000173,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 5,
+      "event_uuid": "c53377b7fe3e4edb9af3719a59fe3707",
+      "at": "2026-12-05T04:44:09.821417+00:00",
+      "role": "校园信息员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1359.08,
+        "prompt_tokens": 419,
+        "completion_tokens": 115,
+        "cost_usd": 0.00024,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 6,
+      "event_uuid": "cfe3ba2bf0a94d9d80c92390bed1be31",
+      "at": "2026-12-05T04:44:09.823825+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "教学楼A",
+        "now": 705,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "lunch",
+            "label": "吃午饭",
+            "place": "食堂",
+            "service": 20,
+            "queue": 0,
+            "opens": 660,
+            "closes": 810,
+            "priority": 3,
+            "required": true
+          },
+          {
+            "id": "print",
+            "label": "打印材料",
+            "place": "打印店",
+            "service": 6,
+            "queue": 0,
+            "opens": 540,
+            "closes": 1080,
+            "priority": 2,
+            "required": true
+          },
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 0,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ],
+        "done": [],
+        "sources": {
+          "schedule": "本次明确指定",
+          "tasks": {
+            "lunch": "本次行程现场更新",
+            "print": "本次行程现场更新",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 7,
+      "event_uuid": "d6245e72b9304f07a692dc5339b5b63d",
+      "at": "2026-12-05T04:44:09.826279+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 8,
+      "event_uuid": "effb33fda7ff490d8efc00a2a6aa2708",
+      "at": "2026-12-05T04:44:09.828713+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 9,
+      "event_uuid": "2fd016a076804a5caad9a8c17b194e2c",
+      "at": "2026-12-05T04:44:09.873720+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "食堂",
+              "arrival": 710,
+              "begin": 710,
+              "end": 730
+            },
+            {
+              "id": "print",
+              "place": "打印店",
+              "arrival": 736,
+              "begin": 736,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "arrival": 760,
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:00 开始办理，12:20 办完离开。",
+            "打印材料：最晚 12:26 开始办理，12:32 办完离开。",
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 10,
+      "event_uuid": "b75454508ab44a86a9bbca467770e00d",
+      "at": "2026-12-05T04:44:11.380779+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1504.0,
+        "prompt_tokens": 762,
+        "completion_tokens": 207,
+        "cost_usd": 0.000433,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 11,
+      "event_uuid": "012f18fa59d14407a990f5f25a14ed51",
+      "at": "2026-12-05T04:44:11.385700+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 12,
+      "event_uuid": "ee40f159651c44ccac09e5969f5a322a",
+      "at": "2026-12-05T04:44:11.389663+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 13,
+      "event_uuid": "4f1232e39c734373a3144119ff5cdea8",
+      "at": "2026-12-05T04:44:12.911966+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1475.09,
+        "prompt_tokens": 724,
+        "completion_tokens": 119,
+        "cost_usd": 0.000326,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 14,
+      "event_uuid": "6be22ea1d0fb4ae9ae27bde1b5d5f9a3",
+      "at": "2026-12-05T04:44:12.914712+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 1
+      }
+    },
+    {
+      "seq": 15,
+      "event_uuid": "9d3dc4a0f302407b90d2c4cf430f0e96",
+      "at": "2026-12-05T04:44:12.917092+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "食堂",
+              "arrival": 710,
+              "begin": 710,
+              "end": 730
+            },
+            {
+              "id": "print",
+              "place": "打印店",
+              "arrival": 736,
+              "begin": 736,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "arrival": 760,
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:00 开始办理，12:20 办完离开。",
+            "打印材料：最晚 12:26 开始办理，12:32 办完离开。",
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。",
+            "吃午饭最晚 12:00 开始、12:20 办完；打印材料最晚 12:26 开始、12:32 办完；取快递最晚 12:37 开始、12:42 办完，请按此节点把控。",
+            "取快递为非必需事项，若时间紧张可优先保证午饭与打印两项必需任务。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 4,
+            "prompt_tokens": 2189,
+            "completion_tokens": 529,
+            "cost": 0.001172,
+            "elapsed_ms": 6358.56
+          }
+        }
+      }
+    },
+    {
+      "seq": 16,
+      "event_uuid": "987982d5e8324ca58ed1fd2f9713faa7",
+      "at": "2026-12-05T04:44:12.920095+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "llm:delay:3": [
+    {
+      "seq": 1,
+      "event_uuid": "083673794be848a6b63e035c822ed8a6",
+      "at": "2026-12-05T04:44:15.739897+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "驿站",
+        "now": 747,
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 2,
+      "event_uuid": "44669805374d466b9b628b3baa82e4d6",
+      "at": "2026-12-05T04:44:15.742305+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "驿站",
+        "now": 747,
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "queues": {
+          "parcel": 20
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "event_uuid": "f8280dfbae9d4fb08747524b43bb6b32",
+      "at": "2026-12-05T04:44:15.744648+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 4,
+      "event_uuid": "8651174dbd034aba82030f0d0f956f20",
+      "at": "2026-12-05T04:44:16.621121+00:00",
+      "role": "行程管家",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 873.41,
+        "prompt_tokens": 283,
+        "completion_tokens": 75,
+        "cost_usd": 0.000159,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 5,
+      "event_uuid": "111e8b776c1f464593adcc9d5ed44036",
+      "at": "2026-12-05T04:44:17.869205+00:00",
+      "role": "校园信息员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1244.84,
+        "prompt_tokens": 305,
+        "completion_tokens": 126,
+        "cost_usd": 0.000221,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 6,
+      "event_uuid": "ef99acc16c994744b60046cf41d7331e",
+      "at": "2026-12-05T04:44:17.871679+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "sources": {
+          "schedule": "本次明确指定",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 7,
+      "event_uuid": "04644acb8aef46bdb9828c097ce9fa11",
+      "at": "2026-12-05T04:44:17.874133+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 8,
+      "event_uuid": "0c665c0cdd544764ad0665bdc4b09280",
+      "at": "2026-12-05T04:44:17.876509+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 9,
+      "event_uuid": "e0bea67cab314ee599f34139c007c867",
+      "at": "2026-12-05T04:44:17.920161+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 10,
+      "event_uuid": "dfa557db0e304aaab6869cfabe337ed7",
+      "at": "2026-12-05T04:44:18.838620+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 915.55,
+        "prompt_tokens": 535,
+        "completion_tokens": 102,
+        "cost_usd": 0.000257,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 11,
+      "event_uuid": "cc669b9178b94761ba6a0f87f94fe163",
+      "at": "2026-12-05T04:44:18.841422+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 12,
+      "event_uuid": "779de678f1e343f8acac7cb4ce84a043",
+      "at": "2026-12-05T04:44:18.844021+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 13,
+      "event_uuid": "b9c3f0f32fbd4ecfae00dda9685f2390",
+      "at": "2026-12-05T04:44:19.729394+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 840.04,
+        "prompt_tokens": 442,
+        "completion_tokens": 58,
+        "cost_usd": 0.000183,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 14,
+      "event_uuid": "1320ddd69bb74f1c96371bbf28606bc9",
+      "at": "2026-12-05T04:44:19.732097+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 1
+      }
+    },
+    {
+      "seq": 15,
+      "event_uuid": "0c04513aa2a34776b3819f6e1c55a98e",
+      "at": "2026-12-05T04:44:19.734607+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。",
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 4,
+            "prompt_tokens": 1565,
+            "completion_tokens": 361,
+            "cost": 0.00082,
+            "elapsed_ms": 3989.94
+          }
+        }
+      }
+    },
+    {
+      "seq": 16,
+      "event_uuid": "04248a47b42c4381a41b79c8ed567736",
+      "at": "2026-12-05T04:44:19.737548+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "ffabcc08464d4a3997b7845f3e656870": [
+    {
+      "seq": 1,
+      "event_uuid": "fbafaf0cc8d748d1859a34eb85852ff9",
+      "at": "2026-12-05T04:44:06.356640+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "教学楼A",
+        "now": 705,
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 2,
+      "event_uuid": "e0bc3972ce1d412eaac284b6276a1dd7",
+      "at": "2026-12-05T04:44:06.401198+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 3,
+      "event_uuid": "66ef9bdd35824b2384dbc70ff3a80ecf",
+      "at": "2026-12-05T04:44:06.403853+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 0,
+        "start": "教学楼A",
+        "now": 705,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "lunch",
+            "label": "吃午饭",
+            "place": "食堂",
+            "service": 20,
+            "queue": 0,
+            "opens": 660,
+            "closes": 810,
+            "priority": 3,
+            "required": true
+          },
+          {
+            "id": "print",
+            "label": "打印材料",
+            "place": "打印店",
+            "service": 6,
+            "queue": 0,
+            "opens": 540,
+            "closes": 1080,
+            "priority": 2,
+            "required": true
+          },
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 0,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ],
+        "done": [],
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "event_uuid": "0de737c05d1d406e942a549e01cb1024",
+      "at": "2026-12-05T04:44:06.406389+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 0,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 5,
+      "event_uuid": "00d57923904f42b48a9d362a59e54c22",
+      "at": "2026-12-05T04:44:06.408789+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 0,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 6,
+      "event_uuid": "30adeabd2301464b85c76198880508d4",
+      "at": "2026-12-05T04:44:06.454201+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 0,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "食堂",
+              "arrival": 710,
+              "begin": 710,
+              "end": 730
+            },
+            {
+              "id": "print",
+              "place": "打印店",
+              "arrival": 736,
+              "begin": 736,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "arrival": 760,
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:00 开始办理，12:20 办完离开。",
+            "打印材料：最晚 12:26 开始办理，12:32 办完离开。",
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 7,
+      "event_uuid": "b4c2001b378b4c45b3e60f4c958ebbd5",
+      "at": "2026-12-05T04:44:06.456655+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 0,
+        "recipient": "行程审核员"
+      }
+    },
+    {
+      "seq": 8,
+      "event_uuid": "af2a04de0e4149f88aeda8c8d6054a1b",
+      "at": "2026-12-05T04:44:06.458988+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 0,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 9,
+      "event_uuid": "e08d1f3257c1463aa8db70a904cb158a",
+      "at": "2026-12-05T04:44:06.504798+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 0,
+        "round": 1
+      }
+    },
+    {
+      "seq": 10,
+      "event_uuid": "fb9d3c86466b41359c480575adf60666",
+      "at": "2026-12-05T04:44:06.507379+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 0,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "lunch",
+              "place": "食堂",
+              "arrival": 710,
+              "begin": 710,
+              "end": 730
+            },
+            {
+              "id": "print",
+              "place": "打印店",
+              "arrival": 736,
+              "begin": 736,
+              "end": 742
+            },
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "arrival": 760,
+          "skipped": [],
+          "advice": [
+            "吃午饭：最晚 12:00 开始办理，12:20 办完离开。",
+            "打印材料：最晚 12:26 开始办理，12:32 办完离开。",
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "cost": 0,
+            "elapsed_ms": 106.25
+          }
+        }
+      }
+    },
+    {
+      "seq": 11,
+      "event_uuid": "e846eb57df194003bc661d511eabec40",
+      "at": "2026-12-05T04:44:15.540041+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "驿站",
+        "now": 747,
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "queues": {
+          "parcel": 20
+        }
+      }
+    },
+    {
+      "seq": 12,
+      "event_uuid": "f9913230acd24e048b7ddc966609a41d",
+      "at": "2026-12-05T04:44:15.586668+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 13,
+      "event_uuid": "350eca5cb75c40ecac018d6be3b9814e",
+      "at": "2026-12-05T04:44:15.589242+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 14,
+      "event_uuid": "8283c193d11442f89e956847b2f4b391",
+      "at": "2026-12-05T04:44:15.591775+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 15,
+      "event_uuid": "73a78ac6482949acb6607f22a01587bb",
+      "at": "2026-12-05T04:44:15.594229+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 16,
+      "event_uuid": "26dfdc03b38741a593700ed017fe2fe9",
+      "at": "2026-12-05T04:44:15.641202+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 17,
+      "event_uuid": "99514ba8cce149bd81b2e7e2a088f420",
+      "at": "2026-12-05T04:44:15.643704+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员"
+      }
+    },
+    {
+      "seq": 18,
+      "event_uuid": "0225c36e35324825af2eeb78fcba5725",
+      "at": "2026-12-05T04:44:15.645861+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 19,
+      "event_uuid": "96f307526d744abd82240ab45f133e54",
+      "at": "2026-12-05T04:44:15.688316+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 1
+      }
+    },
+    {
+      "seq": 20,
+      "event_uuid": "a4c5f276de2841df89e83c2b11f548d9",
+      "at": "2026-12-05T04:44:15.690749+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "cost": 0,
+            "elapsed_ms": 104.12
+          }
+        }
+      }
+    },
+    {
+      "seq": 21,
+      "event_uuid": "7da30b8e8b204f6394283a8277dbcf3a",
+      "at": "2026-12-05T04:44:22.224588+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": [
+          "parcel"
+        ]
+      }
+    }
+  ],
+  "6b89d0dc19b142c1adad42a10c54466b": [
+    {
+      "seq": 22,
+      "event_uuid": "3d35910942e943fdaaf6e9cdb07d6f28",
+      "at": "2026-12-05T04:44:22.231715+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-03",
+        "start": "教学楼A",
+        "now": 705,
+        "required": [],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "教学楼B",
+        "deadline": 765
+      }
+    },
+    {
+      "seq": 23,
+      "event_uuid": "5d2b9684bcb74567bb4279b49f6c3691",
+      "at": "2026-12-05T04:44:22.234864+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "llm:infeasible:3": [
+    {
+      "seq": 1,
+      "event_uuid": "be34ef51d83342e0bed7ee1376eca6b6",
+      "at": "2026-12-05T04:44:22.437507+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "驿站",
+        "now": 747,
+        "required": [
+          "parcel"
+        ],
+        "optional": [],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 2,
+      "event_uuid": "5a92b97c710249f0aa037d53b255c27f",
+      "at": "2026-12-05T04:44:22.440191+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "驿站",
+        "now": 747,
+        "done": [],
+        "queues": {
+          "parcel": 20
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "event_uuid": "3f50d77a6c84417fa874cf4f72a59d28",
+      "at": "2026-12-05T04:44:22.442750+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 4,
+      "event_uuid": "9a1554b8efe3427da6e71c404afe3c40",
+      "at": "2026-12-05T04:44:23.618145+00:00",
+      "role": "行程管家",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1172.39,
+        "prompt_tokens": 283,
+        "completion_tokens": 75,
+        "cost_usd": 0.000159,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 5,
+      "event_uuid": "f85f542cfbc54671b2ecd42adafb9636",
+      "at": "2026-12-05T04:44:24.640954+00:00",
+      "role": "校园信息员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1019.82,
+        "prompt_tokens": 305,
+        "completion_tokens": 110,
+        "cost_usd": 0.000203,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 6,
+      "event_uuid": "bb78ed321e204cadb30d26b2ede31c3b",
+      "at": "2026-12-05T04:44:24.643609+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": true
+          }
+        ],
+        "done": [],
+        "sources": {
+          "schedule": "本次明确指定",
+          "tasks": {
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 7,
+      "event_uuid": "3fddceee9e0745978b7623da8760dac4",
+      "at": "2026-12-05T04:44:24.646276+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 8,
+      "event_uuid": "31164c995c4a4afd9e7979ad904eb5c0",
+      "at": "2026-12-05T04:44:24.648759+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 9,
+      "event_uuid": "cbfc5ede0dbf49969773f0911023db67",
+      "at": "2026-12-05T04:44:24.692787+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "handoff",
+          "reason": "仅完成“取快递”也要 13:00 才到课。请确认该事项或到达要求。",
+          "stops": [],
+          "arrival": null,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": []
+        }
+      }
+    },
+    {
+      "seq": 10,
+      "event_uuid": "943025f58ca74edfbdd039c635a5ef24",
+      "at": "2026-12-05T04:44:25.831029+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1135.33,
+        "prompt_tokens": 492,
+        "completion_tokens": 107,
+        "cost_usd": 0.000251,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 11,
+      "event_uuid": "caa956cb0306455a8c5d42ac75087adb",
+      "at": "2026-12-05T04:44:25.833429+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 12,
+      "event_uuid": "3a4a2a7f28864160b5e1e68a1c418111",
+      "at": "2026-12-05T04:44:25.835913+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 13,
+      "event_uuid": "4c20d0ba289a4542944a90d4d86e6c9e",
+      "at": "2026-12-05T04:44:27.206953+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1324.1,
+        "prompt_tokens": 414,
+        "completion_tokens": 87,
+        "cost_usd": 0.000207,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 14,
+      "event_uuid": "e082d07e636e4d4f8def055b538bc837",
+      "at": "2026-12-05T04:44:27.209313+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 1,
+        "verdict": "handoff"
+      }
+    },
+    {
+      "seq": 15,
+      "event_uuid": "8b5dd36522484e3181e0289278356161",
+      "at": "2026-12-05T04:44:27.211738+00:00",
+      "role": "行程管家",
+      "event": "转人工",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "handoff",
+          "reason": "仅完成“取快递”也要 13:00 才到课。请确认该事项或到达要求。",
+          "stops": [],
+          "arrival": null,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "请确认是否必须现在取快递，或放宽到达教学楼B的时间要求。",
+            "若可延后取件，建议先前往教学楼B以保证按时到达。"
+          ],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 4,
+            "prompt_tokens": 1494,
+            "completion_tokens": 379,
+            "cost": 0.00082,
+            "elapsed_ms": 4768.96
+          }
+        }
+      }
+    },
+    {
+      "seq": 16,
+      "event_uuid": "1297fbb61c0a4d73b3e7fe2ef3486015",
+      "at": "2026-12-05T04:44:27.214615+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "4cc914b2b5554c54948b7922311c4028": [
+    {
+      "seq": 24,
+      "event_uuid": "266fe9787b024ae8b35d0a9fcec024e2",
+      "at": "2026-12-05T04:44:22.239888+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "教学楼A",
+        "now": 705,
+        "required": [
+          "parcel"
+        ],
+        "optional": [],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 25,
+      "event_uuid": "3f2227c55cf14349aa95f121b11dbce6",
+      "at": "2026-12-05T04:44:22.242836+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "驿站",
+        "now": 747,
+        "done": [],
+        "queues": {
+          "parcel": 20
+        }
+      }
+    },
+    {
+      "seq": 26,
+      "event_uuid": "92a865311dc04187a7442b265dc68cc1",
+      "at": "2026-12-05T04:44:22.287427+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 27,
+      "event_uuid": "9e3c9fd1ee4d4c3997f9b57b3bb370cf",
+      "at": "2026-12-05T04:44:22.289896+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": true
+          }
+        ],
+        "done": [],
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 28,
+      "event_uuid": "b933eb16ebd54224b55745eb556d14a0",
+      "at": "2026-12-05T04:44:22.292662+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 29,
+      "event_uuid": "0d63fe1bbf174a2c801db805b83729ee",
+      "at": "2026-12-05T04:44:22.295041+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 30,
+      "event_uuid": "ca3aed51f689445faab01ac466e8ce2a",
+      "at": "2026-12-05T04:44:22.340164+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "handoff",
+          "reason": "仅完成“取快递”也要 13:00 才到课。请确认该事项或到达要求。",
+          "stops": [],
+          "arrival": null,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": []
+        }
+      }
+    },
+    {
+      "seq": 31,
+      "event_uuid": "a2b4773777fe405f86fa78603ab87d97",
+      "at": "2026-12-05T04:44:22.342729+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员"
+      }
+    },
+    {
+      "seq": 32,
+      "event_uuid": "c95881bfbd044ea19af19f9d01ee5dcc",
+      "at": "2026-12-05T04:44:22.345228+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 33,
+      "event_uuid": "5741b16adf784d4394bf0a3aecc7c827",
+      "at": "2026-12-05T04:44:22.388619+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 1
+      }
+    },
+    {
+      "seq": 34,
+      "event_uuid": "fabe985bee834fed825df67f7a48bc37",
+      "at": "2026-12-05T04:44:22.391088+00:00",
+      "role": "行程管家",
+      "event": "转人工",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "handoff",
+          "reason": "仅完成“取快递”也要 13:00 才到课。请确认该事项或到达要求。",
+          "stops": [],
+          "arrival": null,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [],
+          "metrics": {
+            "tool_calls": 2,
+            "rounds": 1,
+            "model_calls": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "cost": 0,
+            "elapsed_ms": 103.7
+          }
+        }
+      }
+    },
+    {
+      "seq": 35,
+      "event_uuid": "7b3f88307cc74e5cbff56fba7f913e96",
+      "at": "2026-12-05T04:44:29.838495+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "llm:planner_fault:3": [
+    {
+      "seq": 1,
+      "event_uuid": "504c0a5df2824cb4ab4ad4feda2a40b2",
+      "at": "2026-12-05T04:44:30.142059+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "驿站",
+        "now": 747,
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 2,
+      "event_uuid": "4478c33344664affbbe3c4be627ca24f",
+      "at": "2026-12-05T04:44:30.144777+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "驿站",
+        "now": 747,
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "queues": {
+          "parcel": 20
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "event_uuid": "b4231cb3f27347e1b041488106d6b6ee",
+      "at": "2026-12-05T04:44:30.147200+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 4,
+      "event_uuid": "52ca996f0e0545529dd3df2c4a309503",
+      "at": "2026-12-05T04:44:31.072301+00:00",
+      "role": "行程管家",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 922.28,
+        "prompt_tokens": 283,
+        "completion_tokens": 85,
+        "cost_usd": 0.00017,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 5,
+      "event_uuid": "d79e3fc68c7440a68ff75218dfe7ede8",
+      "at": "2026-12-05T04:44:32.248611+00:00",
+      "role": "校园信息员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1173.13,
+        "prompt_tokens": 305,
+        "completion_tokens": 126,
+        "cost_usd": 0.000221,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 6,
+      "event_uuid": "c608373736684d299ba6789ced2b63f5",
+      "at": "2026-12-05T04:44:32.251411+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "sources": {
+          "schedule": "本次明确指定",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 7,
+      "event_uuid": "2dc2a3ef2c2e4eb5becee4dfc86d66ad",
+      "at": "2026-12-05T04:44:32.253776+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 8,
+      "event_uuid": "ea9ba94fd45744289291f11688a30e72",
+      "at": "2026-12-05T04:44:32.255832+00:00",
+      "role": "路线规划员",
+      "event": "固定测试故障",
+      "detail": {
+        "revision": 1,
+        "detail": "本轮向规划工具提供遗漏排队时长的输入"
+      }
+    },
+    {
+      "seq": 9,
+      "event_uuid": "f96108afc2db43cebcdbd5150525e222",
+      "at": "2026-12-05T04:44:32.258371+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 10,
+      "event_uuid": "a69e6895eff44bd1a04ea6d21c8ffa4e",
+      "at": "2026-12-05T04:44:32.302266+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "arrival": 760,
+          "skipped": [],
+          "advice": [
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 11,
+      "event_uuid": "f5b3e1835c144252b2cdba0dd32171a8",
+      "at": "2026-12-05T04:44:33.733178+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1428.0,
+        "prompt_tokens": 549,
+        "completion_tokens": 152,
+        "cost_usd": 0.000315,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 12,
+      "event_uuid": "9b387e6c02424a03b92306518a485863",
+      "at": "2026-12-05T04:44:33.735958+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 13,
+      "event_uuid": "7db5d8df9e7b41c0b9f383329040f6f2",
+      "at": "2026-12-05T04:44:33.738505+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 14,
+      "event_uuid": "b493dc7f86614c1895dfb3218edb191d",
+      "at": "2026-12-05T04:44:35.102536+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1319.57,
+        "prompt_tokens": 562,
+        "completion_tokens": 143,
+        "cost_usd": 0.000309,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 15,
+      "event_uuid": "0a4e0340ac7c4170a82c7038de525082",
+      "at": "2026-12-05T04:44:35.105453+00:00",
+      "role": "行程审核员",
+      "event": "审核退回",
+      "detail": {
+        "revision": 1,
+        "round": 1,
+        "issues": [
+          "“取快递”时间不符；计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。",
+          "终点到达时刻应为 13:00。",
+          "预计 13:00 到达，晚于要求 12:50。",
+          "“取快递”时间不符：计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。"
+        ]
+      }
+    },
+    {
+      "seq": 16,
+      "event_uuid": "1ff1757749914754b22e10d1582ba62e",
+      "at": "2026-12-05T04:44:35.108029+00:00",
+      "role": "行程管家",
+      "event": "要求返工",
+      "detail": {
+        "revision": 1,
+        "issues": [
+          "“取快递”时间不符；计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。",
+          "终点到达时刻应为 13:00。",
+          "预计 13:00 到达，晚于要求 12:50。",
+          "“取快递”时间不符：计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。"
+        ],
+        "recipient": "路线规划员"
+      }
+    },
+    {
+      "seq": 17,
+      "event_uuid": "39e19f2585c54f489936a033e6ff249b",
+      "at": "2026-12-05T04:44:35.110306+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 2
+      }
+    },
+    {
+      "seq": 18,
+      "event_uuid": "14bbe3aeb4564635b6d432874dc066c1",
+      "at": "2026-12-05T04:44:35.112714+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 19,
+      "event_uuid": "2362232e38a04edfbdada267a9fa26a5",
+      "at": "2026-12-05T04:44:35.160583+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 20,
+      "event_uuid": "f1f0ffe0ef544aa98bbe5fb893fb675c",
+      "at": "2026-12-05T04:44:37.110446+00:00",
+      "role": "路线规划员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 1946.77,
+        "prompt_tokens": 651,
+        "completion_tokens": 143,
+        "cost_usd": 0.000333,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 21,
+      "event_uuid": "6a164b68d6b14d9d9718b900d79c6769",
+      "at": "2026-12-05T04:44:37.113272+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员",
+        "round": 2
+      }
+    },
+    {
+      "seq": 22,
+      "event_uuid": "f182baf2d73e44939072d7a7444a0652",
+      "at": "2026-12-05T04:44:37.115726+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 23,
+      "event_uuid": "1cf343b8d2a34e6b8953426ab08521c6",
+      "at": "2026-12-05T04:44:37.890959+00:00",
+      "role": "行程审核员",
+      "event": "角色模型调用",
+      "detail": {
+        "revision": 1,
+        "model": "deepseek-chat",
+        "latency_ms": 730.21,
+        "prompt_tokens": 475,
+        "completion_tokens": 55,
+        "cost_usd": 0.000189,
+        "input_summary": "脱敏结构化任务摘要",
+        "output_summary": "符合角色 JSON 契约"
+      }
+    },
+    {
+      "seq": 24,
+      "event_uuid": "39fc7ac5f2434348a8585a73cdf26621",
+      "at": "2026-12-05T04:44:37.893889+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 2
+      }
+    },
+    {
+      "seq": 25,
+      "event_uuid": "db4d98aa2e4649a9a24d54f0fe70a414",
+      "at": "2026-12-05T04:44:37.896132+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。",
+            "取快递排队 20 分钟加服务 5 分钟，再加步行 8 分钟共 33 分钟，超过剩余 23 分钟，故本次跳过。",
+            "若仍要取快递，请参考工具建议：最晚 12:42 离开驿站，最晚 12:37 开始办理。"
+          ],
+          "metrics": {
+            "tool_calls": 4,
+            "rounds": 2,
+            "model_calls": 6,
+            "prompt_tokens": 2825,
+            "completion_tokens": 704,
+            "cost": 0.001537,
+            "elapsed_ms": 7748.91
+          }
+        }
+      }
+    },
+    {
+      "seq": 26,
+      "event_uuid": "484496985ee145d1aa4b90fab0469a72",
+      "at": "2026-12-05T04:44:37.899102+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ],
+  "7f56aabeddb84d1088dce1fa991e737c": [
+    {
+      "seq": 36,
+      "event_uuid": "a9e6f1ee0f0a48ca9ba50cfb17b2f862",
+      "at": "2026-12-05T04:44:29.841669+00:00",
+      "role": "行程管家",
+      "event": "行程受理",
+      "detail": {
+        "date": "2026-12-02",
+        "start": "教学楼A",
+        "now": 705,
+        "required": [
+          "lunch",
+          "print"
+        ],
+        "optional": [
+          "parcel"
+        ],
+        "goal": "教学楼B",
+        "deadline": 770
+      }
+    },
+    {
+      "seq": 37,
+      "event_uuid": "696a3fe2d96e45108b92ec2179b67b6c",
+      "at": "2026-12-05T04:44:29.844439+00:00",
+      "role": "行程管家",
+      "event": "进度更新",
+      "detail": {
+        "place": "驿站",
+        "now": 747,
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "queues": {
+          "parcel": 20
+        }
+      }
+    },
+    {
+      "seq": 38,
+      "event_uuid": "9cd472ff8358482ba02ba5b4db445f32",
+      "at": "2026-12-05T04:44:29.892465+00:00",
+      "role": "行程管家",
+      "event": "委派信息整理",
+      "detail": {
+        "recipient": "校园信息员"
+      }
+    },
+    {
+      "seq": 39,
+      "event_uuid": "43a7a166b87f437d881b509a32b16673",
+      "at": "2026-12-05T04:44:29.894900+00:00",
+      "role": "校园信息员",
+      "event": "回传有效约束",
+      "detail": {
+        "revision": 1,
+        "start": "驿站",
+        "now": 747,
+        "goal": "教学楼B",
+        "deadline": 770,
+        "tasks": [
+          {
+            "id": "parcel",
+            "label": "取快递",
+            "place": "驿站",
+            "service": 5,
+            "queue": 20,
+            "opens": 600,
+            "closes": 1080,
+            "priority": 1,
+            "required": false
+          }
+        ],
+        "done": [
+          "lunch",
+          "print"
+        ],
+        "sources": {
+          "schedule": "示例秋季学期课表",
+          "tasks": {
+            "lunch": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "print": "教学演示：所有地点、时长、课表均为虚构样例，可直接替换。",
+            "parcel": "本次行程现场更新"
+          }
+        },
+        "edges": [
+          [
+            "教学楼A",
+            "食堂",
+            5
+          ],
+          [
+            "食堂",
+            "打印店",
+            6
+          ],
+          [
+            "打印店",
+            "驿站",
+            5
+          ],
+          [
+            "驿站",
+            "教学楼B",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 40,
+      "event_uuid": "c75c15b0307946f2abf14b3ad2395b08",
+      "at": "2026-12-05T04:44:29.897409+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 1
+      }
+    },
+    {
+      "seq": 41,
+      "event_uuid": "8f8bb2f24dc0453badbb7003ab5bacef",
+      "at": "2026-12-05T04:44:29.899844+00:00",
+      "role": "路线规划员",
+      "event": "固定测试故障",
+      "detail": {
+        "revision": 1,
+        "detail": "本轮向规划工具提供遗漏排队时长的输入"
+      }
+    },
+    {
+      "seq": 42,
+      "event_uuid": "2fd77092762f4fb7b5193018cd1ce542",
+      "at": "2026-12-05T04:44:29.902200+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 43,
+      "event_uuid": "01f77546ae4a4366835e59c45195e128",
+      "at": "2026-12-05T04:44:29.946240+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [
+            {
+              "id": "parcel",
+              "place": "驿站",
+              "arrival": 747,
+              "begin": 747,
+              "end": 752
+            }
+          ],
+          "arrival": 760,
+          "skipped": [],
+          "advice": [
+            "取快递：最晚 12:37 开始办理，12:42 办完离开。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 44,
+      "event_uuid": "21bc7e77cdf14aa0a9ccf77a349d7f99",
+      "at": "2026-12-05T04:44:29.948682+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员"
+      }
+    },
+    {
+      "seq": 45,
+      "event_uuid": "d4de07b0cb6e446a9ffda2cc2f0fd028",
+      "at": "2026-12-05T04:44:29.951055+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 46,
+      "event_uuid": "67b193f1c5c54ca4b933790726094c7d",
+      "at": "2026-12-05T04:44:29.995319+00:00",
+      "role": "行程审核员",
+      "event": "审核退回",
+      "detail": {
+        "revision": 1,
+        "issues": [
+          "“取快递”时间不符；计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。",
+          "终点到达时刻应为 13:00。",
+          "预计 13:00 到达，晚于要求 12:50。"
+        ]
+      }
+    },
+    {
+      "seq": 47,
+      "event_uuid": "70651682c73c44b09d23a91aacf843e5",
+      "at": "2026-12-05T04:44:29.997787+00:00",
+      "role": "行程管家",
+      "event": "要求返工",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "issues": [
+          "“取快递”时间不符；计入步行、开门、排队 20 分钟和办理后，应 12:27 到达、12:47 开始、12:52 办完。",
+          "终点到达时刻应为 13:00。",
+          "预计 13:00 到达，晚于要求 12:50。"
+        ]
+      }
+    },
+    {
+      "seq": 48,
+      "event_uuid": "614ec14da5a545aa8d87e6126e790b17",
+      "at": "2026-12-05T04:44:30.000262+00:00",
+      "role": "行程管家",
+      "event": "委派路线规划",
+      "detail": {
+        "revision": 1,
+        "recipient": "路线规划员",
+        "round": 2
+      }
+    },
+    {
+      "seq": 49,
+      "event_uuid": "ee98b7b91e5e4618995e59170fae35cb",
+      "at": "2026-12-05T04:44:30.002436+00:00",
+      "role": "路线规划员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "plan",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 50,
+      "event_uuid": "01f9f4f60c954dd1ae825c5f6df9ff91",
+      "at": "2026-12-05T04:44:30.044702+00:00",
+      "role": "路线规划员",
+      "event": "回传候选",
+      "detail": {
+        "revision": 1,
+        "candidate": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 51,
+      "event_uuid": "6d65739c7b8d46969418fcec09775957",
+      "at": "2026-12-05T04:44:30.047264+00:00",
+      "role": "行程管家",
+      "event": "委派审核",
+      "detail": {
+        "revision": 1,
+        "recipient": "行程审核员"
+      }
+    },
+    {
+      "seq": 52,
+      "event_uuid": "7012f0544141472980dc3261b858a759",
+      "at": "2026-12-05T04:44:30.049745+00:00",
+      "role": "行程审核员",
+      "event": "工具调用",
+      "detail": {
+        "revision": 1,
+        "tool": "audit",
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 53,
+      "event_uuid": "0131b6d6f3ba499d8b4a61fee7bac4a9",
+      "at": "2026-12-05T04:44:30.092672+00:00",
+      "role": "行程审核员",
+      "event": "审核通过",
+      "detail": {
+        "revision": 1,
+        "round": 2
+      }
+    },
+    {
+      "seq": 54,
+      "event_uuid": "387e0474a0ce48b8a73a6f48dcf372df",
+      "at": "2026-12-05T04:44:30.095234+00:00",
+      "role": "行程管家",
+      "event": "交付",
+      "detail": {
+        "revision": 1,
+        "result": {
+          "status": "ok",
+          "reason": "可按预计耗时完成所选事项并准时到达。",
+          "stops": [],
+          "arrival": 755,
+          "skipped": [
+            "parcel"
+          ],
+          "advice": [
+            "建议推迟取快递。从驿站最晚 12:42 离开；如要办理，最晚 12:37 开始。预计需排队 20 分钟。"
+          ],
+          "metrics": {
+            "tool_calls": 4,
+            "rounds": 2,
+            "model_calls": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "cost": 0,
+            "elapsed_ms": 202.78
+          }
+        }
+      }
+    },
+    {
+      "seq": 55,
+      "event_uuid": "0f13a9255d854bb58e3680c9a1212de8",
+      "at": "2026-12-05T04:44:40.246660+00:00",
+      "role": "行程管家",
+      "event": "关闭",
+      "detail": {
+        "carry": []
+      }
+    }
+  ]
+}

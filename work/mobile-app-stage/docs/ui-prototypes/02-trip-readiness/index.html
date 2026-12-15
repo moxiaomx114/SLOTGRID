@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN" data-terra-faction="blacksteel-contract" data-terra-depth="complex"
+      data-terra-layout="protected-equipment-rack" data-terra-element="contract-readiness-lock"
+      data-terra-interaction="industrial-lock-plate" data-terra-control="equipment-bay-shutters"
+      data-ef-cut="standard" data-ef-motion="calm">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141517">
+  <title>黑钢 · 行程就绪台</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="../shared/scenario-fixtures.js"></script>
+  <script defer src="../shared/prototype-state.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="topline">
+      <div class="brand">
+        <svg viewBox="0 0 42 36" width="38" height="33" aria-hidden="true">
+          <path fill="currentColor" d="M1 3h31l-5 7H9v17H1zM14 15h15l8-12h5L30 22H14zM14 27h13l-4 7h-9z"/>
+        </svg>
+        <b>BLACKSTEEL</b><span>黑钢</span>
+      </div>
+      <nav class="switcher" aria-label="原型对比">
+        <a class="overview" href="../index.html">← 总览</a>
+        <a href="../01-route-handbook/index.html" aria-label="方向 A 路线手册">A<span> 路线手册</span></a>
+        <a href="../02-trip-readiness/index.html" aria-label="方向 B 行程就绪台" aria-current="page">B<span> 就绪台</span></a>
+        <a href="../03-dispatch-waybill/index.html" aria-label="方向 C 顺路任务单">C<span> 任务单</span></a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="titlebar">
+      <div><p class="eyebrow"><i></i>TRIP READINESS</p><h1>行程就绪台</h1></div>
+      <div class="site"><strong id="campus"></strong><small>校内路网建模估算 / 场景回放</small></div>
+    </div>
+    <a class="phone-jump" href="#android">查看 Android 预览 ↓</a>
+    <div class="workbench">
+      <section class="console device" data-device="desktop" aria-label="桌面控制台">
+        <div class="device-label"><strong>桌面控制台</strong><span>DESKTOP CONSOLE</span></div>
+        <nav class="console-nav lintel" aria-label="桌面工作区"></nav>
+        <div class="workspace" id="desktop-workspace"></div>
+      </section>
+      <section class="mobile device" id="android" data-device="mobile" aria-label="Android 移动端">
+        <div class="device-label"><strong>移动终端</strong><span>ANDROID</span></div>
+        <div class="phone-shell">
+          <div class="statusbar"><span id="phone-clock"></span><span class="os-label">场景时间</span><b>Android</b></div>
+          <div class="phone-screen" id="mobile-workspace"></div>
+          <nav class="phone-nav" aria-label="手机底部导航"></nav>
+        </div>
+      </section>
+    </div>
+    <noscript>请启用 JavaScript，以计算路线和复核行程。</noscript>
+  </main>
+  <dialog id="decision"><form method="dialog">
+    <p class="eyebrow">TRIP REVIEW</p><h2 id="decision-title"></h2>
+    <div id="decision-content"></div>
+    <div class="dialog-actions"><button value="cancel">返回</button><button class="primary" value="commit"></button></div>
+  </form></dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>

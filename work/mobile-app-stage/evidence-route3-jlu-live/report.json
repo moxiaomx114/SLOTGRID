@@ -1,0 +1,89 @@
+{
+  "generated_at": "2026-12-06T06:53:30.755225+00:00",
+  "campus": "吉林大学前卫南区（中心校区 · 地球探测科学与技术学院大一）",
+  "model": "deepseek-chat",
+  "passed": true,
+  "modules_passed": "4/4",
+  "total_elapsed_ms": 7620.47,
+  "total_prompt_tokens": 3233,
+  "total_completion_tokens": 569,
+  "total_cost_usd_est": 0.001499,
+  "steps": [
+    {
+      "module": "1_inbox_llm_and_ics_valarm",
+      "passed": true,
+      "elapsed_ms": 6053.64,
+      "parse_mode": "llm",
+      "parse_metadata": {
+        "model": "deepseek-chat",
+        "latency_ms": 894.84,
+        "prompt_tokens": 322,
+        "completion_tokens": 42,
+        "cost_usd": 0.000133
+      },
+      "extracted_code": "3-2-1452",
+      "mapped_place": "南苑菜鸟驿站",
+      "llm_trip_arrival": "12:41",
+      "llm_trip_stops": [
+        "莘子园食堂(11:46-12:16)",
+        "南苑菜鸟驿站(12:22-12:32)"
+      ],
+      "llm_trip_metrics": {
+        "tool_calls": 2,
+        "rounds": 1,
+        "model_calls": 4,
+        "prompt_tokens": 2911,
+        "completion_tokens": 527,
+        "cost": 0.001366,
+        "elapsed_ms": 4884.89
+      },
+      "ics_bytes": 2798,
+      "ics_has_valarm": true,
+      "ics_has_pickup_code": true
+    },
+    {
+      "module": "2_3_dynamic_mobility_and_svg_topology",
+      "passed": true,
+      "yifu_to_lisiguang_base": 10,
+      "yifu_to_lisiguang_bike": 4,
+      "yifu_to_lisiguang_snow": 14,
+      "blocked_edge_marked": true,
+      "topology_node_count": 9,
+      "topology_edge_count": 13
+    },
+    {
+      "module": "4_group_spacetime_and_errand_helpers",
+      "passed": true,
+      "group_window_count": 13,
+      "best_meeting": {
+        "weekday": 1,
+        "time_range": [
+          "11:40",
+          "13:30"
+        ],
+        "meeting_place": "莘子园食堂",
+        "group_net_minutes": 63,
+        "max_member_walk": 22,
+        "total_member_walk": 58
+      },
+      "best_errand_helper": {
+        "name": "室友李同学",
+        "weekday": 1,
+        "detour_minutes": 3,
+        "reason": "室友李同学周1课间从敬信教学楼前往逸夫教学楼，顺路经过南苑菜鸟驿站仅绕行增加3分钟，往返代取后仍有79分钟课间余量。"
+      }
+    },
+    {
+      "module": "5_long_task_auto_chunking_and_ics",
+      "passed": true,
+      "chunk_count": 2,
+      "scheduled_minutes": 90,
+      "unscheduled": [],
+      "chunks_summary": [
+        "2026-12-07 17:30-18:15 (45m @ 鼎新图书馆 [deep])",
+        "2026-12-07 18:20-19:05 (45m @ 鼎新图书馆 [deep])"
+      ],
+      "study_ics_bytes": 827
+    }
+  ]
+}

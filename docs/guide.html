@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN" data-ark-theme="endfield" data-ark-depth="complex">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="从离线导入课表，到配置多智能体、USB 同步与复现测试，按场景使用 SLOTGRID。">
+  <title>使用指南 · SLOTGRID 时隙协议</title>
+  <link rel="stylesheet" href="./assets/endfield-site.css">
+  <script defer src="./assets/endfield-site.js"></script>
+</head>
+<body id="top" data-page="guide">
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="topbar">
+    <div class="wrap bar-inner">
+      <a class="brand" href="./index.html" aria-label="SLOTGRID 首页">
+        <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true"><path d="M3 3H25L33 11V33H11L3 25Z" stroke="currentColor" stroke-width="3" fill="none"/>
+      <path d="M18 5L31 18L18 31L5 18Z" fill="currentColor"/>
+      <path d="M18 13L23 18L18 23L13 18Z" fill="var(--logo-core, #FFFA00)"/></svg>
+        SLOTGRID
+      </a>
+      <nav class="tabs" aria-label="主导航">
+        <a href="./index.html" data-page-link="home">首页概览</a>
+        <a href="./guide.html" data-page-link="guide">使用指南</a>
+      </nav>
+      <div class="utilities">
+        <button id="theme" type="button" aria-label="切换到夜间模式">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path class="moon" d="M21 15A10 10 0 0 1 9 2a10.3 10.3 0 1 0 12 13Z"/>
+            <g class="sun"><circle cx="12" cy="12" r="5"/><path stroke="currentColor" stroke-width="2" d="M12 1V5M12 19V23M1 12H5M19 12H23M4 4L7 7M17 17L20 20M4 20L7 17M17 7L20 4"/></g>
+          </svg>
+          <span>夜间</span>
+        </button>
+        <a class="repo" href="#repository" data-github>GitHub
+          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M3 3H13V13" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </a>
+        <button type="button" class="menu" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false" aria-label="打开菜单">
+          <svg width="23" height="20" viewBox="0 0 24 18" aria-hidden="true"><path d="M1 2H23M1 9H23M7 16H23" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <dialog id="drawer" aria-label="站点菜单">
+    <button class="close" type="button" data-close>关闭 ×</button>
+    <nav aria-label="移动导航">
+      <a href="./index.html" data-page-link="home">首页概览</a>
+      <a href="./guide.html" data-page-link="guide">使用指南</a>
+      <a href="#repository" data-github>GitHub 仓库 ↗</a>
+    </nav>
+  </dialog>
+  <main id="main" class="guide">
+    <div class="guide-hero"><div class="wrap"><div class="eyebrow">// SLOTGRID FIELD MANUAL · v2.10.14</div><h1>从空白手机，到可复现的时隙协议。</h1><p class="hero-lead">七个场景，覆盖离线起步、AI 规划、桌面控制台、USB 同步、开发验证和已知边界。每段命令都能在本地仓库中找到对应入口。</p></div></div>
+    <div class="wrap guide-layout">
+      <nav class="toc" aria-label="指南目录">
+        <a href="#quickstart-router">选路表</a><a href="#scene-mobile">01 手机上手</a><a href="#scene-tabs">02 四页与设置</a><a href="#scene-ai">03 AI 实战</a><a href="#scene-pc">04 PC 控制台</a><a href="#scene-usb-sync">05 USB 同步</a><a href="#scene-dev">06 开发复现</a><a href="#scene-faq">07 FAQ</a>
+      </nav>
+      <div class="guide-content">
+        <div class="scene-filters" role="group" aria-label="使用场景筛选">
+          <span class="eyebrow">显示场景</span>
+          <button class="filter" type="button" data-scene-filter="all" aria-pressed="true">全部</button>
+          <button class="filter" type="button" data-scene-filter="mobile" aria-pressed="false">手机</button>
+          <button class="filter" type="button" data-scene-filter="ai" aria-pressed="false">AI</button>
+          <button class="filter" type="button" data-scene-filter="pc" aria-pressed="false">电脑</button>
+          <button class="filter" type="button" data-scene-filter="sync" aria-pressed="false">USB 同步</button>
+          <button class="filter" type="button" data-scene-filter="dev" aria-pressed="false">开发</button>
+          <button class="filter" type="button" data-scene-filter="faq" aria-pressed="false">FAQ</button>
+        </div>
+        <section id="quickstart-router">
+          <div class="eyebrow">00 / ROUTER</div><h2>先选一条路径。</h2>
+          <p>四种路径都从同一个本机数据模型出发。需要 AI 或电脑时，再打开对应能力。</p>
+          <table><thead><tr><th>目标</th><th>准备</th><th>第一步</th><th>继续阅读</th></tr></thead><tbody>
+            <tr><td>单手机离线排程</td><td>兼容的双 ABI Android 设备</td><td>从 GitHub 项目页打开 Releases 并按架构选 APK，首启进入 02 SLOTS</td><td><a href="#scene-mobile">场景一</a></td></tr>
+            <tr><td>接入 AI</td><td>OpenAI 兼容端点和个人 Key</td><td>在 06/07 填写端点、模型和 Key</td><td><a href="#scene-ai">场景三</a></td></tr>
+            <tr><td>双端 USB 同步</td><td>Python 3.10+、ADB、USB 数据线</td><td>电脑启动 8766，执行 <code>adb reverse</code></td><td><a href="#scene-usb-sync">场景五</a></td></tr>
+            <tr><td>开发者复现</td><td>Python 虚拟环境、Node、Android SDK</td><td>先跑单测，再跑 B4 或 M4</td><td><a href="#scene-dev">场景六</a></td></tr>
+          </tbody></table>
+        </section>
+
+        <section id="scene-mobile" data-scene="mobile">
+          <div class="eyebrow">01 / MOBILE ENTRY</div><h2>新手机，先把一天排起来。</h2>
+          <p>当前发布版本是 <code>v2.10.14</code>（Android <code>versionCode 47</code>），提供 <code>arm64-v8a</code> + <code>x86_64</code> 双 ABI 通用 APK。前往 <strong>GitHub 项目页 → Releases</strong> 下载安装即可；如暂未发布发行包，可按场景六自行构建。</p>
+          <div class="callout"><b>首启状态</b><br>内置校区与通行模板可直接作为起点，课程按需要导入或录入。手机端默认保留“冷启动 + 热启动（后台切回）”和“完整动画模式”。进入工作台后可在 01/07 调整片头频率。</div>
+          <ol><li>打开 01 TRIP，确认当前校区、出发点和下一节课。</li><li>进入 02 SLOTS，导入 CSV、ICS、TXT、JSON 或 XLSX，确认课程数量和学期首周一。</li><li>进入 03 PLAN，先输入一句小任务，审计通过后确认落盘，再回到 02 SLOTS 检查时隙积木。</li></ol>
+          <figure class="guide-shot"><img src="./screenshots/01-shutter-intro.jpg" width="465" height="1024" alt="01 TRIP 启动片头"></figure>
+          <p class="eyebrow">启动片头｜SLOTGRID 字标与荧光黄扫描线</p>
+        </section>
+
+        <section id="scene-tabs" data-scene="mobile">
+          <div class="eyebrow">02 / FOUR MODULES</div><h2>四页工作台，七段设置。</h2>
+          <p>底部四个入口对应执行链。设置页不把功能堆在一起，每一段只负责一类状态。</p>
+          <div class="grid grid-4">
+            <article class="card"><span class="index">01</span><h3>TRIP / 行程</h3><p>查看下一站、实测通勤和当前日计划，完成一次打卡后可形成 L2 情景样本。</p></article>
+            <article class="card signal-top"><span class="index">02</span><h3>SLOTS / 课表</h3><p>周视图、日视图和待排积木。空窗以分钟呈现，已落盘任务支持受控删除。</p></article>
+            <article class="card"><span class="index">03</span><h3>PLAN / 规划</h3><p>输入自然语言，查看 Router、Struct、Plan、Audit 阶段，确认后写入 SQLite。</p></article>
+            <article class="card"><span class="index">04</span><h3>SETUP / 设置</h3><p>管理外观、课表、校园、速度、排程风格、模型和同步。</p></article>
+          </div>
+          <h3>01/07　外观、动效与通知</h3><p>日间/夜间、完整/精简/关闭动效、片头频率、轻触觉、机械微音效、课程提醒、Live Updates 和悬浮胶囊都在这里。完整动画对应真机片头，热启动在后台超过约 1.5 秒后才触发。</p>
+          <h3>02/07　课表导入与作息节次</h3><p>支持本地解析和 02B AI 解析。导入前显示课程数量，已有课表时可选择合并追加或替换整份课表。夏令时、冬令时、节次偏移和最小可用空窗会参与排程。</p>
+          <figure class="guide-shot"><img src="./screenshots/02-slots-week.jpg" width="465" height="1024" alt="02 SLOTS 整周课表视图"></figure>
+          <h3>03/07　校园地图与路网配置</h3><p>切换校区，增删建筑，拖拽节点，手动连路或断路。未知上课楼宇会在课表导入后提示前往建图，AI 补图严格只添加你勾选的楼宇。</p>
+          <figure class="guide-shot"><img src="./screenshots/04-campus-25d-sandbox.jpg" width="465" height="1024" alt="04 SETUP 2.5D 校园沙盘"></figure>
+          <h3>04/07　通行方式与速度校准</h3><p>在 WALK、BIKE、SNOW 间切换，查看当前校区的样本数量。路段标注统一使用通勤耗时“分”，不使用米制时间缩写。</p>
+          <h3>05/07　休息防卷保护与排程风格</h3><p>松弛 50%、均衡 65%、冲刺 85% 三档控制留白，再设置午休免打扰、夜间静默和单日连续专注上限。</p>
+          <h3>06/07　AI 多级智能体、分层记忆与进化中心</h3><p>OpenAI-compatible 端点、模型和 Key 在本段管理。L1 会话退出即清，L2 SQLite 样本严禁直注，L3 原子事实由零记忆审计器保护。有效样本累计后才会出现进化提案。</p>
+          <figure class="guide-shot"><img src="./screenshots/03-agent-pipeline.jpg" width="465" height="1024" alt="03 PLAN 四级智能体流水线"></figure>
+          <h3>07/07　数据备份与 USB 直连同步</h3><p>导出脱敏校园路网、导出完整个人数据 JSON、选择 JSON 恢复。同步区只显示 USB 隧道状态、待处理冲突和解除配对动作。</p>
+          <figure class="guide-shot"><img src="./screenshots/07-slots-gap-window.jpg" width="465" height="1024" alt="02 SLOTS 90 分钟可用空窗"></figure>
+        </section>
+
+        <section id="scene-ai" data-scene="ai">
+          <div class="eyebrow">03 / AI FIELD GUIDE</div><h2>把一句话交给四级流水线。</h2>
+          <p>AI 只负责理解和候选排程，最终写入前必须通过硬审计并由用户确认。离线模式不需要 Key，联网模式的 Key 使用 Android 系统密钥库。</p>
+          <h3>配置 OpenAI 兼容接口</h3>
+          <ol><li>打开 04 SETUP → 06/07。</li><li>填入兼容端点。DeepSeek 默认模型为 <code>deepseek-flash</code>，也可填写其他模型。</li><li>填入 Key。文档和日志只使用 <code>&lt;YOUR_API_KEY&gt;</code> 占位符。</li><li>保存配置，再点测试连接。需要更换账号时，先清除旧 Key。</li></ol>
+          <h3>六维原生约束例句</h3>
+          <p>这些例句分别对应最早开始、最晚结束、禁用星期、避开窗口、先后依赖，以及可拆分与最小分块。点击复制后可以直接改写时长和日期。</p>
+          <div class="prompt-card" data-copy-source>明天最早 18:30 开始，最晚 21:30 结束。<button class="copy" type="button">复制</button></div>
+          <div class="prompt-card" data-copy-source>周一和周三不要安排这项任务。<button class="copy" type="button">复制</button></div>
+          <div class="prompt-card" data-copy-source>避开 19:00–19:40 的晚饭窗口。<button class="copy" type="button">复制</button></div>
+          <div class="prompt-card" data-copy-source>写完实验报告后，再去取快递。<button class="copy" type="button">复制</button></div>
+          <div class="prompt-card" data-copy-source>任务可以拆成两段，每段至少 25 分钟。<button class="copy" type="button">复制</button></div>
+          <div class="prompt-card" data-copy-source>今天好累少排一半，只使用真实空窗。<button class="copy" type="button">复制</button></div>
+          <h3>受控变更、澄清和未知地点</h3>
+          <p>删除或暂停会先显示待办、习惯规则和排程积木的数量，再由你确认。确认后仍能从本次操作撤回。信息不足时，clarify 会提供 2–3 个选项。地点不在校区拓扑中时，系统以 UNKNOWN_NODE 和 OFFLINE_NODE_REQUIRED 阻断，先去 03/07 补录建筑再继续。</p>
+          <figure class="guide-shot"><img src="./screenshots/05-agent-audit-review.jpg" width="465" height="1024" alt="零记忆审计审批卡"></figure>
+          <div class="callout"><b>审计通过不等于自动落盘。</b><br>预览卡里的“确认采纳并落盘”才会提交 revision。取消会保留原日程。</div>
+        </section>
+
+        <section id="scene-pc" data-scene="pc">
+          <div class="eyebrow">04 / PC CONSOLE</div><h2>新电脑启动桌面控制台。</h2>
+          <p>桌面端是 FastAPI HTTPS 服务和静态控制台。CLI 默认端口为 8765，本教程的 USB 工作流显式使用 8766，手机端也以 8766 建立隧道。</p>
+          <h3>准备 Python 和依赖</h3>
+          <div class="command" data-copy-source><code>cd work/mobile-app-stage
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-sync.txt</code><button class="copy" type="button">复制</button></div>
+          <h3>启动本机 HTTPS</h3>
+          <div class="command" data-copy-source><code>python slotgrid_server.py --host 127.0.0.1 --port 8766 --open-console</code><button class="copy" type="button">复制</button></div>
+          <p>第一次打开 HTTPS 页面时，浏览器可能提示自签名证书。确认地址是 <code>127.0.0.1</code> 后放行本机例外。控制台入口为 <code>/console/</code>，L5 只展示 USB 数据线直连（推荐 · 免 Wi-Fi）。</p>
+          <h3>校区和模型通道</h3>
+          <p>从 L3 校园拓扑切换内置校区或创建自定义校区。需要桌面端模型时，在进程环境中设置 <code>CAMPUS_LLM_API_KEY=&lt;YOUR_API_KEY&gt;</code>，同时可设置 <code>CAMPUS_LLM_URL</code> 与 <code>CAMPUS_LLM_MODEL</code>。不要把 Key 写进命令历史或仓库。</p>
+        </section>
+
+        <section id="scene-usb-sync" data-scene="sync">
+          <div class="eyebrow">05 / USB TUNNEL</div><h2>手机和电脑，只走一条线。</h2>
+          <p>Wi-Fi 局域网配对被刻意屏蔽，避免把同步服务暴露在宿舍或校园网络。手机端只接受 <code>127.0.0.1</code> 或 <code>localhost</code>，电脑端服务通过 ADB 隧道抵达。</p>
+          <ol><li>手机打开开发者选项和 USB 调试，用数据线连接电脑。</li><li>在电脑端确认服务监听 8766。</li><li>建立反向隧道。</li><li>电脑端 L5 生成配对二维码或配对串，核对一次性代码与 HTTPS 证书指纹。</li><li>手机扫描或粘贴配对串，电脑端点击“批准配对”。状态变为已连接后再执行同步。</li></ol>
+          <div class="command" data-copy-source><code>adb reverse tcp:8766 tcp:8766
+adb devices</code><button class="copy" type="button">复制</button></div>
+          <p>配对串中的地址应为 <code>https://127.0.0.1:8766</code>。出现 409 时，先看双方 revision，再决定保留桌面端、采用手机端或提交合并 JSON。吊销设备后重新生成配对串，客户端会轮换 change_id，避免旧 outbox 重放。</p>
+          <figure class="guide-shot"><img src="./screenshots/06-slots-blocks-placed.jpg" width="465" height="1024" alt="课表积木落盘实景"></figure>
+        </section>
+
+        <section id="scene-dev" data-scene="dev">
+          <div class="eyebrow">06 / REPRODUCTION</div><h2>开发者验证和 APK 构建。</h2>
+          <p>先在 <code>work/mobile-app-stage</code> 下运行轻量测试，再决定是否启动完整基准。测试证据只作为本地实测记录，发布页不提供证据目录的下载链接。</p>
+          <h3>协议、沙盒和工作台</h3>
+          <div class="command" data-copy-source><code>python -m unittest test_web_console_v2.py -v
+python -m unittest test_sync_v2.py test_sandbox.py test_sandbox_v2.py
+python -m unittest test_web_workbench.py</code><button class="copy" type="button">复制</button></div>
+          <h3>B4 固定 18 用例</h3>
+          <div class="command" data-copy-source><code>python benchmark_v2.py --mode offline --out &lt;LOCAL_EVIDENCE_DIR&gt;/b4-offline.json
+python benchmark_v2.py --mode real --out &lt;LOCAL_EVIDENCE_DIR&gt;/b4-real.json</code><button class="copy" type="button">复制</button></div>
+          <p>B4 是固定样例集的对照，离线脚本通过率 55.56%，多级智能体 100%。真实 API 下脚本为 55.56%，单智能体 17/18 可用且通过率 41.18%，多级智能体 100%。这些数字不代表所有课表或所有模型。</p>
+          <h3>沙盒维护</h3>
+          <div class="command" data-copy-source><code>python sandbox_maintenance.py status
+python sandbox_maintenance.py cleanup
+python sandbox_maintenance.py rebuild</code><button class="copy" type="button">复制</button></div>
+          <h3>Windows ASCII 镜像构建 Android Release</h3>
+          <p>中文长路径可能触发 Gradle/CMake 路径限制。把 <code>work/mobile-app-stage/mobile</code> 复制到纯 ASCII 的 <code>&lt;ASCII_MIRROR_DIR&gt;</code>，设置 JDK 21 和 Android SDK 环境，再把工作台静态副本通过 Gradle 参数传入。</p>
+          <div class="command" data-copy-source><code>$env:JAVA_HOME = '&lt;JDK21_DIR&gt;'
+$env:ANDROID_HOME = '&lt;ANDROID_SDK_DIR&gt;'
+Set-Location &lt;ASCII_MIRROR_DIR&gt;\android
+.\gradlew.bat assembleRelease --no-daemon -PslotgridAssetsDir=&lt;ASCII_MIRROR_DIR&gt;\android\app\src\main\assets\slotgrid -PslotgridCxxDir=&lt;ASCII_CXX_DIR&gt; -PreactNativeArchitectures=arm64-v8a,x86_64</code><button class="copy" type="button">复制</button></div>
+          <p>真机覆盖安装使用 <code>adb install -r</code>，不卸载应用，以保留本机 SQLite。M4 是 Android 14 隔离模拟器 11/11 E2E，通过项包含 USB/LAN 分支、revision、409、幂等、重配和清理。</p>
+        </section>
+
+        <section id="scene-faq" data-scene="faq">
+          <div class="eyebrow">07 / FAQ & LIMITS</div><h2>遇到边界时，先看这一页。</h2>
+          <details><summary>端口已经被占用</summary><p>确认只有一个本地实例监听 8766。若要临时使用其他端口，服务端和 adb reverse 两侧必须使用同一个数字。</p></details>
+          <details><summary>浏览器提示 HTTPS 不安全</summary><p>服务端使用本地自签名证书。只在地址为 127.0.0.1 的本机页面放行例外，不要把例外扩展到局域网地址。</p></details>
+          <details><summary>热启动没有出现片头</summary><p>热启动只在后台停留达到冷却阈值、动效没有关闭、页面没有打开对话框时触发。可在 01/07 重放片头。</p></details>
+          <details><summary>恢复 JSON 会覆盖什么</summary><p>完整个人数据备份用于恢复日程和设置。脱敏校园路网导出不包含宿舍等私人节点，恢复前应保留一份当前备份。</p></details>
+          <details><summary>Docker 实测在哪里</summary><p>B1 当时环境 Docker 不可用，实测后端是 windows_restricted_job。文档不把它描述为容器结果。</p></details>
+          <details><summary>M4 是实体机结果吗</summary><p>不是。M4 是 Android 14 隔离模拟器 11/11 E2E。真机截图用于页面和交互展示，不能替代这组模拟器矩阵。</p></details>
+          <div class="callout warn"><b>当前连接边界</b><br>双端同步严格使用 USB <code>adb reverse</code> 与回环地址，Wi-Fi 局域网配对保持关闭。在线模型请求会把相关输入发送给所选服务，离线模式不发送。</div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer id="repository">
+    <div class="wrap">
+      <div class="foot-title"><strong>SLOTGRID <span>// 时隙协议</span></strong><a href="#top">回到顶部 ↑</a></div>
+      <div class="foot-grid">
+        <div>
+          <h2>GitHub 仓库</h2>
+          <p data-repo-note>从项目仓库的 Releases 查找安装包。离线阅读时，可从本地仓库的远程地址进入 GitHub。</p>
+          <p><a href="./index.html">返回首页 →</a>　MIT · v2.10.14</p>
+        </div>
+        <div>
+          <h2>源码目录</h2>
+          <p><code>docs/</code> 官网、使用指南与真机图</p>
+          <p><code>work/mobile-app-stage/</code> 服务与测试</p>
+          <p>其中 <code>mobile/</code> 是 Android 工程，<code>web_workbench/</code> 是手机工作台，<code>web_console/</code> 是桌面控制台。</p>
+        </div>
+        <div>
+          <h2>隐私与连接</h2>
+          <p>课表与日程保存在本机。调用在线模型时，相关输入与上下文会发给所选服务。密钥、配对串和个人备份请留在本地。</p>
+          <p>双端仅通过 USB 隧道同步。本站只在浏览器保存主题偏好。</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <dialog id="lightbox" aria-label="真机截图预览">
+    <div class="viewer">
+      <div class="viewer-head"><span aria-live="polite"></span><button type="button" class="close" data-close>关闭 ×</button></div>
+      <div class="full-image"><img alt=""></div>
+      <div class="viewer-foot">
+        <button type="button" data-step="-1" aria-label="上一张">←</button>
+        <strong></strong>
+        <button type="button" data-step="1" aria-label="下一张">→</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

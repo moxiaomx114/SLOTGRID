@@ -1,0 +1,65 @@
+[
+  {
+    "name": "single sample shrinks toward baseline",
+    "input": {
+      "campus": { "edges": [{ "from": "a", "to": "b", "walkMin": 10, "attr": "normal" }] },
+      "samples": [{ "id": "s1", "kind": "travel", "mobilityId": "walk", "fromNodeId": "a", "toNodeId": "b", "expectedMin": 10, "actualMin": 15, "isIncident": false, "isOutlier": false }],
+      "fromNodeId": "a", "toNodeId": "b", "mobilityId": "walk", "policyVersion": "v1"
+    },
+    "expected": { "p50Min": 11.25, "p80Min": 11.25, "p90Min": 11.25, "rawCount": 1, "effectiveCount": 1, "uncertainty": 1, "sourceLevel": "route", "fallbackReason": null, "modelVersion": "empirical-v1:v1" }
+  },
+  {
+    "name": "four samples use nearest rank quantiles",
+    "input": {
+      "campus": { "edges": [{ "from": "a", "to": "b", "walkMin": 10, "attr": "normal" }] },
+      "samples": [
+        { "id": "r1", "kind": "travel", "mobilityId": "walk", "fromNodeId": "a", "toNodeId": "b", "expectedMin": 10, "actualMin": 5, "isIncident": false, "isOutlier": false },
+        { "id": "r2", "kind": "travel", "mobilityId": "walk", "fromNodeId": "a", "toNodeId": "b", "expectedMin": 10, "actualMin": 10, "isIncident": false, "isOutlier": false },
+        { "id": "r3", "kind": "travel", "mobilityId": "walk", "fromNodeId": "a", "toNodeId": "b", "expectedMin": 10, "actualMin": 15, "isIncident": false, "isOutlier": false },
+        { "id": "r4", "kind": "travel", "mobilityId": "walk", "fromNodeId": "a", "toNodeId": "b", "expectedMin": 10, "actualMin": 20, "isIncident": false, "isOutlier": false }
+      ],
+      "fromNodeId": "a", "toNodeId": "b", "mobilityId": "walk", "baselineMin": 10
+    },
+    "expected": { "p50Min": 10, "p80Min": 15.714286, "p90Min": 15.714286, "rawCount": 4, "effectiveCount": 4, "uncertainty": 0.5, "sourceLevel": "route", "fallbackReason": null, "modelVersion": "empirical-v1" }
+  },
+  {
+    "name": "no samples fall back to campus baseline",
+    "input": { "campus": { "edges": [{ "from": "a", "to": "b", "walkMin": 10, "attr": "normal" }] }, "samples": [], "fromNodeId": "a", "toNodeId": "b", "mobilityId": "walk" },
+    "expected": { "p50Min": 10, "p80Min": 10, "p90Min": 10, "rawCount": 0, "effectiveCount": 0, "uncertainty": 1, "sourceLevel": "baseline", "fallbackReason": "no-valid-matching-samples", "modelVersion": "empirical-v1" }
+  },
+  {
+    "name": "unreachable baseline has JSON safe null uncertainty",
+    "input": { "campus": { "edges": [] }, "samples": [], "fromNodeId": "a", "toNodeId": "b", "mobilityId": "walk" },
+    "expected": { "p50Min": 0, "p80Min": 0, "p90Min": 0, "rawCount": 0, "effectiveCount": 0, "uncertainty": null, "sourceLevel": "baseline", "fallbackReason": "no-baseline-route", "modelVersion": "empirical-v1" }
+  },
+  {
+    "name": "incident sample is excluded",
+    "input": { "campus": { "edges": [{ "from": "a", "to": "b", "walkMin": 10, "attr": "normal" }] }, "samples": [{ "id": "incident", "kind": "travel", "mobilityId": "walk", "fromNodeId": "a", "toNodeId": "b", "expectedMin": 10, "actualMin": 15, "isIncident": true, "isOutlier": false }], "fromNodeId": "a", "toNodeId": "b", "mobilityId": "walk" },
+    "expected": { "p50Min": 10, "p80Min": 10, "p90Min": 10, "rawCount": 0, "effectiveCount": 0, "uncertainty": 1, "sourceLevel": "baseline", "fallbackReason": "no-valid-matching-samples", "modelVersion": "empirical-v1" }
+  },
+  {
+    "name": "timeout interrupted and unknown samples are excluded",
+    "input": { "campus": { "edges": [{ "from": "a", "to": "b", "walkMin": 10, "attr": "normal" }] }, "samples": [
+        { "id": "timeout", "kind": "travel", "mobilityId": "walk", "fromNodeId": "a", "toNodeId": "b", "expectedMin": 10, "actualMin": 15, "completionState": "timeout", "isIncident": false, "isOutlier": false },
+        { "id": "interrupted", "kind": "travel", "mobilityId": "walk", "fromNodeId": "a", "toNodeId": "b", "expectedMin": 10, "actualMin": 15, "completionState": "interrupted", "isIncident": false, "isOutlier": false },
+        { "id": "unknown", "kind": "travel", "mobilityId": "walk", "fromNodeId": "a", "toNodeId": "b", "expectedMin": 10, "actualMin": 15, "completionState": "unknown", "isIncident": false, "isOutlier": false }
+      ],
+      "fromNodeId": "a", "toNodeId": "b", "mobilityId": "walk" },
+    "expected": { "p50Min": 10, "p80Min": 10, "p90Min": 10, "rawCount": 0, "effectiveCount": 0, "uncertainty": 1, "sourceLevel": "baseline", "fallbackReason": "no-valid-matching-samples", "modelVersion": "empirical-v1" }
+  },
+  {
+    "name": "ratio at 2.5 boundary remains valid",
+    "input": { "campus": { "edges": [{ "from": "a", "to": "b", "walkMin": 10, "attr": "normal" }] }, "samples": [{ "id": "boundary", "kind": "travel", "mobilityId": "walk", "fromNodeId": "a", "toNodeId": "b", "expectedMin": 10, "actualMin": 25, "isIncident": false, "isOutlier": false }], "fromNodeId": "a", "toNodeId": "b", "mobilityId": "walk" },
+    "expected": { "p50Min": 13.75, "p80Min": 13.75, "p90Min": 13.75, "rawCount": 1, "effectiveCount": 1, "uncertainty": 1, "sourceLevel": "route", "fallbackReason": null, "modelVersion": "empirical-v1" }
+  },
+  {
+    "name": "early completion below 0.3 remains valid",
+    "input": { "campus": { "edges": [{ "from": "a", "to": "b", "walkMin": 10, "attr": "normal" }] }, "samples": [{ "id": "early", "kind": "travel", "mobilityId": "walk", "fromNodeId": "a", "toNodeId": "b", "expectedMin": 10, "actualMin": 2, "isIncident": false, "isOutlier": false }], "fromNodeId": "a", "toNodeId": "b", "mobilityId": "walk" },
+    "expected": { "p50Min": 8, "p80Min": 8, "p90Min": 8, "rawCount": 1, "effectiveCount": 1, "uncertainty": 1, "sourceLevel": "route", "fallbackReason": null, "modelVersion": "empirical-v1" }
+  },
+  {
+    "name": "task prototype samples estimate non-travel tasks",
+    "input": { "campus": { "edges": [] }, "samples": [{ "id": "queue", "kind": "queue", "mobilityId": "walk", "taskPrototypeKey": "parcel-pickup", "expectedMin": 20, "actualMin": 30, "isIncident": false, "isOutlier": false }], "taskPrototypeKey": "parcel-pickup", "mobilityId": "walk", "baselineMin": 12 },
+    "expected": { "p50Min": 13.5, "p80Min": 13.5, "p90Min": 13.5, "rawCount": 1, "effectiveCount": 1, "uncertainty": 1, "sourceLevel": "task", "fallbackReason": null, "modelVersion": "empirical-v1" }
+  }
+]
