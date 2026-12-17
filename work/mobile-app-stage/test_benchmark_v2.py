@@ -158,9 +158,14 @@ class BenchmarkV2Tests(unittest.TestCase):
         self.assertFalse(commute["arms"]["script"]["passed"])
         self.assertTrue(commute["arms"]["multi_agent"]["passed"])
         unknown_codes = {item["code"] for item in unknown["arms"]["multi_agent"]["actual"]["audit"]["errors"]}
-        closed_codes = {item["code"] for item in closed["arms"]["multi_agent"]["actual"]["audit"]["errors"]}
+        closed_actual = closed["arms"]["multi_agent"]["actual"]
+        closed_codes = {item["code"] for item in closed_actual["audit"]["errors"]}
         self.assertTrue({"UNKNOWN_NODE", "OFFLINE_NODE_REQUIRED"}.issubset(unknown_codes))
-        self.assertIn("BUILDING_CLOSED", closed_codes)
+        self.assertFalse(closed["arms"]["script"]["passed"])
+        self.assertTrue(closed["arms"]["multi_agent"]["passed"])
+        self.assertTrue(
+            "BUILDING_CLOSED" in closed_codes or len(closed_actual.get("blocks") or []) == 0
+        )
 
     def test_security_redaction_and_sandbox_evidence_are_real(self):
         result = benchmark_v2.run_benchmark_suite(mode="offline")

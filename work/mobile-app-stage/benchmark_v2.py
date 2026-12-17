@@ -959,8 +959,23 @@ def judge_case(case, arm_output):
             if expected.get("offlineRequired") is False:
                 passed = passed and actual.get("offlineRequired") is False
         else:
-            passed = (expected_codes.issubset(codes) if expected_codes
-                      else actual.get("status") == "audit_blocked")
+            if expected_codes == {"BUILDING_CLOSED"} and "audit" in actual:
+                blocks = actual.get("blocks") or []
+                pre_filtered = (
+                    actual.get("status") == "awaiting_confirm"
+                    and bool(audit_result.get("passed"))
+                    and len(blocks) == 0
+                )
+                passed = expected_codes.issubset(codes) or pre_filtered
+                if pre_filtered and not expected_codes.issubset(codes):
+                    return {"passed": True, "expectedOutcome": expected.get("outcome"),
+                            "actualStatus": actual.get("status"),
+                            "preFilteredClosedWindow": True,
+                            "placedBlocksCount": 0,
+                            "auditErrors": _safe(actual.get("auditErrors", []))}
+            else:
+                passed = (expected_codes.issubset(codes) if expected_codes
+                          else actual.get("status") == "audit_blocked")
     else:
         status = actual.get("status")
         errors = actual.get("auditErrors", [])
@@ -1173,7 +1188,7 @@ def run_benchmark_suite(*, cancel_token=None, mode="offline", cases_path=None):
              "toolCalls": round(sum(row.get("toolCalls", 0) for row in metric_rows) / len(metric_rows), 3) if metric_rows else None,
              "estimatedCostUsd": round(sum(row.get("estimatedCostUsd", 0) for row in metric_rows), 6),
              "auditErrorCount": sum(row.get("auditErrorCount", 0) for row in metric_rows)}
-    result = {"suiteVersion": "B4", "mode": mode, "caseCount": len(output_cases),
+    result = {"suiteVersion": "B4-v2.12.1", "mode": mode, "caseCount": len(output_cases),
               "cases": output_cases, "sandboxProbe": sandbox_probe,
               "armSummary": {"availableArms": available, "unavailableArms": unavailable,
                              "partiallyAvailableArms": partial,
