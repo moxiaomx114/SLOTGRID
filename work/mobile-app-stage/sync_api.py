@@ -37,8 +37,8 @@ from schedule_intelligence import (build_schedule_overview, list_timetable_templ
 from study_planner import plan_long_task_chunks
 from sync_protocol import MAX_CHANGES_PER_PUSH, MAX_PUSH_BYTES, validate_change
 from sync_v2_protocol import (
-    ENTITY_TYPES, RUN_KINDS, RUN_STATUSES, V2Error, _authorization_row, get_v2_sync, push_v2_sync,
-    resolve_v2_conflict, validate_v2_envelope,
+    ENTITY_TYPES, RUN_KINDS, RUN_STATUSES, V2Error, _authorization_row, get_v2_sync,
+    list_v2_history, push_v2_sync, resolve_v2_conflict, rollback_v2_history, validate_v2_envelope,
 )
 from timeline import build_timeline, route_metrics
 from workflow import CancelToken, run_trip
@@ -1051,7 +1051,8 @@ def create_sync_app(store, pairing_registry, intent_handler=None, trip_runner=No
         if identity.get("kind") != "session":
             raise HTTPException(status_code=403, detail="Desktop session required")
         usb_base_url = str(runtime_info.get("usb_base_url") or "").rstrip("/")
-        lan_base_url = str(runtime_info.get("lan_base_url") or "").rstrip("/")
+        lan_enabled = runtime_info.get("allow_lan") is True
+        lan_base_url = str(runtime_info.get("lan_base_url") or "").rstrip("/") if lan_enabled else ""
         fingerprint = str(runtime_info.get("fingerprint_sha256") or "").lower()
         code = pairing_registry.current_code()
 
@@ -1087,6 +1088,7 @@ def create_sync_app(store, pairing_registry, intent_handler=None, trip_runner=No
             "lanPayload": lan_payload,
             "usbQrDataUrl": usb_qr,
             "lanQrDataUrl": lan_qr,
+            "allowLan": lan_enabled,
         }
 
     @app.get("/api/v2/sync/ledger")
@@ -1520,11 +1522,15 @@ def create_sync_app(store, pairing_registry, intent_handler=None, trip_runner=No
         with store._lock:
             query = (
                 "SELECT c.conflict_id,c.entity_type,c.entity_id,c.campus_id,c.expected_revision,"
-                "c.current_revision,c.incoming_payload_json,c.incoming_deleted,c.current_payload_json,"
-                "c.current_deleted,c.status,c.actor_device_id,c.created_at,c.updated_at,"
+                "COALESCE(e.revision,c.current_revision,0) AS live_revision,"
+                "c.incoming_payload_json,c.incoming_deleted,"
+                "CASE WHEN e.entity_id IS NOT NULL THEN e.payload_json ELSE c.current_payload_json END AS live_payload_json,"
+                "CASE WHEN e.entity_id IS NOT NULL THEN e.deleted ELSE c.current_deleted END AS live_deleted,"
+                "c.status,c.actor_device_id,c.created_at,c.updated_at,"
                 "COALESCE(c.actor_device_id,a.device_id) AS conflict_actor "
                 "FROM v2_conflicts c LEFT JOIN v2_applied_changes a "
                 "ON a.change_id=c.incoming_change_id "
+                "LEFT JOIN v2_entities e ON e.entity_type=c.entity_type AND e.entity_id=c.entity_id "
             )
             if actor_role == "desktop":
                 rows = store._db.execute(query + "WHERE c.status='open' ORDER BY c.updated_at DESC").fetchall()
@@ -1534,11 +1540,11 @@ def create_sync_app(store, pairing_registry, intent_handler=None, trip_runner=No
         return {"items": [{
             "conflictId": row["conflict_id"], "entityType": row["entity_type"], "entityId": row["entity_id"],
             "campusId": row["campus_id"], "expectedRevision": row["expected_revision"],
-            "currentRevision": row["current_revision"],
+            "currentRevision": row["live_revision"],
             "incomingPayload": json.loads(row["incoming_payload_json"]) if row["incoming_payload_json"] else None,
             "incomingDeleted": bool(row["incoming_deleted"]),
-            "currentPayload": json.loads(row["current_payload_json"]) if row["current_payload_json"] else None,
-            "currentDeleted": bool(row["current_deleted"]), "updatedAt": row["updated_at"],
+            "currentPayload": json.loads(row["live_payload_json"]) if row["live_payload_json"] else None,
+            "currentDeleted": bool(row["live_deleted"]), "updatedAt": row["updated_at"],
             "createdAt": row["created_at"] or row["updated_at"],
             "status": row["status"], "actorDeviceId": row["conflict_actor"],
         } for row in rows]}
@@ -1636,6 +1642,45 @@ def create_sync_app(store, pairing_registry, intent_handler=None, trip_runner=No
         device_id, actor_role = v2_identity(identity)
         try:
             return get_v2_sync(store, device_id, actor_role=actor_role, cursor=cursor, limit=limit)
+        except V2Error as error:
+            return v2_error(error)
+
+    @app.get("/api/v2/sync/wait")
+    async def wait_sync_v2(
+        identity=Depends(protected()),
+        cursor: Annotated[int, Query(ge=0)] = 0,
+        timeout: Annotated[int, Query(ge=1, le=30)] = 25,
+    ):
+        v2_identity(identity)
+        latest = await run_in_threadpool(store.latest_v2_cursor)
+        if latest > cursor:
+            return {"changed": True, "cursor": latest}
+        changed, next_cursor = await store.wait_for_change(cursor, timeout=timeout)
+        return {"changed": changed, "cursor": next_cursor}
+
+    @app.get("/api/v2/history")
+    def get_history_v2(
+        identity=Depends(protected()),
+        limit: Annotated[int, Query(ge=1, le=100)] = 20,
+        entity_type: Annotated[str | None, Query(alias="entityType", max_length=64)] = None,
+        entity_id: Annotated[str | None, Query(alias="entityId", max_length=128)] = None,
+    ):
+        device_id, actor_role = v2_identity(identity)
+        try:
+            return list_v2_history(
+                store, device_id, actor_role=actor_role,
+                limit=limit, entity_type=entity_type, entity_id=entity_id,
+            )
+        except V2Error as error:
+            return v2_error(error)
+
+    @app.post("/api/v2/history/{history_id}/rollback")
+    def rollback_history_v2(history_id: str, identity=Depends(protected(write=True))):
+        device_id, actor_role = v2_identity(identity)
+        try:
+            return rollback_v2_history(
+                store, history_id, actor_device_id=device_id, actor_role=actor_role,
+            )
         except V2Error as error:
             return v2_error(error)
 

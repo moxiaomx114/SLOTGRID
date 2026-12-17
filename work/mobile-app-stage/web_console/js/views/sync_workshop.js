@@ -1,6 +1,6 @@
 import {
-  approvePairing, conflicts, createRun, health, isConnected, pairing, syncLedger,
-  patchRun, pushSync, rejectPairing, resolveConflict, revokeDevice, deleteRevokedDevice, run, sync,
+  approvePairing, conflicts, createRun, health, historyV2, isConnected, pairing, syncLedger,
+  patchRun, pushSync, rejectPairing, resolveConflict, revokeDevice, deleteRevokedDevice, rollbackHistoryV2, run, sync,
 } from "../api.js";
 import { label } from "../labels.js";
 
@@ -9,20 +9,43 @@ const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 }[character]));
 
-function showConflictDialogV2(item, context, refresh) {
+function showConflictDialogV2(item, context, refresh, totalCount = 1) {
   const dialog = document.createElement("dialog");
   dialog.className = "conflict-dialog";
   const section = (title, value) => `<section><h3>${title}</h3><pre>${escapeHtml(JSON.stringify(value ?? null, null, 2))}</pre></section>`;
-  dialog.innerHTML = `<div class="panel-title"><h2>同步冲突 / ${escapeHtml(label(item.entityType))} / ${escapeHtml(item.entityId)}</h2><button type="button" data-close>关闭</button></div><p>当前 revision ${Number(item.currentRevision) || 0} · 设备 ${escapeHtml(item.actorDeviceId || "未知")}</p><p>传入删除状态 ${item.incomingDeleted ? "已删除" : "未删除"}</p><div class="grid-2">${section("当前内容", item.currentPayload)}${section("传入内容", item.incomingPayload)}</div><label for="merged-payload">人工合并 JSON</label><textarea id="merged-payload" data-merged-payload rows="10">${escapeHtml(JSON.stringify(item.currentPayload ?? {}, null, 2))}</textarea><div class="toolbar"><button data-choice="keep_current">保留本机内容</button><button class="signal-button" data-choice="apply_incoming">采用传入内容</button><button data-choice="use_merged">提交合并 JSON</button></div>`;
+  const countNote = totalCount > 1 ? ` · 剩余 ${totalCount} 条待处理` : "";
+  dialog.innerHTML = `<div class="panel-title"><h2>同步冲突 / ${escapeHtml(label(item.entityType))} / ${escapeHtml(item.entityId)}</h2><button type="button" data-close>关闭</button></div><p>当前 revision ${Number(item.currentRevision) || 0} · 设备 ${escapeHtml(item.actorDeviceId || "未知")}${countNote}</p><p>传入删除状态 ${item.incomingDeleted ? "已删除" : "未删除"}</p><div class="grid-2">${section("当前内容", item.currentPayload)}${section("传入内容", item.incomingPayload)}</div><label for="merged-payload">人工合并 JSON</label><textarea id="merged-payload" data-merged-payload rows="10">${escapeHtml(JSON.stringify(item.currentPayload ?? {}, null, 2))}</textarea><div class="status-line" data-dialog-status></div><div class="toolbar"><button data-choice="keep_current">保留本机内容</button><button class="signal-button" data-choice="apply_incoming">采用传入内容</button><button data-choice="use_merged">提交合并 JSON</button></div>`;
+  const statusLine = dialog.querySelector("[data-dialog-status]");
+  const choiceButtons = [...dialog.querySelectorAll("[data-choice]")];
   dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
-  dialog.querySelectorAll("[data-choice]").forEach((button) => button.addEventListener("click", async () => {
+  choiceButtons.forEach((button) => button.addEventListener("click", async () => {
     const body = { expectedRevision: item.currentRevision, choice: button.dataset.choice };
     if (body.choice === "use_merged") {
       try { body.mergedPayload = JSON.parse(dialog.querySelector("[data-merged-payload]").value); }
-      catch { context.toast("合并内容不是合法 JSON，请检查后再提交。"); return; }
+      catch {
+        statusLine.textContent = "合并内容不是合法 JSON，请检查后再提交。";
+        context.toast(statusLine.textContent);
+        return;
+      }
     }
-    try { await resolveConflict(item.conflictId, body); dialog.close(); await refresh(); }
-    catch (error) { if (error.status === 409) await refresh(); context.toast(error.message); }
+    choiceButtons.forEach((itemButton) => { itemButton.disabled = true; });
+    statusLine.textContent = "正在提交处理…";
+    try {
+      await resolveConflict(item.conflictId, body);
+      dialog.close();
+      context.toast("冲突已处理。");
+      await refresh();
+    } catch (error) {
+      if (error.status === 409) {
+        dialog.close();
+        context.toast(error.message || "冲突版本已变化，正在刷新…");
+        await refresh();
+        return;
+      }
+      choiceButtons.forEach((itemButton) => { itemButton.disabled = false; });
+      statusLine.textContent = error.message || "冲突提交失败，请重试。";
+      context.toast(statusLine.textContent);
+    }
   }));
   document.body.append(dialog);
   dialog.addEventListener("close", () => dialog.remove(), { once: true });
@@ -53,7 +76,7 @@ export function renderSync(root, context) {
     <div class="view-header"><div><div class="eyebrow">L5 / SYNC WORKSHOP</div><h1>设备与同步工坊</h1></div><div class="status-line" data-sync-status>等待连接桌面服务</div></div>
     <div class="panel toolbar"><button data-refresh-pair>刷新配对信息</button><button data-open-conflicts>同步冲突 <span data-conflict-count>0</span></button><button type="button" data-campus-nav>前往 L3 校园拓扑编辑地图</button><span data-pair-state class="tag">等待连接</span></div>
     <section class="panel is-hidden stack" data-pair-details>
-      <div class="toolbar"><strong>配对方式</strong><button type="button" data-pair-mode="usb" class="signal-button">USB 数据线直连（推荐 · 免 Wi-Fi）</button><button type="button" data-copy-pair>复制 USB 配对串</button></div>
+      <div class="toolbar"><strong>配对方式</strong><button type="button" data-pair-mode="usb" class="signal-button">USB 数据线直连（推荐 · 免 Wi-Fi）</button><button type="button" data-pair-mode="lan" class="is-hidden">局域网 HTTPS 直连</button><button type="button" data-copy-pair>复制 USB 配对串</button><span data-lan-warning class="is-hidden">局域网直连仅限可信私有网络，手机将校验证书指纹。</span></div>
       <div class="pairing-card"><img data-pair-qr alt="手机扫描此配对二维码"><div class="stack"><strong data-pair-mode-label>USB 数据线直连</strong><span data-pair-base-url></span><span data-pair-fingerprint></span></div></div>
       <div class="grid-2"><div><h3>待审批请求</h3><div class="stack" data-pair-requests></div></div><div><div class="panel-title"><h3>已配对设备</h3><button type="button" class="danger-button is-hidden" data-clear-revoked>清空已吊销</button></div><div class="stack" data-pair-devices></div></div></div>
     </section>
@@ -67,13 +90,17 @@ export function renderSync(root, context) {
   emptyCampusPanel.className = "panel stack is-hidden";
   emptyCampusPanel.dataset.emptyCampus = "";
   emptyCampusPanel.innerHTML = `<h2>服务端尚无真实校区</h2><p>从已配对手机执行一次同步，自动导入真实校区与课表。</p><h3>在桌面端新建真实校区</h3><div class="field"><label for="new-campus-name">校区名称</label><input id="new-campus-name" data-new-campus-name></div><div class="field"><label for="new-campus-nodes">初始节点 JSON</label><textarea id="new-campus-nodes" data-new-campus-nodes rows="7">[{"id":"main-gate","name":"主校门","code":"GATE","kind":"teaching","x":20,"y":20,"w":12,"d":10,"h":8,"open":"全天","peakQueue":"0","aliases":[]}]</textarea></div><div class="field"><label for="new-campus-edges">初始路段 JSON</label><textarea id="new-campus-edges" data-new-campus-edges rows="4">[]</textarea></div><div class="field"><label for="new-campus-periods">有效 periodSchedule JSON</label><textarea id="new-campus-periods" data-new-campus-periods rows="7">{"id":"desktop-custom","name":"自定义课表","periods":[{"startTime":"08:00","endTime":"08:45"},{"startTime":"09:00","endTime":"09:45"}],"morningCount":2,"afternoonCount":0,"eveningCount":0}</textarea></div><button data-preview-campus>预览校区</button><pre data-campus-preview class="is-hidden"></pre><button class="signal-button" data-create-campus disabled>确认并提交首个 V2 envelope</button>`;
+  const historyPanel = document.createElement("section");
+  historyPanel.className = "panel stack";
+  historyPanel.dataset.historyPanel = "";
+  historyPanel.innerHTML = `<div class="panel-title"><div><span class="eyebrow">// CROSS-DEVICE HISTORY</span><h2>最近 20 步跨端变更历史</h2></div><button type="button" data-refresh-history>刷新历史</button></div><div class="stack" data-history-list><div class="empty">连接桌面服务后查看最近跨端变更历史。</div></div>`;
   const syncToolbar = root.querySelector("[data-refresh-pair]").closest(".toolbar");
   const refreshLedgerButton = document.createElement("button");
   refreshLedgerButton.type = "button";
   refreshLedgerButton.dataset.refreshLedger = "";
   refreshLedgerButton.textContent = "刷新同步账本";
   syncToolbar.insertBefore(refreshLedgerButton, root.querySelector("[data-open-conflicts]"));
-  syncToolbar.after(ledgerPanel, emptyCampusPanel);
+  syncToolbar.after(ledgerPanel, emptyCampusPanel, historyPanel);
   let pendingCampus = null;
   let campus = { id: "", nodes: [], edges: [] };
   let campusRevision = 0;
@@ -82,7 +109,8 @@ export function renderSync(root, context) {
     if (!isConnected()) return context.toast("请先连接桌面会话，再查看同步冲突。");
     const result = await conflicts();
     root.querySelector("[data-conflict-count]").textContent = result.items.length;
-    if (result.items.length) showConflictDialogV2(result.items[0], context, refreshConflicts);
+    refreshLedger().catch(() => {});
+    if (result.items.length) showConflictDialogV2(result.items[0], context, refreshConflicts, result.items.length);
     else context.toast("没有待解决的冲突");
   };
   const loadCampus = async (preferredId = "") => {
@@ -155,6 +183,60 @@ export function renderSync(root, context) {
     emptyCampusPanel.classList.toggle("is-hidden", hasCampus);
   };
 
+  const refreshHistory = async () => {
+    const historyList = root.querySelector("[data-history-list]");
+    if (!historyList || disposed) return;
+    if (!isConnected()) {
+      historyList.innerHTML = '<div class="empty">连接桌面服务后查看最近跨端变更历史。</div>';
+      return;
+    }
+    const result = await historyV2({ limit: 20 });
+    const items = Array.isArray(result?.items) ? result.items : [];
+    historyList.replaceChildren();
+    if (!items.length) {
+      historyList.innerHTML = '<div class="empty">暂无跨端变更历史。</div>';
+      return;
+    }
+    for (const item of items) {
+      const row = document.createElement("div");
+      row.className = "detail-row";
+      const info = document.createElement("div");
+      info.className = "stack";
+      const title = document.createElement("strong");
+      title.textContent = item.summary || `${label(item.entityType)} · ${item.entityId}`;
+      const meta = document.createElement("span");
+      meta.className = "status-line";
+      const when = item.createdAt ? new Date(item.createdAt).toLocaleString("zh-CN") : "未知时间";
+      meta.textContent = `${label(item.entityType)} / ${item.entityId} · v${item.prevRevision ?? 0} → v${item.newRevision ?? 0} · 设备 ${item.actorDeviceId || "未知"} · ${when}${item.revertsHistoryId ? " · 回退操作" : ""}`;
+      info.append(title, meta);
+      const rollbackBtn = document.createElement("button");
+      rollbackBtn.type = "button";
+      rollbackBtn.dataset.rollbackHistory = item.historyId || "";
+      rollbackBtn.textContent = "回退到此前";
+      rollbackBtn.disabled = item.canRollback === false;
+      rollbackBtn.addEventListener("click", async () => {
+        rollbackBtn.disabled = true;
+        try {
+          await rollbackHistoryV2(item.historyId);
+          await Promise.all([
+            loadCampus(document.querySelector("[data-campus]")?.value || campus.id || ""),
+            refreshLedger(),
+            refreshHistory(),
+          ]);
+          if (typeof context.refreshCampuses === "function") {
+            await context.refreshCampuses({ silent: true });
+          }
+          context.toast("已回退到选定变更之前。");
+        } catch (error) {
+          context.toast(error.message);
+          rollbackBtn.disabled = item.canRollback === false;
+        }
+      });
+      row.append(info, rollbackBtn);
+      historyList.append(row);
+    }
+  };
+
   const previewCampus = () => {
     if (!isConnected()) throw new Error("请先连接桌面会话，再创建校区。");
     const name = root.querySelector("[data-new-campus-name]").value.trim();
@@ -223,17 +305,24 @@ export function renderSync(root, context) {
 
   const renderPairingMode = () => {
     if (!pairingInfo) return;
-    const qr = pairingInfo.usbQrDataUrl;
-    const payload = pairingInfo.usbPayload;
-    const baseUrl = pairingInfo.usbBaseUrl;
+    const lanEnabled = pairingInfo.allowLan === true;
+    const isLan = lanEnabled && pairMode === "lan";
+    const qr = isLan ? pairingInfo.lanQrDataUrl : pairingInfo.usbQrDataUrl;
+    const payload = isLan ? pairingInfo.lanPayload : pairingInfo.usbPayload;
+    const baseUrl = isLan ? pairingInfo.lanBaseUrl : pairingInfo.usbBaseUrl;
     const image = root.querySelector("[data-pair-qr]");
     image.hidden = !qr;
     if (qr) image.src = qr;
-    root.querySelector("[data-pair-mode-label]").textContent = "USB 数据线直连（已屏蔽无线局域网）";
+    root.querySelector('[data-pair-mode="lan"]').classList.toggle("is-hidden", !lanEnabled);
+    root.querySelector("[data-lan-warning]").classList.toggle("is-hidden", !isLan);
+    root.querySelector("[data-pair-mode-label]").textContent = isLan
+      ? "局域网 HTTPS 直连（证书指纹固定）" : "USB 数据线直连（推荐 · 免 Wi-Fi）";
     root.querySelector("[data-pair-base-url]").textContent = baseUrl || "USB 通道地址暂不可用";
     root.querySelector("[data-pair-fingerprint]").textContent = pairingInfo.fingerprintSha256
       ? `证书指纹：${pairingInfo.fingerprintSha256}` : "";
-    root.querySelector("[data-copy-pair]").disabled = !payload;
+    const copyButton = root.querySelector("[data-copy-pair]");
+    copyButton.disabled = !payload;
+    copyButton.textContent = isLan ? "复制局域网配对串" : "复制 USB 配对串";
   };
 
   const refreshPairing = async () => {
@@ -319,12 +408,16 @@ export function renderSync(root, context) {
     if (!isConnected()) return context.toast("请先连接桌面会话，再刷新同步账本。");
     refreshLedger().catch((error) => context.toast(error.message));
   });
+  root.querySelector("[data-refresh-history]").addEventListener("click", () => {
+    if (!isConnected()) return context.toast("请先连接桌面会话，再刷新跨端历史。");
+    refreshHistory().catch((error) => context.toast(error.message));
+  });
   root.querySelectorAll('[data-pair-mode]').forEach((button) => button.addEventListener("click", () => {
-    pairMode = "usb";
+    pairMode = button.dataset.pairMode === "lan" && pairingInfo?.allowLan === true ? "lan" : "usb";
     renderPairingMode();
   }));
   root.querySelector("[data-copy-pair]").addEventListener("click", async () => {
-    const payload = pairingInfo?.usbPayload;
+    const payload = pairMode === "lan" ? pairingInfo?.lanPayload : pairingInfo?.usbPayload;
     if (!payload) return;
     try {
       await navigator.clipboard.writeText(payload);
@@ -341,8 +434,38 @@ export function renderSync(root, context) {
     }
   });
   let pairingTimer = 0;
+  let pendingSyncRefresh = false;
+  const isEditingInside = () => {
+    const active = document.activeElement;
+    return Boolean(active && root.contains(active) && ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName));
+  };
+  const refreshLive = () => {
+    if (disposed || !isConnected()) return;
+    void loadCampus(document.querySelector("[data-campus]")?.value || campus.id || "").catch(() => {});
+    void refreshLedger().catch(() => {});
+    void refreshHistory().catch(() => {});
+  };
+  const onV2Sync = () => {
+    if (disposed || !isConnected()) return;
+    if (isEditingInside()) {
+      pendingSyncRefresh = true;
+      return;
+    }
+    pendingSyncRefresh = false;
+    refreshLive();
+  };
+  const onFocusOut = () => {
+    window.setTimeout(() => {
+      if (disposed || !pendingSyncRefresh || isEditingInside()) return;
+      pendingSyncRefresh = false;
+      refreshLive();
+    }, 0);
+  };
+  window.addEventListener("slotgrid:v2-sync", onV2Sync);
+  root.addEventListener("focusout", onFocusOut);
   if (isConnected()) {
     refreshLedger().catch((error) => context.toast(error.message));
+    refreshHistory().catch((error) => context.toast(error.message));
     refreshPairing();
     pairingTimer = window.setInterval(() => {
       if (!document.hidden && root.isConnected && isConnected()) refreshPairing();
@@ -401,5 +524,7 @@ export function renderSync(root, context) {
   return () => {
     disposed = true;
     window.clearInterval(pairingTimer);
+    window.removeEventListener("slotgrid:v2-sync", onV2Sync);
+    root.removeEventListener("focusout", onFocusOut);
   };
 }

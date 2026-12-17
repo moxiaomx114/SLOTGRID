@@ -1,6 +1,6 @@
 'use strict';
 ((G)=>{
-  const titles=['外观、动效与通知','课表导入与作息节次','校园地图与路网配置','通行方式与速度校准','休息防卷保护与排程风格','AI 多级智能体、分层记忆与进化中心','数据备份与 USB 直连同步'];
+  const titles=['外观、动效与通知','课表导入与作息节次','校园地图与路网配置','通行方式与速度校准','休息防卷保护与排程风格','AI 多级智能体、分层记忆与进化中心','数据备份与直连同步'];
   const kindLabels={travel:'出行实测',handle:'窗口办理',queue:'排队漂移',negotiate:'协商减负',focus:'待办专注'};
   function toggle(id,label,value){return '<label class="pref-toggle">'+label+'<input type="checkbox" data-toggle="'+id+'" '+(value?'checked':'')+'><i></i></label>';}
 
@@ -12,10 +12,37 @@
       (G.native?.sync?.status==='synced'&&rollback?G.btn('run-open-confirm','请求回滚',rollback.runId,'secondary'):'')+'</section>';
   }
 
+  let pendingLanSync=null;
+  G.lanSyncControl=()=>{
+    const checked=pendingLanSync??(G.native?.allowLanSync===true);
+    return '<div class="lan-sync-control">'+
+      '<label class="pref-toggle">局域网无线直连同步<input type="checkbox" role="switch" data-toggle="allowLanSync" aria-describedby="lan-sync-note"'+
+      (checked?' checked':'')+(pendingLanSync!==null||!G.nativeCall?' disabled':'')+'><i aria-hidden="true"></i></label>'+
+      '<small id="lan-sync-note">默认推荐 USB 数据线隧道（127.0.0.1）。开启后，无线同步仅限 RFC-1918 私有局域网，须使用 https:// 并锁定 SHA-256 证书指纹。电脑端启动同步服务时需加 <code>--allow-lan</code>。</small></div>';
+  };
+  G.setLanSyncConfig=async allowLanSync=>{
+    if(pendingLanSync!==null||!G.nativeCall)return;
+    pendingLanSync=allowLanSync;
+    G.render();
+    try{
+      const result=await G.nativeCall('setLanSyncConfig',{allowLanSync});
+      if(typeof result?.allowLanSync!=='boolean')throw new Error('未收到有效的开关状态');
+      G.native.allowLanSync=result.allowLanSync;
+      G.toast(result.allowLanSync?'已开启局域网无线直连同步':'已关闭无线同步 · 仅限 USB');
+    }catch(error){
+      G.toast('无线同步设置失败 · '+(error.message||'请重试'));
+    }finally{
+      pendingLanSync=null;
+      G.render();
+    }
+  };
+
   function v260SyncPanel(){
     const auth=G.state.syncAuthorization||{allowL2Samples:true,allowL3Memory:true};
     const conflicts=G.state.v2Conflicts||[],sync=G.native?.sync||{};
-    return '<section class="sg-v260"><div class="eyebrow">// USB 直连同步 · '+G.esc(sync.status||'本机')+'</div><p class="muted-note">仅支持 USB 数据线隧道直连（127.0.0.1），无线局域网已屏蔽。校园、课表、日覆盖、事件、时隙、L2、L3、策略、运行摘要</p><div class="sg-v260-row"><span>L2 情景样本</span>'+G.btn('authorize-sync-toggle',auth.allowL2Samples?'已授权':'未授权','l2','secondary')+'</div><div class="sg-v260-row"><span>L3 长期记忆</span>'+G.btn('authorize-sync-toggle',auth.allowL3Memory?'已授权':'未授权','l3','secondary')+'</div><div class="sg-v260-row"><span>待处理冲突</span><b>'+Math.max(conflicts.length,Number(sync.conflictCount)||0)+'</b></div>'+
+    return '<section class="sg-v260"><div class="eyebrow">// 直连同步 · '+G.esc(sync.status||'本机')+'</div>'+G.lanSyncControl()+
+      '<div class="sg-v260-row"><span>L2 情景样本</span>'+G.btn('authorize-sync-toggle',auth.allowL2Samples?'已授权':'未授权','l2','secondary')+'</div><div class="sg-v260-row"><span>L3 长期记忆</span>'+G.btn('authorize-sync-toggle',auth.allowL3Memory?'已授权':'未授权','l3','secondary')+'</div><div class="sg-v260-row"><span>待处理冲突</span><b>'+Math.max(conflicts.length,Number(sync.conflictCount)||0)+'</b></div>'+
+      '<div class="sg-native-row">'+G.btn('sync-undo-last','撤回上一步','','secondary')+G.btn('sync-history-open','最近跨端历史回退 (20) →','','tertiary')+'</div>'+
       (conflicts.length||sync.conflictCount?G.btn('run-open-conflict','对比并解决冲突 →','','secondary'):'<small>当前没有未决冲突</small>')+
       (G.native?.sync?.status==='synced'?'<small>桌面在线 · V2 同步已连接</small>':'<small>配对后提供模型通道与远程协同操作</small>')+'</section>';
   }
@@ -123,11 +150,11 @@
     const s=G.state;
     if(i===0)return G.segment('theme',[['day','日间'],['night','夜间']],s.theme)+G.segment('motion',[['full','完整'],['calm','精简'],['off','关闭']],s.motion)+G.renderPresentationSettings()+toggle('haptic','轻触觉反馈',s.haptic)+toggle('sound','机械微音效',s.sound)+toggle('notifications','课程提醒',s.notifications)+G.renderLiveReminderSettings()+'<button class="secondary" data-action="notify">申请安卓通知权限 →</button>';
     if(i===1)return '<label class="file-import">选择文件模拟导入 .csv / .ics / .txt / .json / .xlsx<input data-toggle="file" type="file" accept=".csv,.ics,.txt,.json,.xlsx"></label>'+G.segment('season',[['summer','夏令时'],['winter','冬令时']],s.season)+'<label>节次偏移　'+s.periodShift+' 分<input data-toggle="shift" type="range" min="-30" max="30" step="5" value="'+s.periodShift+'"></label><label>最小可用空窗　'+s.threshold+' 分<input data-toggle="threshold" type="range" min="15" max="90" step="5" value="'+s.threshold+'"></label>'+G.scheduleEditor();
-    if(i===2)return G.campusFields()+G.mapEditor();
+    if(i===2)return G.campusFields()+'<section class="sg-v260"><div class="eyebrow">// CAMPUS V2 HISTORY · 跨端地图撤回</div><div class="sg-native-row">'+G.btn('campus-undo-last','撤回上一步','','secondary')+G.btn('campus-history-open','最近跨端历史回退 →','','tertiary')+'</div></section>'+G.mapEditor();
     if(i===3)return G.renderSampleMetaBar()+G.mobilityEditor();
     if(i===4)return G.segment('pressure', [['relaxed','松弛 50%'],['balanced','均衡 65%'],['sprint','冲刺 85%']],s.pressure)+'<label>午休免打扰时段（24 小时制）</label><div class="row"><input data-toggle="lunch-start" type="time" value="'+s.lunch[0]+'"><input data-toggle="lunch-end" type="time" value="'+s.lunch[1]+'"></div><label>夜间静默时段（24 小时制）</label><div class="row"><input data-toggle="quiet-start" type="time" value="'+s.quiet[0]+'"><input data-toggle="quiet-end" type="time" value="'+s.quiet[1]+'"></div><label>单日连续专注上限 <input data-toggle="focusMax" type="range" min="2" max="6" value="'+s.focusMax+'"> '+s.focusMax+' 块</label>';
     if(i===5)return '<div class="line"><b>OpenAI-compatible</b><small>LOCAL CONFIGURATION</small></div><label>端点<input aria-label="智能体端点" placeholder="填入本地兼容服务地址"></label><label>模型<input value="gpt-4.1-mini" aria-label="智能体模型"></label><div class="memory"><div class="eyebrow">// L1 / SESSION</div><p>L1 会话 ≤6 轮退出即清</p><div class="eyebrow">// L2 / SQLITE</div><p>L2 SQLite 样本严禁直注</p><div class="eyebrow">// L3 / ATOMIC FACTS</div><p>L3 原子事实 '+(s.campus.id==='jlu_south'?4:3)+'/15 条 · 审计器 0 注入</p>'+G.data.MEMORY_FACTS_L3.filter(m=>m.id!=='m2'||s.campus.id==='jlu_south').map(m=>'<p class="fact"><span>'+m.scope+'</span> '+G.esc(m.text)+'</p>').join('')+'</div>'+G.data.EVOLUTION_PROPOSALS.filter(()=>s.campus.id==='jlu_south').map((p,i)=>!s.proposals[p.id]?'<div class="proposal" data-key="'+G.esc(p.id)+'"><small>EVOLUTION PROPOSAL │ 0'+(i+1)+'</small><b>'+G.esc(p.title)+'</b><p>'+G.esc(p.source)+'</p><div class="diff">'+G.esc(p.diff)+'</div>'+G.btn('proposal', '采纳生效',p.id,'secondary')+G.btn('proposal','忽略驳回',p.id+':ignore','text-btn')+'</div>':'<div class="proposal-done" data-key="'+G.esc(p.id)+'">'+G.esc(p.title)+' │ '+(s.proposals[p.id]==='accepted'?'已采纳':'已驳回')+'</div>').join('')+v260EvolutionStatus();
-    return '<div class="memory"><span class="lamp"></span> LOCAL-FIRST LOCAL DATABASE │ 已就绪</div>'+G.btn('export','预览脱敏校园路网 JSON','','secondary')+G.btn('backup','完整个人数据 JSON 备份','','secondary')+G.btn('restore','选择 JSON 恢复','','secondary')+G.btn('reset-demo','恢复演示数据','','text-btn')+'<input id="restore-file" data-toggle="restore-file" type="file" accept="application/json,.json" hidden><div id="backup-preview" class="preview" hidden></div><div class="pairing"><span class="lamp"></span> USB 直连同步</div>'+v260SyncPanel();
+    return '<div class="memory"><span class="lamp"></span> LOCAL-FIRST LOCAL DATABASE │ 已就绪</div>'+G.btn('export','预览脱敏校园路网 JSON','','secondary')+G.btn('backup','完整个人数据 JSON 备份','','secondary')+G.btn('restore','选择 JSON 恢复','','secondary')+G.btn('reset-demo','恢复演示数据','','text-btn')+'<input id="restore-file" data-toggle="restore-file" type="file" accept="application/json,.json" hidden><div id="backup-preview" class="preview" hidden></div>'+v260SyncPanel();
   }
   G.views.setup=()=>{
     const s=G.state;return G.heading('04 SETUP','系统设置','<small>LOCAL-FIRST</small>')+titles.map((title,i)=>
@@ -147,6 +174,10 @@
       try{const result=await G.nativeCall('authorizeSyncV2',{allowL2Samples,allowL3Memory});G.state.syncAuthorization=result.authorization;G.render();G.toast('同步授权已更新');}
       catch(error){G.toast(error.message||'授权未提交');}
     },
+    'campus-undo-last':()=>G.toast('连接配对电脑后支持跨端地图撤回'),
+    'campus-history-open':()=>G.toast('连接配对电脑后支持查看地图跨端历史'),
+    'sync-undo-last':()=>G.toast('连接配对电脑后支持跨端撤回'),
+    'sync-history-open':()=>G.toast('连接配对电脑后支持查看跨端历史'),
     proposal:v=>{const [id,choice]=v.split(':');G.state.proposals[id]=choice?'rejected':'accepted';if(G.data.EVOLUTION_PROPOSALS.every(p=>G.state.proposals[p.id]))G.state.redDot=false;G.render();G.markMotion([...document.querySelectorAll('[data-key]')].find(el=>el.dataset.key===id),'register');G.toast(choice?'进化提案已忽略':'提案已采纳 │ 路网与余量同步重算');},
     notify:async()=>{if(!('Notification'in window)){G.toast('此浏览器不支持系统通知');return;}try{const result=await Notification.requestPermission();G.state.notifications=result==='granted';G.render();G.toast(result==='granted'?'课程提醒已启用':'尚未授权系统通知');}catch{G.toast('系统通知当前不可用');}},
     export:()=>{const payload={nodes:G.state.campus.nodes.map(({id,name,code,x,y})=>({id,name,code,x,y})),edges:G.state.campus.edges.map(({id,from,to,walkMin,bikeMin,attr})=>({id,from,to,walkMin,bikeMin,attr}))};showPreview(payload);},

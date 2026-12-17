@@ -1,5 +1,6 @@
 package expo.modules.lanpinnedfetch
 
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -14,6 +15,7 @@ import android.os.Build
 import android.os.IBinder
 import android.os.Handler
 import android.os.Looper
+import android.os.ResultReceiver
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -22,6 +24,9 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 internal class LiveScheduleService : Service() {
+  private var running = false
+  private var appInForeground = false
+  private var lastStartId = 0
   private var currentPayload = JSONObject()
   private var sourcePayload = JSONObject()
   private var notificationFingerprint: List<String>? = null
@@ -30,42 +35,70 @@ internal class LiveScheduleService : Service() {
   private var receiverRegistered = false
   private val timeReceiver = object : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+      if (appInForeground && !mainIsForeground()) appInForeground = false
       refreshNotification()
     }
   }
 
   override fun onCreate() {
     super.onCreate()
-    instance = this
+    FloatingCapsuleOverlay.onHidden = { publishState() }
     createChannel()
-    registerReceiver(timeReceiver, IntentFilter().apply {
+    val filter = IntentFilter().apply {
       addAction(Intent.ACTION_TIME_TICK)
       addAction(Intent.ACTION_SCREEN_ON)
       addAction(Intent.ACTION_USER_PRESENT)
-    })
+    }
+    if (Build.VERSION.SDK_INT >= 33) registerReceiver(timeReceiver, filter, RECEIVER_NOT_EXPORTED)
+    else registerReceiver(timeReceiver, filter)
     receiverRegistered = true
   }
 
+  @Suppress("DEPRECATION")
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-    val freshPayload = intent?.getStringExtra(EXTRA_PAYLOAD)
-    val preferences = getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
-    val payloadJson = freshPayload ?: preferences.getString(KEY_PAYLOAD, null)
-    if (payloadJson.isNullOrBlank()) {
+    lastStartId = startId
+    val receiver = intent?.getParcelableExtra<ResultReceiver>(EXTRA_RECEIVER)
+    val command = intent?.getStringExtra(EXTRA_PAYLOAD)?.let { runCatching { JSONObject(it) }.getOrNull() }
+    val action = intent?.action
+    if (action == ACTION_STOP || (action == ACTION_QUICK && command?.optString("action") == "hide")) {
       stopSchedule()
+      receiver?.send(0, null)
       return START_NOT_STICKY
     }
 
-    val payload = try {
-      JSONObject(payloadJson)
-    } catch (_: Exception) {
+    val preferences = getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+    // A sticky restart or a cold notification action must work without the React process.
+    val payload = when {
+      action == ACTION_UPDATE -> command?.put("savedAt", System.currentTimeMillis())
+      running -> sourcePayload
+      else -> preferences.getString(KEY_PAYLOAD, null)?.let { runCatching { JSONObject(it) }.getOrNull() }
+    }
+    if (payload == null) {
       stopSchedule()
+      receiver?.send(1, null)
       return START_NOT_STICKY
     }
-    if (freshPayload != null) payload.put("savedAt", System.currentTimeMillis())
+    appInForeground = when (action) {
+      ACTION_FOREGROUND, ACTION_UPDATE -> command?.optBoolean("appInForeground") == true
+      else -> mainIsForeground()
+    }
     sourcePayload = payload
-    if (!refreshNotification(starting = !running)) return START_NOT_STICKY
-    preferences.edit().putString(KEY_PAYLOAD, payload.toString()).apply()
-    return START_STICKY
+    val active = refreshNotification(starting = !running)
+    val persisted = !active || action != ACTION_UPDATE
+      || preferences.edit().putString(KEY_PAYLOAD, payload.toString()).commit()
+    if (!persisted) stopSchedule()
+    val success = active && persisted
+    receiver?.send(if (success) 0 else 1, null)
+    return if (success) START_STICKY else START_NOT_STICKY
+  }
+
+  private fun mainIsForeground(): Boolean =
+    getSystemService(ActivityManager::class.java).runningAppProcesses.orEmpty().any {
+      it.processName == packageName && it.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+    }
+
+  private fun publishState() {
+    writeLiveState(this, running, FloatingCapsuleOverlay.isShown, appInForeground)
   }
 
   override fun onBind(intent: Intent?): IBinder? = null
@@ -75,8 +108,9 @@ internal class LiveScheduleService : Service() {
     if (receiverRegistered) unregisterReceiver(timeReceiver)
     receiverRegistered = false
     running = false
-    if (instance === this) instance = null
+    FloatingCapsuleOverlay.onHidden = null
     FloatingCapsuleOverlay.hide()
+    publishState()
     super.onDestroy()
   }
 
@@ -241,9 +275,7 @@ internal class LiveScheduleService : Service() {
     val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     val code = requestCode + (action?.hashCode() ?: 0)
     if (action == "hide") {
-      val intent = Intent(this, LiveScheduleActionReceiver::class.java)
-        .putExtra(LiveScheduleActionReceiver.EXTRA_ACTION, action)
-      return PendingIntent.getBroadcast(this, code, intent, flags)
+      return PendingIntent.getService(this, code, liveCommand(this, ACTION_STOP), flags)
     }
     val intent = requireNotNull(packageManager.getLaunchIntentForPackage(packageName))
       .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
@@ -271,8 +303,9 @@ internal class LiveScheduleService : Service() {
     notificationFingerprint = null
     FloatingCapsuleOverlay.hide()
     stopForeground(STOP_FOREGROUND_REMOVE)
-    getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit().remove(KEY_PAYLOAD).apply()
-    stopSelf()
+    getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit().remove(KEY_PAYLOAD).commit()
+    publishState()
+    stopSelf(lastStartId)
   }
 
   private fun refreshNotification(starting: Boolean = false): Boolean {
@@ -296,6 +329,7 @@ internal class LiveScheduleService : Service() {
       }
       notificationFingerprint = fingerprint
       updateOverlay()
+      publishState()
       handler.removeCallbacks(boundaryRefresh)
       val boundary = currentPayload.optLong("endMs")
       if (boundary > now) handler.postDelayed(boundaryRefresh, boundary - now)
@@ -306,56 +340,11 @@ internal class LiveScheduleService : Service() {
     }
   }
 
-  internal fun handleQuickAction(action: String) {
-    if (action == "hide") stopSchedule()
-  }
-
   companion object {
     const val CHANNEL_ID = "slotgrid_live_schedule"
     private const val NOTIFICATION_ID = 21_013
-    private const val EXTRA_PAYLOAD = "slotgrid.live.payload"
     private const val PREFERENCES = "slotgrid_live_schedule"
     private const val KEY_PAYLOAD = "payload"
-
-    @Volatile private var instance: LiveScheduleService? = null
-    @Volatile private var running = false
-    @Volatile private var appInForeground = false
-
-    fun isRunning(): Boolean = running
-
-    fun update(context: Context, payload: JSONObject) {
-      if (renderAt(payload, System.currentTimeMillis()) == null) {
-        stop(context)
-        return
-      }
-      val appContext = context.applicationContext
-      val intent = Intent(appContext, LiveScheduleService::class.java).putExtra(EXTRA_PAYLOAD, payload.toString())
-      try {
-        if (Build.VERSION.SDK_INT >= 26) appContext.startForegroundService(intent) else appContext.startService(intent)
-      } catch (_: Exception) {
-        running = false
-        FloatingCapsuleOverlay.hide()
-      }
-    }
-
-    fun stop(context: Context) {
-      val appContext = context.applicationContext
-      appContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit().remove(KEY_PAYLOAD).apply()
-      instance?.stopSchedule()
-      try {
-        appContext.stopService(Intent(appContext, LiveScheduleService::class.java))
-      } catch (_: Exception) {
-        running = false
-        FloatingCapsuleOverlay.hide()
-      }
-    }
-
-    fun setAppForeground(context: Context, inForeground: Boolean) {
-      appInForeground = inForeground
-      Handler(Looper.getMainLooper()).post {
-        instance?.refreshNotification() ?: FloatingCapsuleOverlay.hide()
-      }
-    }
 
     private fun minutes(ms: Long): Long = ceil(ms.coerceAtLeast(0) / 60_000.0).toLong()
 
@@ -410,8 +399,5 @@ internal class LiveScheduleService : Service() {
         .put("progressPct", progress)
     }
 
-    fun handleQuickAction(action: String) {
-      instance?.handleQuickAction(action)
-    }
   }
 }

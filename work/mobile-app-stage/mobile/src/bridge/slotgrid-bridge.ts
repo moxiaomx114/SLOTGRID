@@ -12,6 +12,7 @@ import type {
   AppPrefsV2,
   BuildingKind,
   CampusEdgeV2,
+  CampusNodeV2,
   CampusProfileV2,
   CustomPhrase,
   DayOverride,
@@ -31,6 +32,206 @@ import type { MappedCampusGraph } from '../domain/multi-agent-dispatch.ts';
 import { DEFAULT_MODEL } from '../domain/openai-compatible.ts';
 import type { OfflineReminder } from '../domain/reminders-v2.ts';
 import type { ScheduleCourse } from '../domain/schedule-intelligence.ts';
+import { parseClock } from '../domain/time.ts';
+
+export function areJsonValuesEqual(left: unknown, right: unknown): boolean {
+  if (Object.is(left, right)) return true;
+  if (left === null || right === null || typeof left !== typeof right) return false;
+  if (typeof left !== 'object') return false;
+  if (Array.isArray(left) || Array.isArray(right)) {
+    if (!Array.isArray(left) || !Array.isArray(right) || left.length !== right.length) return false;
+    return left.every((item, index) => areJsonValuesEqual(item, right[index]));
+  }
+  const a = left as Record<string, unknown>;
+  const b = right as Record<string, unknown>;
+  const keysA = Object.keys(a).filter((key) => a[key] !== undefined);
+  const keysB = Object.keys(b).filter((key) => b[key] !== undefined);
+  if (keysA.length !== keysB.length) return false;
+  return keysA.every((key) => Object.prototype.hasOwnProperty.call(b, key) && b[key] !== undefined && areJsonValuesEqual(a[key], b[key]));
+}
+
+function resolveSnapshotCoordinate(
+  incoming: unknown,
+  existing: number | undefined,
+  min: number,
+  max: number,
+  fallback: number,
+): number {
+  if (typeof incoming === 'number' && Number.isFinite(incoming)) {
+    if (existing !== undefined && incoming === existing) return existing;
+    return Math.min(max, Math.max(min, Math.round(incoming)));
+  }
+  return existing !== undefined && Number.isFinite(existing) ? existing : fallback;
+}
+
+export function mergeCampusSnapshotIntoExisting(
+  existing: CampusProfileV2,
+  rawCampus: Record<string, unknown>,
+  closedEdges: unknown,
+  options: { requirePeriodSave?: boolean; nowIso?: string } = {},
+): { campus: CampusProfileV2; changed: boolean } {
+  const str = (value: unknown, fallback = '') => (typeof value === 'string' ? value : fallback);
+  const rawNodes = Array.isArray(rawCampus.nodes) ? rawCampus.nodes.filter(isPlainRecord) : [];
+  const rawEdges = Array.isArray(rawCampus.edges) ? rawCampus.edges.filter(isPlainRecord) : [];
+  const existingNodesById = new Map(existing.nodes.map((node) => [node.id, node]));
+  const existingEdgesById = new Map(existing.edges.map((edge) => [edge.id, edge]));
+
+  const validNodes: CampusNodeV2[] = rawNodes.map((node, index) => {
+    const id = str(node.id, `node-${index + 1}`);
+    const prev = existingNodesById.get(id);
+    const kind = (['teaching', 'dorm', 'library', 'canteen', 'depot'].includes(str(node.kind))
+      ? str(node.kind)
+      : 'teaching') as CampusNodeV2['kind'];
+    const defaultPrefix = ({ teaching: 'ED', dorm: 'DM', library: 'LB', canteen: 'FD', depot: 'PK' } as Record<string, string>)[kind] || 'ED';
+    const queueBuckets = isPlainRecord(node.queueBuckets)
+      ? (node.queueBuckets as CampusNodeV2['queueBuckets'])
+      : prev?.queueBuckets;
+    const modelSpec = isPlainRecord(node.modelSpec)
+      ? (node.modelSpec as CampusNodeV2['modelSpec'])
+      : prev?.modelSpec;
+    const visualStyle = isPlainRecord(node.visualStyle)
+      ? (node.visualStyle as CampusNodeV2['visualStyle'])
+      : prev?.visualStyle;
+    return {
+      id,
+      name: str(node.name, '未命名建筑'),
+      code: str(node.code, `${defaultPrefix}-01`),
+      kind,
+      x: resolveSnapshotCoordinate(node.x, prev?.x, 24, 376, 120),
+      y: resolveSnapshotCoordinate(node.y, prev?.y, 24, 196, 110),
+      w: resolveSnapshotCoordinate(node.w, prev?.w, 8, 32, 20),
+      d: resolveSnapshotCoordinate(node.d, prev?.d, 7, 23, 14),
+      h: resolveSnapshotCoordinate(node.h, prev?.h, 7, 38, 22),
+      open: str(node.open, '全天可达'),
+      peakQueue: str(node.peakQueue, '暂无记录'),
+      ...(queueBuckets ? { queueBuckets } : {}),
+      ...(modelSpec ? { modelSpec } : {}),
+      ...(visualStyle ? { visualStyle } : {}),
+      aliases: Array.isArray(node.aliases) ? node.aliases.filter((a): a is string => typeof a === 'string') : [],
+    };
+  });
+
+  const nodeSet = new Set(validNodes.map((n) => n.id));
+  const closedSet = new Set(
+    Array.isArray(closedEdges) ? closedEdges.filter((id): id is string => typeof id === 'string') : [],
+  );
+  const validEdges: CampusEdgeV2[] = rawEdges
+    .filter((edge) => nodeSet.has(str(edge.from)) && nodeSet.has(str(edge.to)) && str(edge.from) !== str(edge.to))
+    .map((edge) => {
+      const normalized = normalizeSnapshotCampusEdge(edge);
+      const withClosed = closedSet.has(normalized.id) ? { ...normalized, attr: 'blocked' as const } : normalized;
+      const prev = existingEdgesById.get(withClosed.id);
+      if (
+        prev
+        && prev.bikeMin === undefined
+        && withClosed.bikeMin !== undefined
+        && withClosed.walkMin === prev.walkMin
+        && Boolean(withClosed.manualWalk) === Boolean(prev.manualWalk)
+        && withClosed.attr === prev.attr
+        && withClosed.from === prev.from
+        && withClosed.to === prev.to
+        && withClosed.label === prev.label
+      ) {
+        const { bikeMin: _synthetic, ...withoutSyntheticBike } = withClosed;
+        return withoutSyntheticBike;
+      }
+      return withClosed;
+    });
+
+  const requestedStart = str(rawCampus.origin, str(rawCampus.defaultStartNodeId, existing.defaultStartNodeId));
+  const requestedGoal = str(rawCampus.defaultGoalNodeId, str(rawCampus.destination, existing.defaultGoalNodeId));
+  const defaultStart = nodeSet.has(requestedStart) ? requestedStart : '';
+  const defaultGoal = nodeSet.has(requestedGoal)
+    ? requestedGoal
+    : validNodes.find((n) => n.kind === 'teaching')?.id ?? validNodes[0].id;
+
+  const rawPeriodSchedule = isPlainRecord(rawCampus.periodSchedule) ? rawCampus.periodSchedule : null;
+  const incomingPeriods = Array.isArray(rawPeriodSchedule?.periods)
+    ? rawPeriodSchedule.periods
+      .filter(isPlainRecord)
+      .filter((period) => parseClock(str(period.startTime)) !== null
+        && parseClock(str(period.endTime)) !== null
+        && parseClock(str(period.endTime))! > parseClock(str(period.startTime))!)
+      .map((period) => ({ startTime: str(period.startTime), endTime: str(period.endTime) }))
+    : [];
+  const incomingCounts = ['morningCount', 'afternoonCount', 'eveningCount'] as const;
+  const validIncomingPeriods = incomingPeriods.length === (Array.isArray(rawPeriodSchedule?.periods) ? rawPeriodSchedule.periods.length : 0)
+    && incomingPeriods.every((period, index) => index === 0
+      || parseClock(period.startTime)! >= parseClock(incomingPeriods[index - 1].endTime)!);
+  if (options.requirePeriodSave && (!validIncomingPeriods || !incomingPeriods.length)) {
+    throw new Error('逐节时间须有效、递增且互不重叠。');
+  }
+  const periodSchedule = rawPeriodSchedule
+    ? {
+      id: str(rawPeriodSchedule.id, existing.periodSchedule.id),
+      name: str(rawPeriodSchedule.name, existing.periodSchedule.name),
+      periods: validIncomingPeriods && incomingPeriods.length ? incomingPeriods : existing.periodSchedule.periods,
+      ...Object.fromEntries(incomingCounts.map((key) => {
+        const value = rawPeriodSchedule[key];
+        return [key, typeof value === 'number' && Number.isInteger(value) && value >= 0
+          ? value
+          : existing.periodSchedule[key]];
+      }).filter(([, value]) => value !== undefined)),
+      winterOffsetMin: typeof rawPeriodSchedule.winterOffsetMin === 'number'
+        && Number.isInteger(rawPeriodSchedule.winterOffsetMin)
+        && rawPeriodSchedule.winterOffsetMin >= 0
+        && rawPeriodSchedule.winterOffsetMin <= 90
+        ? rawPeriodSchedule.winterOffsetMin
+        : existing.periodSchedule.winterOffsetMin,
+    }
+    : existing.periodSchedule;
+  const rawPeriodConfig = isPlainRecord(rawCampus.periodConfig) ? rawCampus.periodConfig : null;
+  const periodConfig = rawPeriodConfig
+    && Number.isInteger(rawPeriodConfig.periodCount)
+    && parseClock(str(rawPeriodConfig.afternoonStart)) !== null
+    && parseClock(str(rawPeriodConfig.eveningStart)) !== null
+    && rawPeriodConfig.detectedFromSource === true
+    ? {
+      periodCount: Number(rawPeriodConfig.periodCount),
+      afternoonStart: str(rawPeriodConfig.afternoonStart),
+      eveningStart: str(rawPeriodConfig.eveningStart),
+      detectedFromSource: true,
+    }
+    : existing.periodConfig;
+
+  const visualStyle = isPlainRecord(rawCampus.visualStyle)
+    ? (rawCampus.visualStyle as CampusProfileV2['visualStyle'])
+    : existing.visualStyle;
+  const buildingPresets = Array.isArray(rawCampus.buildingPresets)
+    ? rawCampus.buildingPresets.filter(isPlainRecord)
+    : existing.buildingPresets;
+
+  const updatedCampus: CampusProfileV2 = {
+    id: existing.id,
+    school: str(rawCampus.school, existing.school),
+    name: str(rawCampus.name, existing.name),
+    short: str(rawCampus.short, existing.short),
+    defaultStartNodeId: defaultStart,
+    defaultGoalNodeId: defaultGoal,
+    nodes: validNodes,
+    edges: validEdges,
+    periodSchedule,
+    ...(periodConfig ? { periodConfig } : {}),
+    ...(visualStyle ? { visualStyle } : {}),
+    ...(Array.isArray(buildingPresets) ? { buildingPresets } : {}),
+    builtin: existing.builtin,
+    updatedAt: options.nowIso ?? new Date().toISOString(),
+  };
+
+  const changed = updatedCampus.school !== existing.school
+    || updatedCampus.name !== existing.name
+    || updatedCampus.short !== existing.short
+    || updatedCampus.defaultStartNodeId !== existing.defaultStartNodeId
+    || updatedCampus.defaultGoalNodeId !== existing.defaultGoalNodeId
+    || !areJsonValuesEqual(updatedCampus.nodes, existing.nodes)
+    || !areJsonValuesEqual(updatedCampus.edges, existing.edges)
+    || !areJsonValuesEqual(updatedCampus.periodSchedule, existing.periodSchedule)
+    || !areJsonValuesEqual(updatedCampus.periodConfig, existing.periodConfig)
+    || !areJsonValuesEqual(updatedCampus.visualStyle, existing.visualStyle)
+    || !areJsonValuesEqual(updatedCampus.buildingPresets, existing.buildingPresets);
+
+  return { campus: updatedCampus, changed };
+}
 
 export function normalizeSnapshotCampusEdge(edge: Record<string, unknown>): CampusEdgeV2 {
   const str = (value: unknown, fallback = '') => typeof value === 'string' ? value : fallback;
@@ -134,6 +335,7 @@ export const SLOTGRID_BRIDGE_METHODS = [
   'pickAndRestoreBackup',
   'openNativeRoute',
   'syncLanNow',
+  'setLanSyncConfig',
   'pairLanPayload',
   'unpairLan',
   'resetLocalDemo',
@@ -153,6 +355,8 @@ export const SLOTGRID_BRIDGE_METHODS = [
   'previewCycleMultiDay',
   'applyCycleMultiDay',
   'authorizeSyncV2',
+  'listSyncHistoryV2',
+  'rollbackSyncHistoryV2',
 ] as const;
 
 export type SlotgridBridgeMethod = (typeof SLOTGRID_BRIDGE_METHODS)[number];

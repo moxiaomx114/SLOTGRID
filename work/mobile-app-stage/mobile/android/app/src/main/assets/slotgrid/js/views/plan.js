@@ -131,23 +131,27 @@
       ...custom.map((text,index)=>({id:'local:'+index,kind:'lazy',text,builtin:false,deleted:false}))];
   }
 
-  function presetManagement(items){
-    if(!G.state.presetManagerOpen)return '';
+  function presetManagement(items,editingId){
     const rows=items.filter(item=>!item.deleted||item.builtin).map(item=>'<div class="preset-manage-row" data-preset-id="'+G.esc(item.id)+'">'+
       '<span class="preset-manage-text">'+G.esc(item.text)+(item.deleted?'<small>已隐藏</small>':'')+'</span>'+
       G.btn('preset-edit','编辑',item.id,'text-btn')+G.btn('preset-delete',item.deleted?'恢复':'删除',item.id,item.deleted?'text-btn':'text-btn danger')+
-      (G.state.presetEditingId===item.id?'<form class="preset-edit-form" data-preset-id="'+G.esc(item.id)+'"><label class="visually-hidden" for="preset-edit-input">编辑预设文本</label><input id="preset-edit-input" name="text" maxlength="80" required value="'+G.esc(item.text)+'"><button type="submit" class="secondary">保存</button></form>':'')+
+      (editingId===item.id?'<form class="preset-edit-form" data-preset-id="'+G.esc(item.id)+'"><label class="visually-hidden" for="preset-edit-input">编辑预设文本</label><input id="preset-edit-input" name="text" maxlength="80" required value="'+G.esc(item.text)+'"><button type="submit" class="secondary">保存</button></form>':'')+
       '</div>').join('');
-    return '<section class="preset-manager" aria-label="预设管理"><div class="preset-manager-head"><b>管理预设</b>'+
-      (items.some(item=>item.builtin)?G.btn('preset-restore','恢复默认','','text-btn'):'')+'</div>'+rows+
-      '<form class="preset-add-form"><label class="visually-hidden" for="preset-add-input">新增预设短语</label><input id="preset-add-input" name="text" maxlength="80" required placeholder="输入 1–80 字短语"><button type="submit" class="secondary">新增</button></form></section>';
+    return '<form class="preset-add-form"><label class="visually-hidden" for="preset-add-input">新增预设短语</label><input id="preset-add-input" name="text" maxlength="80" required placeholder="输入 1–80 字短语"><button type="submit" class="secondary">新增</button></form>'+
+      rows+(items.some(item=>item.builtin)?G.btn('preset-restore','恢复默认','','text-btn'):'');
+  }
+
+  function refreshPresets(){
+    G.render();
+    const manager=document.querySelector('#overlay .preset-manager');
+    if(manager)G.patchHTML(manager,presetManagement(presetItems()));
   }
 
   function presetControl(){
     const all=presetItems(),visible=all.filter(item=>!item.deleted);
     const presets=visible.map(item=>'<button type="button" class="preset-chip" data-action="agent-suggest" data-value="'+G.esc(item.text)+'">'+G.esc(item.text)+'</button>').join('');
     const empty=visible.length?'':'<div class="preset-empty">暂无快捷指令，直接写下安排 <span>│</span> '+G.btn('preset-restore','恢复默认','','text-btn')+'</div>';
-    return '<div class="preset-area">'+(visible.length?'<div class="preset-grid">'+presets+'</div>':empty)+presetManagement(all)+'</div>';
+    return '<div class="preset-area">'+(visible.length?'<div class="preset-grid">'+presets+'</div>':empty)+'</div>';
   }
 
   function manualDrawer(){
@@ -195,13 +199,17 @@
     const detail=G.state.agentDetailsOpen?'<div class="agent-trace-detail">'+(phases.length?phases.map(stage=>'<div class="agent-trace-row"><b>'+G.esc(stage.label||stage.agent)+'</b><span>'+G.esc(stage.summary||'')+'</span><small>'+G.esc(stage.engine||'')+(stage.model?' │ '+G.esc(stage.model):'')+(Number.isFinite(stage.durationMs)?' │ '+Math.round(stage.durationMs)+' ms':'')+(stage.auditCodes?.length?' │ '+G.esc(stage.auditCodes.map(code=>code==='Controlled Revision'?'待回传':code).join(', ')):'')+(stage.status==='requested'?' │ 待回传':'')+'</small></div>').join(''):'<p class="muted-note">暂无智能体追踪记录。</p>')+
       (result?.runId?G.btn('run-record','查看本次记录',result.runId,'text-btn'):'')+G.btn('review','一键只读体检','','text-btn')+reviewBanner()+'</div>':'';
     const noEvent=G.state.agentBusy&&!progress.length;
-    const manageLabel=G.state.presetManagerOpen?'收起预设 ▴':(presetCount?'管理预设 · '+presetCount+' ▾':'添加预设 +');
-    const telemetry='<div class="agent-telemetry"><span class="agent-engine '+(G.state.agentBusy?'is-busy':'')+'"><i></i>'+stateLabel+(source?' │ '+source:'')+'</span>'+G.btn('preset-manage',manageLabel,'','agent-manage'+(G.state.presetManagerOpen?' is-open':''))+'</div>';
-    const trace='<section class="agent-trace '+(G.state.agentDetailsOpen?'is-open':'')+(noEvent?' no-stage-event':'')+'">'+
+    const manageLabel=presetCount?'管理预设 · '+presetCount:'添加预设 +';
+    const telemetry='<div class="agent-telemetry"><span class="agent-engine '+(G.state.agentBusy?'is-busy':'')+'"><i></i>'+stateLabel+(source?' │ '+source:'')+'</span>'+G.btn('preset-manage',manageLabel,'','agent-manage')+'</div>';
+    const showStages=G.state.agentBusy||result||G.state.agentDetailsOpen;
+    const trace='<section class="agent-trace '+(showStages?'is-open':'')+(noEvent?' no-stage-event':'')+'">'+
       '<i class="agent-audit-sweep" aria-hidden="true"></i><i class="agent-audit-lock" aria-hidden="true"></i>'+
       '<button type="button" class="agent-capsule" data-action="agent-toggle-details" aria-expanded="'+Boolean(G.state.agentDetailsOpen)+'">'+
-      '<span class="agent-stage-list"><i class="agent-bus-rail" aria-hidden="true"></i>'+capsule+'</span><span class="agent-caret" aria-hidden="true">'+(G.state.agentDetailsOpen?'⌃':'⌄')+'</span></button>'+
-      '<p class="agent-rationale">'+G.esc(rationale)+'</p>'+(G.state.agentDetailsOpen?detail:'')+'</section>';
+      '<span class="agent-stage-list"><i class="agent-bus-rail" aria-hidden="true"></i>'+
+      (showStages?capsule:'<span class="agent-standby">01 ROUTER / 02 STRUCT / 03 PLAN / 04 AUDIT · 待机</span>')+'</span>'+
+      '<span class="agent-caret" aria-hidden="true">'+(G.state.agentDetailsOpen?'⌃':'⌄')+'</span></button>'+
+      (showStages?'<p class="agent-rationale">'+G.esc(rationale)+'</p>':'')+
+      (G.state.agentDetailsOpen?detail:'')+'</section>';
     return {telemetry,trace};
   }
 
@@ -344,9 +352,15 @@
     const pending=s.filter==='habit'?(s.habitRules||[]).filter(rule=>rule.status==='active').length:events.filter(event=>(s.filter==='all'||event.type===s.filter)&&!completeTag(event,date)
       &&(G.remaining?G.remaining(event.id,date):event.duration)>0).length;
     const todayToolbar='<section class="today-scheduler"><div class="today-scheduler-toolbar"><b>今日排程强度</b><button type="button" class="today-plan-button" data-action="auto">离线快排 →</button></div>'+G.segment('pressure',modes,s.pressure)+previewCard()+'</section>';
+    const strategy=s.planTab==='strategy';
+    const tabs='<nav class="plan-subtabs" aria-label="规划内容">'+
+      [['todo','待办与习惯'],['strategy','排程策略']].map(([id,title])=>
+        '<button type="button" data-action="plan-tab" data-value="'+id+'" aria-pressed="'+(strategy===(id==='strategy'))+'" aria-controls="plan-'+id+'">'+title+'</button>'
+      ).join('')+'</nav>';
     return '<main class="plan-v210">'+manualEntry()+
       '<section class="agent-result-section">'+agentPreviewCard()+commitFeedback()+'</section>'+
-      '<section class="plan-today-section">'+todayToolbar+habitCards()+
+      tabs+'<section class="plan-today-section" id="plan-strategy"'+(strategy?'':' hidden')+'>'+todayToolbar+'</section>'+
+      '<section class="plan-today-section" id="plan-todo"'+(strategy?' hidden':'')+'>'+habitCards()+
       '<section class="section plan-event-pool"><div class="line"><div><b>待排事件池</b><small>│ '+pending+'</small></div></div><div class="chips">'+categories.map(([id,v])=>G.btn('filter',v,id,id===s.filter?'selected':'chip')).join('')+'</div><div class="event-pool-list">'+pool()+'</div></section></section></main>';
   };
 
@@ -456,8 +470,7 @@
       if(!G.state.phrases)G.state.phrases={incident:[],suggest:[]};
       G.state.phrases.suggest=G.state.planPresets.filter(item=>!item.builtin&&!item.deleted).map(item=>item.text);
     }
-    G.state.presetEditingId=null;
-    G.persist();G.render();
+    refreshPresets();
   }
 
   document.addEventListener('submit',e=>{
@@ -465,7 +478,7 @@
     if(presetForm.matches?.('.preset-add-form,.preset-edit-form')){
       e.preventDefault();
       const id=presetForm.dataset.presetId||null,value=presetForm.elements.text.value;
-      savePresetText(id,value).catch(error=>G.toast(error.message||'预设保存失败'));
+      savePresetText(id,value).then(()=>presetForm.reset?.()).catch(error=>G.toast(error.message||'预设保存失败'));
       return;
     }
     const form=e.target;if(form.id!=='event-edit-form')return;e.preventDefault();
@@ -531,8 +544,16 @@
     'manual-toggle':()=>{G.state.manual=!G.state.manual;G.persist();G.render();},
     'agent-toggle-details':()=>{G.state.agentDetailsOpen=!G.state.agentDetailsOpen;G.render();},
     'preset-more':()=>{G.state.presetMoreOpen=!G.state.presetMoreOpen;G.render();},
-    'preset-manage':()=>{G.state.presetManagerOpen=!G.state.presetManagerOpen;G.render();},
-    'preset-edit':id=>{G.state.presetEditingId=id;G.render();document.querySelector('.preset-edit-form input')?.focus();},
+    'plan-tab':id=>{G.state.planTab=id;G.render();},
+    'preset-manage':()=>{
+      G.sheet('PLAN / PRESETS','管理预设','<section class="preset-manager"></section>');
+      G.patchHTML(document.querySelector('#overlay .preset-manager'),presetManagement(presetItems()));
+    },
+    'preset-edit':id=>{
+      const manager=document.querySelector('#overlay .preset-manager');
+      G.patchHTML(manager,presetManagement(presetItems(),id));
+      manager.querySelector('.preset-edit-form input')?.focus();
+    },
     'preset-delete':async id=>{
       const item=presetItems().find(value=>value.id===id);if(!item)return;
       try{
@@ -547,7 +568,7 @@
           if(!G.state.phrases)G.state.phrases={incident:[],suggest:[]};
           G.state.phrases.suggest=G.state.planPresets.filter(value=>!value.builtin&&!value.deleted).map(value=>value.text);
         }
-        G.persist();G.render();
+        refreshPresets();
       }catch(error){G.toast(error.message||'预设变更失败');}
     },
     'preset-restore':async()=>{
@@ -557,7 +578,7 @@
           if(!Array.isArray(result?.items))throw new Error('原生端未确认默认预设恢复结果。');
           G.state.planPresets=result.items;
         }else G.state.planPresets=[...quick.map((text,index)=>({id:builtinPresetIds[index],kind:'lazy',text,builtin:true,deleted:false})),...presetItems().filter(item=>!item.builtin)];
-        G.state.presetEditingId=null;G.state.presetMoreOpen=false;G.persist();G.render();
+        G.state.presetMoreOpen=false;refreshPresets();
       }catch(error){G.toast(error.message||'恢复默认预设失败');}
     },
     'agent-suggest':text=>{
@@ -648,7 +669,7 @@
           ?await G.nativeCall('undoLastPlanBatch',{batchId:feedback.batchId,opId:feedback.opId})
           :null;
         if(result&&!result.desktop)G.applyNativePlanBatch?.(result);
-        G.state.agentCommitFeedback=null;G.state.agentResult=null;G.render();G.toast('已撤回本次排程');
+        G.state.agentCommitFeedback=null;G.state.agentResult=null;G.state.agentDetailsOpen=false;G.render();G.toast('已撤回本次排程');
       }catch(error){G.toast(error.message||'撤回失败');}
     },
     'habit-done':id=>setHabitStatus(id,'done'),

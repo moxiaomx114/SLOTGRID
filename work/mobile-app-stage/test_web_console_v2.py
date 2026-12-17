@@ -122,6 +122,33 @@ class WebConsoleV2Tests(unittest.TestCase):
         self.assertIn('function localCalendarDate', horizon)
         self.assertIn('response?.proposalReceipts', horizon)
 
+    def test_console_js_includes_realtime_wait_lww_northup_and_history_contract(self):
+        api = Path("web_console/js/api.js").read_text(encoding="utf-8")
+        console = Path("web_console/js/console.js").read_text(encoding="utf-8")
+        topology = Path("web_console/js/views/campus_topology.js").read_text(encoding="utf-8")
+        sync_view = Path("web_console/js/views/sync_workshop.js").read_text(encoding="utf-8")
+        horizon = Path("web_console/js/views/horizon.js").read_text(encoding="utf-8")
+        self.assertIn('export async function waitSync', api)
+        self.assertIn('/api/v2/sync/wait?', api)
+        self.assertIn('export async function historyV2', api)
+        self.assertIn('/api/v2/history', api)
+        self.assertIn('export async function rollbackHistoryV2', api)
+        self.assertIn('conflictStrategy', api)
+        self.assertIn('AbortController', console)
+        self.assertIn('visibilitychange', console)
+        self.assertIn('slotgrid:v2-sync', console)
+        self.assertIn('(x - centerX) * unit, (y - centerY - z) * unit', topology)
+        self.assertNotIn('((x - centerX) - (y - centerY)) * unit', topology)
+        self.assertIn('isHydrating', topology)
+        self.assertIn('800', topology)
+        self.assertIn('data-topology-undo', topology)
+        self.assertIn('data-topology-history-panel', topology)
+        self.assertIn('removeEventListener("slotgrid:v2-sync"', topology)
+        self.assertIn('最近 20 步跨端变更历史', sync_view)
+        self.assertIn('回退到此前', sync_view)
+        self.assertIn('removeEventListener("slotgrid:v2-sync"', sync_view)
+        self.assertIn('removeEventListener("slotgrid:v2-sync"', horizon)
+
     def test_horizon_matrix_aggregates_courses_tasks_habits_and_batches(self):
         self.seed_v2()
         with self.store._write():
@@ -211,6 +238,7 @@ class WebConsoleV2Tests(unittest.TestCase):
             "usb_base_url": "https://127.0.0.1:8765",
             "lan_base_url": "https://192.168.10.24:8765",
             "fingerprint_sha256": "ab" * 32,
+            "allow_lan": True,
         })
         session = self.registry.create_web_session()
         desktop = TestClient(app, cookies={"workbench_session": session["session_token"]})
@@ -220,6 +248,7 @@ class WebConsoleV2Tests(unittest.TestCase):
         self.assertEqual(body["usbBaseUrl"], "https://127.0.0.1:8765")
         self.assertEqual(body["lanBaseUrl"], "https://192.168.10.24:8765")
         self.assertEqual(body["fingerprintSha256"], "ab" * 32)
+        self.assertTrue(body["allowLan"])
         for mode, base_url in (("usb", body["usbBaseUrl"]), ("lan", body["lanBaseUrl"])):
             payload = json.loads(body[f"{mode}Payload"])
             self.assertEqual(payload, {
@@ -240,6 +269,7 @@ class WebConsoleV2Tests(unittest.TestCase):
         state = self.desktop().get("/api/v2/pairing").json()
         self.assertEqual(state["usbBaseUrl"], "")
         self.assertEqual(state["usbPayload"], "")
+        self.assertFalse(state["allowLan"])
         self.assertEqual(state["usbQrDataUrl"], "")
 
     def test_desktop_pairing_console_actions_require_session(self):

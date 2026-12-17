@@ -561,10 +561,6 @@ html[data-theme='night'] textarea::placeholder {
   border-left-color: var(--sg-alert);
 }
 
-html[data-native-shell='true'] .week-days button {
-  min-height: 36px;
-}
-
 html[data-native-shell='true'] .week-select {
   color: var(--sg-ink);
   background: var(--sg-panel);
@@ -572,36 +568,24 @@ html[data-native-shell='true'] .week-select {
 
 .week-empty-hint {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-  padding: 9px 10px;
-  background: var(--sg-recess);
-  border: 1px solid var(--sg-line-strong);
-  border-left: 3px solid var(--sg-warn);
-}
-
-.week-empty-hint > span {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.week-empty-hint > span b {
-  font-size: 12px;
-  color: var(--sg-ink);
-}
-
-.week-empty-hint > span small {
-  font-size: 10px;
+  gap: 6px;
+  min-height: 28px;
+  font-size: 11px;
   color: var(--sg-ink-2);
 }
 
 .week-empty-hint > button {
   flex: none;
+  padding: 4px 6px;
+  border: 0;
+  background: transparent;
+  font-weight: 650;
   white-space: nowrap;
 }
+.week-empty-hint > button::after { content: none; }
 
 .sg-trace-step small {
   font: 8px var(--sg-font-mono);
@@ -1052,3 +1036,68 @@ html[data-native-shell='true'] .week-select {
 }
 
 /* Keep the handset shell free of animated paint shadows. */
+
+.sg-history-manager {
+  display: grid;
+  gap: 10px;
+}
+
+.sg-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sg-history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.sg-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--sg-line);
+  border-left: 3px solid var(--sg-ink);
+  background: var(--sg-panel);
+}
+
+.sg-history-detail {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+
+.sg-history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sg-history-meta code,
+.sg-history-meta time {
+  font: 11px var(--sg-font-mono);
+  color: var(--sg-ink-2);
+}
+
+.sg-history-summary {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--sg-ink);
+  overflow-wrap: anywhere;
+}
+
+.sg-history-row > button {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 11px;
+  clip-path: var(--sg-cut-sm);
+}

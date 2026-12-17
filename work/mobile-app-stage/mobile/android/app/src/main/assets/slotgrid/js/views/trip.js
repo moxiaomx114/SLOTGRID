@@ -264,8 +264,10 @@
       :'';
     return '<div class="hero corners"><div class="hero-label"><span class="lamp"></span> STANDBY <span>/</span> 待机 · '+G.time(G.nowMinutes())+'</div><div class="hero-read"><div><div class="hero-caption">当前净空窗</div><strong data-count="margin">'+available+'</strong><b>分</b></div>'+dial(available)+'</div><div class="bars idle-leds" aria-label="24 格遥测通道">'+Array.from({length:24},(_,i)=>'<i'+(i<Math.ceil(Math.min(available,180)/180*24)?' class="on"':'')+'></i>').join('')+'</div><div class="hero-foot"><span>WINDOW / '+(context.kind==='in_class'?'正在上课 · '+context.course.start+' — '+context.course.end:gap?G.time(gap.startMin)+' — '+(gap.endMin>=1440?'次日 ':'')+G.time(gap.endMin%1440):'夜间静默或已占用')+'</span><span>MIN</span></div><div class="arrival-line '+(G.critical(route)?'critical':'')+'">'+G.esc(G.standbyArrivalText(context,route,trip))+'</div></div>'+
       '<section class="next-card"><div class="line"><span class="eyebrow">'+G.esc(card.eyebrow)+'</span><small data-next-clock>'+G.esc(card.clock)+'</small></div><h3>'+G.esc(card.title)+'</h3><div class="muted">'+G.icon('pin',14)+' '+card.meta+'</div>'+nextCardBtn+'</section>'+
-      '<div class="info-bay"><div class="bay-row position-bay"><span class="bay-code">'+G.esc(origin?.code||'BL-00')+'</span><button type="button" class="location location-pick" data-action="choose-position">'+G.icon('pin',15)+' 推算位置 <b>'+G.esc(origin?.name||'请选择建筑')+'</b><i aria-hidden="true">▾</i></button>'+G.returnHomeButton(!G.nextCourseToday())+'</div>'+
-      '<div class="bay-row"><span class="bay-code">'+G.esc(destCode)+'</span><div class="parcel-line">'+G.icon('pin',15)+' '+(nextClass?'下一课程 ':'下一待办 ')+'<b>'+G.esc(destLabel)+'</b></div></div></div>'+
+      '<section class="info-bay" aria-label="行程锚点">'+
+      '<div class="bay-row position-bay"><span class="bay-code">'+G.esc(origin?.code||'BL-00')+'</span>'+
+      '<button type="button" class="location location-pick" data-action="choose-position">'+G.icon('pin',14)+'<span>推算位置</span><b>'+G.esc(origin?.name||'请选择建筑')+'</b><i aria-hidden="true">▾</i></button>'+G.returnHomeButton(!G.nextCourseToday())+'</div>'+
+      '<div class="bay-row"><span class="bay-code">'+G.esc(destCode)+'</span><div class="parcel-line">'+G.icon('pin',14)+'<span>'+(nextClass?'下一课程':'下一待办')+'</span><b>'+G.esc(destLabel)+'</b></div></div></section>'+
       (departureLabel?G.primary('route-start',departureLabel):'')+routeMap();
   }
   G.returnHomeTelemetry=route=>'<div class="return-home-telemetry"><span class="eyebrow">// RETURN HOME</span><strong>'+

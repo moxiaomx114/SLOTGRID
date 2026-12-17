@@ -29,7 +29,8 @@
   const defaultLlmModel = 'deepseek-flash';
   const N = (G.native = {
     ready: false,
-    appVersion: '2.8.0',
+    allowLanSync: false,
+    appVersion: '2.12.0',
     llm: {
       baseUrl: '',
       model: defaultLlmModel,
@@ -207,6 +208,12 @@
           if (sequence <= lastStateSyncSequence) return;
           lastStateSyncSequence = sequence;
         }
+        const suppressNativeEcho = !msg.payload.restored;
+        const prevHydrating = hydrating;
+        if (suppressNativeEcho) hydrating = true;
+        let migrated = false;
+        let returnChanged = false;
+        try {
         let needsReconcile = false;
         const previousCampusId = G.state.campus?.id;
         if (msg.payload.restored) {
@@ -288,6 +295,10 @@
         if (Array.isArray(msg.payload.todayHabits)) G.state.todayHabits = msg.payload.todayHabits;
         if (Array.isArray(msg.payload.habitRules)) G.state.habitRules = msg.payload.habitRules;
         if (Array.isArray(msg.payload.offlineReminders)) N.offlineReminders = msg.payload.offlineReminders;
+        // Event-only patches omit prefs. A preferences snapshot is authoritative.
+        if ('prefs' in msg.payload || msg.payload.restored) {
+          N.allowLanSync = msg.payload.prefs?.allowLanSync === true;
+        }
         if (msg.payload.prefs) {
           G.state.notifications = Boolean(msg.payload.prefs.notifications);
           const autoClassView = msg.payload.prefs.autoClassView !== false;
@@ -313,14 +324,18 @@
           N.episodicSampleCount = msg.payload.episodicSampleCount;
         }
         updateRedDot();
-        const migrated = G.migrateManualPosition?.();
-        const returnChanged = G.reconcileReturnHome?.();
+        migrated = Boolean(G.migrateManualPosition?.());
+        returnChanged = Boolean(G.reconcileReturnHome?.());
         if (needsReconcile || returnChanged) {
           G.reconcile?.();
           G.syncCampusDisplay?.();
         }
         G.render();
-        if (msg.payload.restored || migrated || returnChanged) G.persist?.();
+        } finally {
+          hydrating = prevHydrating;
+        }
+        if (msg.payload.restored) G.persist?.();
+        else if (migrated || returnChanged) origPersist?.();
       }
     }
   };
@@ -443,6 +458,7 @@
   }
 
   function convertNativeCampusToV4(campus, existing) {
+    const cloneJsonValue = (val) => (val && typeof val === 'object' ? JSON.parse(JSON.stringify(val)) : undefined);
     const nodes = (campus.nodes || []).map((n) => ({
       id: n.id,
       name: n.name,
@@ -456,6 +472,8 @@
       open: n.open || '全天可达',
       peakQueue: n.peakQueue || '暂无记录',
       queueBuckets: n.queueBuckets ? { ...n.queueBuckets } : undefined,
+      ...(n.modelSpec && typeof n.modelSpec === 'object' ? { modelSpec: cloneJsonValue(n.modelSpec) } : {}),
+      ...(n.visualStyle && typeof n.visualStyle === 'object' ? { visualStyle: cloneJsonValue(n.visualStyle) } : {}),
       aliases: Array.isArray(n.aliases) ? [...n.aliases] : [],
     }));
     const edges = (campus.edges || []).map((e) => ({
@@ -485,25 +503,37 @@
       customEdited: Boolean(existing?.schedule?.customEdited),
       detectedFromSource: Boolean(existing?.schedule?.detectedFromSource || String(campus.periodSchedule?.id || '').startsWith('imported_')),
     } : existing?.schedule;
+    const nextCampus = {
+      ...(existing || {}),
+      id: campus.id,
+      school: campus.school,
+      name: campus.name,
+      short: campus.short,
+      origin: nodes.some(node => node.id === campus.defaultStartNodeId) ? campus.defaultStartNodeId : '',
+      ...(nodes.some(node => node.id === campus.defaultGoalNodeId) ? { defaultGoalNodeId: campus.defaultGoalNodeId } : {}),
+      nodes,
+      edges,
+      ...(campus.periodSchedule ? { periodSchedule: { ...campus.periodSchedule, periods: nativePeriods } } : {}),
+      ...(importedSchedule?.detectedFromSource ? { periodConfig: {
+        periodCount: nativePeriods.length,
+        afternoonStart: nativePeriods.find(period => G.minutes(period.startTime) >= 720 && G.minutes(period.startTime) < 1080)?.startTime || '',
+        eveningStart: nativePeriods.find(period => G.minutes(period.startTime) >= 1080)?.startTime || '',
+        detectedFromSource: true,
+      } } : {}),
+      ...(importedSchedule ? { schedule: importedSchedule } : {}),
+    };
+    if (campus.visualStyle && typeof campus.visualStyle === 'object' && !Array.isArray(campus.visualStyle)) {
+      nextCampus.visualStyle = cloneJsonValue(campus.visualStyle);
+    } else {
+      delete nextCampus.visualStyle;
+    }
+    if (Array.isArray(campus.buildingPresets)) {
+      nextCampus.buildingPresets = cloneJsonValue(campus.buildingPresets);
+    } else {
+      delete nextCampus.buildingPresets;
+    }
     return {
-      campus: {
-        ...(existing || {}),
-        id: campus.id,
-        school: campus.school,
-        name: campus.name,
-        short: campus.short,
-        origin: nodes.some(node => node.id === campus.defaultStartNodeId) ? campus.defaultStartNodeId : '',
-        nodes,
-        edges,
-        ...(campus.periodSchedule ? { periodSchedule: { ...campus.periodSchedule, periods: nativePeriods } } : {}),
-        ...(importedSchedule?.detectedFromSource ? { periodConfig: {
-          periodCount: nativePeriods.length,
-          afternoonStart: nativePeriods.find(period => G.minutes(period.startTime) >= 720 && G.minutes(period.startTime) < 1080)?.startTime || '',
-          eveningStart: nativePeriods.find(period => G.minutes(period.startTime) >= 1080)?.startTime || '',
-          detectedFromSource: true,
-        } } : {}),
-        ...(importedSchedule ? { schedule: importedSchedule } : {}),
-      },
+      campus: nextCampus,
       closed,
     };
   }
@@ -909,6 +939,7 @@
       }
 
       const prefs = payload.prefs;
+      N.allowLanSync = prefs?.allowLanSync === true;
       if (prefs) {
         G.state.theme = prefs.theme === 'night' ? 'night' : 'day';
         G.state.motion = ['full', 'calm', 'off'].includes(prefs.motion) ? prefs.motion : 'full';
@@ -1765,7 +1796,7 @@
     '通行方式与速度校准',
     '休息防卷保护与排程风格',
     'AI 多级智能体、分层记忆与进化中心',
-    '数据备份与 USB 直连同步',
+    '数据备份与直连同步',
   ];
 
   function toggleHtml(id, label, value) {
@@ -1807,7 +1838,7 @@
       loading: '初始化中',
       unpaired: '未配对（纯本机离线可用）',
       offline: '已配对 · 当前离线',
-      syncing: 'USB 直连同步中…',
+      syncing: '直连同步中…',
       synced: '已与电脑同步',
       conflict: '存在同步冲突',
     })[status] || status;
@@ -2000,6 +2031,7 @@
             : 'OK 整学期上课楼宇已全部收录')
           + '</div>';
 
+      const syncReady = N.sync.status === 'synced' || N.sync.status === 'conflict';
       return G.campusFields()
         + '<div class="sg-native-box">'
         + '<div class="sg-native-meta"><span>// 02A MAPPER · 课表按需补图</span><span class="sg-native-badge ' + (allMissing.length > 0 ? 'warn' : 'ok') + '">' + (allMissing.length > 0 ? ('待补 ' + allMissing.length + ' 栋') : '课表全覆盖') + '</span></div>'
@@ -2010,6 +2042,14 @@
         + '<input id="sg-campus-ai-prompt" type="text" placeholder="如：补充东门、清真食堂与主干步行路网">'
         + G.btn('native-campus-ai', 'AI 按上述描述增量补全路网 →', '', 'tertiary')
         + '</div></details>'
+        + '</div>'
+        + '<div class="sg-native-box sg-history-box">'
+        + '<div class="sg-native-meta"><span>// CAMPUS V2 HISTORY · 跨端地图撤回</span><span class="sg-native-badge ' + (syncReady ? 'ok' : 'warn') + '">' + (syncReady ? '直连已就绪' : '未连接电脑') + '</span></div>'
+        + '<div class="sg-native-row">'
+        + G.btn('campus-undo-last', '撤回上一步', '', 'secondary')
+        + G.btn('campus-history-open', '最近跨端历史回退 →', '', 'tertiary')
+        + '</div>'
+        + '<small class="muted">' + (syncReady ? '支持一键回退本校区最近地图/工坊变更并双端即时刷新。' : '配对并连接电脑后支持跨端历史撤回。') + '</small>'
         + '</div>'
         + G.mapEditor();
     }
@@ -2092,17 +2132,21 @@
       + G.btn('reset-demo', '恢复默认演示数据', '', 'text-btn')
       + '<div id="backup-preview" class="preview" hidden></div>'
       + '<div class="sg-native-box">'
-      + '<div class="sg-native-meta"><span>// USB PINNED HTTPS SYNC</span><span class="sg-native-badge ' + syncClass + '">' + G.esc(syncStatusLabel(N.sync.status)) + '</span></div>'
-      + '<small class="muted">仅支持 USB 数据线隧道直连（127.0.0.1），无线局域网已屏蔽。</small>'
+      + '<div class="sg-native-meta"><span>// PINNED HTTPS SYNC</span><span class="sg-native-badge ' + syncClass + '">' + G.esc(syncStatusLabel(N.sync.status)) + '</span></div>'
+      + G.lanSyncControl()
       + (N.sync.error ? '<small class="muted">' + G.esc(N.sync.error) + '</small>' : '')
       + (N.lastSyncMsg ? '<small class="muted">' + G.esc(N.lastSyncMsg) + '</small>' : '')
       + '<div class="sg-native-row">'
-      + G.btn('open-pair', '扫码配对电脑（USB） →', '', 'secondary')
-      + G.btn('lan-pair-manual', '粘贴 USB 配对串', '', 'tertiary')
-      + G.btn('lan-sync-now', 'USB 直连状态 · 立即同步', '', 'tertiary')
+      + G.btn('open-pair', N.allowLanSync ? '扫码配对电脑' : '扫码配对电脑（USB）', '', 'secondary')
+      + G.btn('lan-pair-manual', N.allowLanSync ? '粘贴配对串' : '粘贴 USB 配对串', '', 'tertiary')
+      + G.btn('lan-sync-now', '立即同步', '', 'tertiary')
+      + '</div>'
+      + '<div class="sg-native-row">'
+      + G.btn('sync-undo-last', '撤回上一步', '', 'secondary')
+      + G.btn('sync-history-open', '最近跨端历史回退 (20) →', '', 'tertiary')
       + '</div>'
       + (N.sync.conflictCount > 0 ? G.btn('open-conflicts', '处理同步冲突（' + N.sync.conflictCount + ' 项）→', '', 'secondary') : '')
-      + (N.sync.status !== 'unpaired' ? G.btn('lan-unpair', '解除 USB 配对', '', 'text-btn') : '')
+      + (N.sync.status !== 'unpaired' ? G.btn('lan-unpair', '解除配对', '', 'text-btn') : '')
       + '</div>';
   }
 
@@ -2659,7 +2703,7 @@
     'lan-pair-manual': () => {
       const content = '<div class="sg-native-box">'
         + '<label>电脑端配对串<textarea id="sg-pair-payload" rows="5" spellcheck="false" placeholder="{&quot;base_url&quot;:&quot;https://127.0.0.1:8765&quot;,&quot;code&quot;:&quot;...&quot;,&quot;fingerprint_sha256&quot;:&quot;...&quot;}"></textarea></label>'
-        + '<small class="muted">仅支持 USB 数据线隧道直连（127.0.0.1）。请在电脑端启动 adb reverse 后粘贴配对串，无线局域网已屏蔽。</small>'
+        + '<small class="muted">' + (N.allowLanSync ? '使用 USB 隧道或带 SHA-256 证书指纹的私有局域网 HTTPS 配对串。' : '仅限 USB 数据线隧道直连（127.0.0.1）。请在电脑端启动 adb reverse 后粘贴配对串。') + '</small>'
         + '<div class="sg-native-row">' + G.btn('lan-pair-manual-submit', '确认配对', '', 'secondary') + '</div>'
         + '</div>';
       G.sheet('LOCAL HTTPS PAIRING', '粘贴配对串直连', content);
@@ -2688,7 +2732,7 @@
       try {
         const res = await callNative('syncLanNow');
         N.sync = res;
-        N.lastSyncMsg = 'USB 直连状态：' + syncStatusLabel(res.status);
+        N.lastSyncMsg = '直连状态：' + syncStatusLabel(res.status);
         G.render();
         G.toast(N.lastSyncMsg);
       } catch (err) {
@@ -2702,14 +2746,170 @@
       try {
         const res = await callNative('unpairLan');
         N.sync = res;
-        N.lastSyncMsg = '已解除 USB 配对';
+        N.lastSyncMsg = '已解除配对';
         G.render();
         G.toast(N.lastSyncMsg);
       } catch (err) {
         G.toast(err.message || '解除配对失败');
       }
     },
+
+    'campus-undo-last': () => undoLatestHistory({
+      entityType: 'campus_v2',
+      entityId: G.state.campus?.id || '',
+      label: '校园地图',
+    }),
+
+    'campus-history-open': () => openHistoryDrawer({
+      eyebrow: 'CAMPUS V2 // CROSS-DEVICE UNDO',
+      title: '校园地图跨端历史回退',
+      entityType: 'campus_v2',
+      entityId: G.state.campus?.id || '',
+    }),
+
+    'sync-undo-last': () => undoLatestHistory({ label: '跨端变更' }),
+
+    'sync-history-open': () => openHistoryDrawer({
+      eyebrow: 'SYNC HISTORY // LAST 20',
+      title: '最近 20 步跨端历史回退',
+    }),
+
+    'history-refresh': () => {
+      if (historyManager?.panel.isConnected && !historyManager.busy) return loadSyncHistory(historyManager);
+    },
+
+    'history-rollback': async (historyId) => {
+      const id = String(historyId || '').trim();
+      if (!id) return;
+      if (historyManager?.busy) return;
+      if (historyManager) {
+        historyManager.busy = true;
+        renderSyncHistory(historyManager);
+      }
+      try {
+        const res = await callNative('rollbackSyncHistoryV2', { historyId: id });
+        if (res?.sync) N.sync = res.sync;
+        N.lastSyncMsg = '已回退历史变更 · 修订 ' + String(res?.revision ?? '—');
+        G.render();
+        G.toast(N.lastSyncMsg);
+        if (historyManager?.panel.isConnected) await loadSyncHistory(historyManager);
+      } catch (err) {
+        if (historyManager) historyManager.busy = false;
+        if (historyManager?.panel.isConnected) renderSyncHistory(historyManager);
+        G.toast(err.message || '历史回退失败');
+      }
+    },
   });
+
+  const historyEntityLabels = {
+    campus_v2: '校园地图',
+    course_catalog: '课表',
+    day_override: '调课覆盖',
+    rest_rules: '休息保护',
+    unified_event: '待办事件',
+    scheduled_block: '排程块',
+    habit_rule: '习惯规则',
+    habit_instance: '习惯打卡',
+    episodic_sample: 'L2 样本',
+    l3_memory: 'L3 记忆',
+  };
+
+  let historyManager = null;
+
+  function formatHistoryTime(iso) {
+    if (typeof iso !== 'string' || !iso) return '—';
+    const d = new Date(iso);
+    if (!Number.isFinite(d.getTime())) return iso.slice(5, 16).replace('T', ' ');
+    return String(d.getMonth() + 1).padStart(2, '0') + '-'
+      + String(d.getDate()).padStart(2, '0') + ' '
+      + String(d.getHours()).padStart(2, '0') + ':'
+      + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  function renderSyncHistory(manager) {
+    if (!manager.panel.isConnected) return;
+    const { items, busy, error } = manager;
+    const disabled = busy ? ' disabled' : '';
+    const rowsHtml = items.length
+      ? '<ul class="sg-history-list">' + items.map((item) => {
+        const entityLabel = historyEntityLabels[item.entityType] || item.entityType;
+        const actor = item.actorDeviceId ? String(item.actorDeviceId).slice(0, 12) : '桌面端';
+        const revLabel = 'r' + String(item.prevRevision ?? 0) + '→r' + String(item.newRevision ?? 0);
+        const canRollback = item.canRollback !== false;
+        return '<li class="sg-history-row">'
+          + '<div class="sg-history-detail">'
+          + '<div class="sg-history-meta">'
+          + '<span class="sg-native-badge">' + G.esc(entityLabel) + '</span>'
+          + '<code>' + G.esc(revLabel) + '</code>'
+          + '<time>' + G.esc(formatHistoryTime(item.createdAt)) + '</time>'
+          + '</div>'
+          + '<div class="sg-history-summary">' + G.esc(item.summary || item.action || item.entityId) + '</div>'
+          + '<small class="muted">来源：' + G.esc(actor) + ' · #' + G.esc(String(item.seq ?? '')) + '</small>'
+          + '</div>'
+          + (canRollback
+            ? '<button type="button" class="secondary" data-action="history-rollback" data-value="' + G.esc(item.historyId) + '"' + disabled + '>回退</button>'
+            : '<span class="sg-native-badge">已归档</span>')
+          + '</li>';
+      }).join('') + '</ul>'
+      : '';
+    const status = error ? G.esc(error) : busy ? '正在同步历史记录…' : items.length ? '共 ' + items.length + ' 条可追溯变更' : '暂无可回退的跨端历史记录';
+    manager.panel.innerHTML = '<div class="sg-history-head">'
+      + '<small class="muted" role="status">' + status + '</small>'
+      + '<button type="button" class="tertiary" data-action="history-refresh"' + disabled + '>刷新</button>'
+      + '</div>'
+      + rowsHtml;
+  }
+
+  async function loadSyncHistory(manager) {
+    manager.busy = true;
+    manager.error = '';
+    renderSyncHistory(manager);
+    try {
+      const res = await callNative('listSyncHistoryV2', {
+        limit: 20,
+        ...(manager.entityType ? { entityType: manager.entityType } : {}),
+        ...(manager.entityId ? { entityId: manager.entityId } : {}),
+      });
+      manager.items = Array.isArray(res?.items) ? res.items : [];
+    } catch (err) {
+      manager.items = [];
+      manager.error = err.message || '读取跨端历史失败';
+    } finally {
+      manager.busy = false;
+      renderSyncHistory(manager);
+    }
+  }
+
+  function openHistoryDrawer({ eyebrow, title, entityType, entityId }) {
+    G.sheet(eyebrow, title, '<div class="sg-history-manager"></div>');
+    const panel = document.querySelector('#overlay .sg-history-manager');
+    if (!panel) return;
+    historyManager = { panel, entityType: entityType || '', entityId: entityId || '', items: [], busy: false, error: '' };
+    return loadSyncHistory(historyManager);
+  }
+
+  async function undoLatestHistory({ entityType, entityId, label }) {
+    try {
+      const list = await callNative('listSyncHistoryV2', {
+        limit: 10,
+        ...(entityType ? { entityType } : {}),
+        ...(entityId ? { entityId } : {}),
+      });
+      const items = Array.isArray(list?.items) ? list.items : [];
+      const target = items.find((item) => item && item.canRollback !== false && item.historyId);
+      if (!target) {
+        G.toast('暂无可撤回的' + (label || '跨端') + '记录');
+        return;
+      }
+      const res = await callNative('rollbackSyncHistoryV2', { historyId: target.historyId });
+      if (res?.sync) N.sync = res.sync;
+      N.lastSyncMsg = '已撤回：' + (target.summary || label || '上一步变更');
+      G.render();
+      G.toast(N.lastSyncMsg);
+    } catch (err) {
+      G.toast(err.message || '撤回失败');
+    }
+  }
 
   // 立即拉取 SQLite 全量初始态
   void callNative('bootstrap').then(hydrateFromBootstrap).catch(() => {

@@ -11,7 +11,7 @@ internal class LiveScheduleActionReceiver : BroadcastReceiver() {
     val actionIntent = intent ?: return
     val action = actionIntent.getStringExtra(EXTRA_ACTION)?.takeIf { it.isNotBlank() } ?: return
     if (action == "hide") {
-      LiveScheduleService.stop(context)
+      sendLiveCommand(context, liveCommand(context, ACTION_STOP))
       return
     }
     val targetPage = actionIntent.getStringExtra(EXTRA_TARGET_PAGE)

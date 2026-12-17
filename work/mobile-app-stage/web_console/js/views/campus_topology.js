@@ -1,4 +1,4 @@
-import { generateBuildingStyle, horizonMatrix, isConnected, pushSync, sync } from "../api.js";
+import { generateBuildingStyle, historyV2, horizonMatrix, isConnected, pushSync, rollbackHistoryV2, sync } from "../api.js";
 import { drawIsoBuilding, renderIso, svgElement } from "../lib/iso_renderer.js";
 
 const KINDS = ["teaching", "dorm", "library", "canteen", "depot"];
@@ -9,7 +9,8 @@ const EDGE_ATTRS = ["normal", "stairs", "blocked"];
 export function renderCampusTopology(root, context) {
   root.className = "view topology-view";
   root.innerHTML = `
-    <header class="view-header"><div><span class="eyebrow">L3 / CAMPUS TOPOLOGY</span><h1>校园拓扑编辑器</h1></div><div class="toolbar"><span class="tag" data-topology-status>读取校区</span><button type="button" class="signal-button" data-topology-save>保存校区</button></div></header>
+    <header class="view-header"><div><span class="eyebrow">L3 / CAMPUS TOPOLOGY</span><h1>校园拓扑编辑器</h1></div><div class="toolbar"><span class="tag" data-topology-status>读取校区</span><button type="button" data-topology-undo title="撤回上一步 (Ctrl+Z)" disabled>↶ 撤回</button><button type="button" data-topology-history-toggle aria-expanded="false">历史版本</button><button type="button" class="signal-button" data-topology-save>保存校区</button></div></header>
+    <section class="panel stack is-hidden" data-topology-history-panel><div class="panel-title"><div><span class="eyebrow">// CAMPUS HISTORY</span><h2>校区历史版本（最近 20 步）</h2></div><div class="toolbar"><button type="button" data-topology-history-refresh>刷新历史</button><button type="button" data-topology-history-close>关闭</button></div></div><div class="stack" data-topology-history-list><div class="empty">点击历史版本加载变更记录。</div></div></section>
     <section class="topology-layout"><div class="stack">
       <section class="panel stack"><div class="panel-title"><h2>校园地图</h2><span class="tag" data-map-count>0 个节点</span></div>
         <div class="toolbar topology-map-tools"><div class="toolbar topology-view-toggle" role="group" aria-label="地图视图"><button type="button" data-map-mode="iso" aria-pressed="true">2.5D 全校等距</button><button type="button" data-map-mode="flat" aria-pressed="false">2D 工程平面</button></div><button type="button" data-map-zoom="in" aria-label="放大地图">+</button><button type="button" data-map-zoom="out" aria-label="缩小地图">−</button><button type="button" data-map-zoom="reset">重置视野</button><span class="topology-coordinates" data-map-coordinates>校园基准坐标</span></div>
@@ -35,6 +36,11 @@ export function renderCampusTopology(root, context) {
   const nodeFormFields = root.querySelectorAll("[data-node-field]");
   const workshopHost = root.querySelector("[data-workshop-map]");
   const presetsHost = root.querySelector("[data-preset-list]");
+  const statusTag = root.querySelector("[data-topology-status]");
+  const undoButton = root.querySelector("[data-topology-undo]");
+  const historyToggle = root.querySelector("[data-topology-history-toggle]");
+  const historyPanel = root.querySelector("[data-topology-history-panel]");
+  const historyList = root.querySelector("[data-topology-history-list]");
   let campus = null;
   let revision = 0;
   let selectedNodeId = "";
@@ -48,6 +54,20 @@ export function renderCampusTopology(root, context) {
   let zoom = 1;
   let generated = null;
   let generatedForNodeId = "";
+  let isHydrating = false;
+  let isDragging = false;
+  let isSaving = false;
+  let dirtyWhileSaving = false;
+  let pendingRemoteReload = false;
+  let autoSaveTimer = 0;
+  let historyDrawerOpen = false;
+  let latestRollbackId = "";
+  let disposed = false;
+
+  const isEditingInside = () => {
+    const active = document.activeElement;
+    return Boolean(active && root.contains(active) && ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName));
+  };
 
   const campusId = () => document.querySelector("[data-campus]")?.value || "";
   const nodeMap = () => new Map((campus?.nodes || []).map((node) => [node.id, node]));
@@ -97,9 +117,20 @@ export function renderCampusTopology(root, context) {
     const centerY = (minY + maxY) / 2;
     const unit = Math.min(4, 850 / Math.max(1, maxX - minX + maxY - minY));
     const project = mapMode === "iso"
-      ? (x, y, z = 0) => [((x - centerX) - (y - centerY)) * unit, (((x - centerX) + (y - centerY)) / 2 - z) * unit]
+      ? (x, y, z = 0) => [(x - centerX) * unit, (y - centerY - z) * unit]
       : (x, y, z = 0) => [(x - centerX) * unit, (y - centerY - z) * unit];
     return { unit, project, bounds: { minX, maxX, minY, maxY, centerX, centerY } };
+  }
+
+  function isoBuildingProject(node, project, unit) {
+    const nodeX = Number(node.x) || 0;
+    const nodeY = Number(node.y) || 0;
+    const [anchorX, anchorY] = project(nodeX, nodeY, 0);
+    return (vx, vy, vz = 0) => {
+      const dx = vx - nodeX;
+      const dy = vy - nodeY;
+      return [anchorX + (dx - dy) * unit, anchorY + ((dx + dy) / 2 - vz) * unit];
+    };
   }
 
   function edgePath(edge, byId, project, flat) {
@@ -288,19 +319,14 @@ export function renderCampusTopology(root, context) {
       : layer === "courses" ? values.courseCounts.values() : values.routeCounts.values();
     const maximum = Math.max(1, ...activeValues);
     const defs = svgElement("defs");
-    const pattern = svgElement("pattern", { id: "topology-grid", width: mapMode === "iso" ? 32 : 24,
-      height: mapMode === "iso" ? 16 : 24, patternUnits: "userSpaceOnUse" });
-    pattern.append(svgElement("path", { d: mapMode === "iso" ? "M 0 0 L 32 16 M 32 0 L 0 16" : "M 24 0 H 0 V 24",
+    const pattern = svgElement("pattern", { id: "topology-grid", width: 24, height: 24, patternUnits: "userSpaceOnUse" });
+    pattern.append(svgElement("path", { d: "M 24 0 H 0 V 24",
       fill: "none", stroke: "#8a9181", "stroke-opacity": ".3", "stroke-width": ".55" }));
     defs.append(pattern);
-    const plate = svgElement("path", { d: mapMode === "iso" ? "M -520 30 L -220 -150 L 430 -120 L 520 50 L 110 245 L -475 155 Z" : "M -535 -345 H 535 V 345 H -535 Z",
+    const plate = svgElement("path", { d: "M -535 -345 H 535 V 345 H -535 Z",
       fill: "url(#topology-grid)", stroke: "#8c9186", "stroke-width": 1 });
     svg.append(defs, plate);
     const grid = svgElement("g", { class: "topology-grid-labels", "aria-hidden": "true" });
-    for (let coordinate = -500; coordinate <= 500; coordinate += 100) {
-      const tick = svgElement("text", { x: coordinate, y: mapMode === "iso" ? 225 : 325 }); tick.textContent = `${coordinate}`; grid.append(tick);
-      grid.append(svgElement("path", { d: `M ${coordinate} ${mapMode === "iso" ? 218 : 316} v 8`, stroke: "currentColor", "stroke-width": ".6" }));
-    }
     const north = svgElement("g", { class: "topology-north", transform: "translate(485 -328)" });
     north.append(svgElement("path", { d: "M 0 24 L 0 0 M 0 0 L -5 9 M 0 0 L 5 9", fill: "none", stroke: "currentColor", "stroke-width": 1.5 }));
     const northText = svgElement("text", { y: 37, "text-anchor": "middle" }); northText.textContent = "北"; north.append(northText); grid.append(north); svg.append(grid);
@@ -312,7 +338,8 @@ export function renderCampusTopology(root, context) {
     svg.append(viewport);
     appendRoads(mapContent, byId, project, values);
     const occupied = [];
-    const nodeOrder = [...campus.nodes].sort((left, right) => (Number(left.x) + Number(left.y)) - (Number(right.x) + Number(right.y)));
+    const nodeOrder = [...campus.nodes].sort((left, right) =>
+      ((Number(left.y) || 0) - (Number(right.y) || 0)) || ((Number(left.x) || 0) - (Number(right.x) || 0)));
     if (mapMode === "iso") {
       for (const node of nodeOrder) {
         const foot = project(Number(node.x) || 0, Number(node.y) || 0);
@@ -333,7 +360,7 @@ export function renderCampusTopology(root, context) {
       if (mapMode === "iso") {
         isoRendered = drawIsoBuilding(nodeGroup, { ...node,
           visualStyle: { ...campus.visualStyle, ...node.visualStyle } },
-        { project, scale: unit, selected: node.id === selectedNodeId || node.id === focusNodeId, heat: heatValue, courseCount });
+        { project: isoBuildingProject(node, project, unit), scale: unit, selected: node.id === selectedNodeId || node.id === focusNodeId, heat: heatValue, courseCount });
       } else {
         const [cx, cy] = project(Number(node.x) || 0, Number(node.y) || 0);
         drawFlatBuilding(nodeGroup, node, cx, cy, courseCount, heatValue, maximum, node.id === selectedNodeId || node.id === focusNodeId);
@@ -353,6 +380,7 @@ export function renderCampusTopology(root, context) {
         if (event.button !== 0 || event.target.closest?.(".topology-road-badge")) return;
         event.preventDefault(); event.stopPropagation();
         selectedNodeId = node.id; selectedEdgeId = ""; focusNodeId = node.id;
+        isDragging = true;
         const origNodeX = Number(node.x) || 0;
         const origNodeY = Number(node.y) || 0;
         const [initialX, initialY] = project(origNodeX, origNodeY);
@@ -369,15 +397,8 @@ export function renderCampusTopology(root, context) {
           const deltaY = (local.y - panY) / zoom - startProjY;
           if (!moved && Math.hypot(deltaX, deltaY) < 2) return;
           moved = true;
-          if (mapMode === "iso") {
-            const dIsoX = deltaX / unit;
-            const dIsoY = 2 * deltaY / unit;
-            node.x = Math.round((origNodeX + (dIsoX + dIsoY) / 2) * 2) / 2;
-            node.y = Math.round((origNodeY + (dIsoY - dIsoX) / 2) * 2) / 2;
-          } else {
-            node.x = Math.round((origNodeX + deltaX / unit) * 2) / 2;
-            node.y = Math.round((origNodeY + deltaY / unit) * 2) / 2;
-          }
+          node.x = Math.round((origNodeX + deltaX / unit) * 2) / 2;
+          node.y = Math.round((origNodeY + deltaY / unit) * 2) / 2;
           const [nextX, nextY] = project(node.x, node.y);
           group.setAttribute("transform", `translate(${nextX - initialX} ${nextY - initialY})`);
           const xField = root.querySelector("[data-node-field='x']");
@@ -385,8 +406,14 @@ export function renderCampusTopology(root, context) {
           if (selectedNode()?.id === node.id) { xField.value = node.x; yField.value = node.y; }
         };
         const finish = () => {
+          isDragging = false;
           group.removeEventListener("pointermove", move); group.removeEventListener("pointerup", finish); group.removeEventListener("pointercancel", finish);
           renderMap(); renderInspector();
+          if (moved) scheduleAutoSave();
+          else if (pendingRemoteReload && !isSaving && autoSaveTimer === 0 && !isEditingInside()) {
+            pendingRemoteReload = false;
+            void load();
+          }
         };
         group.addEventListener("pointermove", move); group.addEventListener("pointerup", finish); group.addEventListener("pointercancel", finish);
       });
@@ -420,6 +447,21 @@ export function renderCampusTopology(root, context) {
       top = midY - 200;
       bottom = midY + 200;
     }
+    const plateLeft = left + 20;
+    const plateRight = right - 20;
+    const plateTop = top + 20;
+    const plateBottom = bottom - 20;
+    plate.setAttribute("d", mapMode === "iso"
+      ? `M ${plateLeft} ${plateTop + 22} L ${plateLeft + 22} ${plateTop} H ${plateRight - 22} L ${plateRight} ${plateTop + 22} V ${plateBottom - 22} L ${plateRight - 22} ${plateBottom} H ${plateLeft + 22} L ${plateLeft} ${plateBottom - 22} Z`
+      : `M ${plateLeft} ${plateTop} H ${plateRight} V ${plateBottom} H ${plateLeft} Z`);
+    const tickStart = Math.ceil((plateLeft + 50) / 100) * 100;
+    const tickEnd = Math.floor((plateRight - 50) / 100) * 100;
+    for (let coordinate = tickStart; coordinate <= tickEnd; coordinate += 100) {
+      const tick = svgElement("text", { x: coordinate, y: plateBottom - 8 });
+      tick.textContent = `${coordinate}`;
+      grid.append(tick);
+      grid.append(svgElement("path", { d: `M ${coordinate} ${plateBottom - 16} v 8`, stroke: "currentColor", "stroke-width": ".6" }));
+    }
     north.setAttribute("transform", `translate(${right - 36} ${top + 28})`);
     svg.setAttribute("viewBox", `${left} ${top} ${right - left} ${bottom - top}`);
     mapHost.replaceChildren(svg);
@@ -430,7 +472,7 @@ export function renderCampusTopology(root, context) {
     root.querySelector("[data-layer-metrics]").textContent = layer === "none" ? "地图已叠加本周课表节数，可切换图层查看负荷与通勤瓶颈。"
       : `${layer === "tasks" ? "近 7 天排程分钟" : layer === "courses" ? "本周课程节数" : "跨楼路段使用频次"} 已叠加至校园地图。`;
     root.querySelector("[data-map-legend]").textContent = mapMode === "iso"
-      ? "建筑深度按 x + y 排序 · 拖动建筑校准 · 滚轮缩放 · 拖动空白区域平移"
+      ? "正北朝上 1:1 布局 · 建筑按南北深度排序 · 拖动建筑校准 · 滚轮缩放 · 拖动空白区域平移"
       : "平面轮廓按功能分类 · 拖动建筑校准 · 滚轮缩放 · 拖动空白区域平移";
     setFocusClasses();
     wireViewport(svg, viewport);
@@ -501,6 +543,7 @@ export function renderCampusTopology(root, context) {
       adjacency.append(row);
     }
     const host = root.querySelector("[data-edge-list]"); host.replaceChildren();
+    const byId = nodeMap();
     for (const edge of campus?.edges || []) {
       const row = document.createElement("div"); row.className = `topology-edge-row${selectedEdgeId === edge.id ? " is-selected" : ""}`;
       const from = document.createElement("select"); const to = document.createElement("select");
@@ -514,13 +557,13 @@ export function renderCampusTopology(root, context) {
       const remove = document.createElement("button"); remove.type = "button"; remove.className = "danger-button"; remove.textContent = "删除";
       const label = document.createElement("span"); label.textContent = `${byId.get(edge.from)?.name || edge.from} ↔ ${byId.get(edge.to)?.name || edge.to}`;
       label.addEventListener("click", () => { selectedEdgeId = edge.id; selectedNodeId = ""; renderMap(); renderInspector(); });
-      const update = () => renderMap();
+      const update = () => { renderMap(); scheduleAutoSave(); };
       from.addEventListener("change", () => { edge.from = from.value; label.textContent = `${nodeMap().get(edge.from)?.name || edge.from} ↔ ${nodeMap().get(edge.to)?.name || edge.to}`; update(); });
       to.addEventListener("change", () => { edge.to = to.value; label.textContent = `${nodeMap().get(edge.from)?.name || edge.from} ↔ ${nodeMap().get(edge.to)?.name || edge.to}`; update(); });
       walk.addEventListener("change", () => { edge.walkMin = Number(walk.value); edge.manualWalk = true; update(); });
       bike.addEventListener("change", () => { edge.bikeMin = Number(bike.value); edge.manualWalk = true; update(); });
       attr.addEventListener("change", () => { edge.attr = attr.value; update(); });
-      remove.addEventListener("click", (event) => { event.stopPropagation(); campus.edges = campus.edges.filter((item) => item.id !== edge.id); if (selectedEdgeId === edge.id) selectedEdgeId = ""; renderInspector(); renderMap(); });
+      remove.addEventListener("click", (event) => { event.stopPropagation(); campus.edges = campus.edges.filter((item) => item.id !== edge.id); if (selectedEdgeId === edge.id) selectedEdgeId = ""; renderInspector(); renderMap(); scheduleAutoSave(); });
       row.append(label, from, to, walk, bike, attr, remove); host.append(row);
     }
     if (!host.childElementCount) host.textContent = "还没有通勤路段。";
@@ -538,59 +581,233 @@ export function renderCampusTopology(root, context) {
       apply.addEventListener("click", () => {
         const node = selectedNode(); if (!node) return context.toast("请先选中需要应用预设的建筑。");
         node.modelSpec = structuredClone(preset.modelSpec); node.visualStyle = structuredClone(preset.visualStyle || campus.visualStyle || {});
-        generated = null; generatedForNodeId = ""; renderMap(); renderInspector();
+        generated = null; generatedForNodeId = ""; renderMap(); renderInspector(); scheduleAutoSave();
       });
       const rename = document.createElement("button"); rename.type = "button"; rename.textContent = "重命名";
       rename.addEventListener("click", () => {
         const name = window.prompt("预设名称", preset.name || "");
-        if (name?.trim()) { preset.name = name.trim(); renderPresets(); }
+        if (name?.trim()) { preset.name = name.trim(); renderPresets(); scheduleAutoSave(); }
       });
       const remove = document.createElement("button"); remove.type = "button"; remove.className = "danger-button"; remove.textContent = "删除";
-      remove.addEventListener("click", () => { campus.buildingPresets = campus.buildingPresets.filter((item) => item.id !== preset.id); renderPresets(); });
+      remove.addEventListener("click", () => { campus.buildingPresets = campus.buildingPresets.filter((item) => item.id !== preset.id); renderPresets(); scheduleAutoSave(); });
       row.append(apply, rename, remove); presetsHost.append(row);
     }
     if (!presetsHost.childElementCount) presetsHost.textContent = "尚无建筑预设。选中建筑后可保存造型。";
   }
 
+  function updateUndoButtonState() {
+    if (undoButton) undoButton.disabled = !campus || !isConnected() || (!autoSaveTimer && !latestRollbackId);
+  }
+
+  function setTopologyStatus(text, stateClass = "") {
+    if (!statusTag) return;
+    statusTag.textContent = text;
+    statusTag.className = stateClass ? `tag ${stateClass}` : "tag";
+  }
+
+  function scheduleAutoSave() {
+    if (isHydrating || disposed || !campus || !isConnected()) return;
+    if (autoSaveTimer) window.clearTimeout(autoSaveTimer);
+    setTopologyStatus(`版本 ${revision} / 待自动保存…`, "warn");
+    updateUndoButtonState();
+    autoSaveTimer = window.setTimeout(() => {
+      autoSaveTimer = 0;
+      void flushAutoSave({ silentToast: true });
+    }, 800);
+  }
+
+  async function flushAutoSave({ silentToast = false, successMessage = "校园拓扑已保存并写入 V2 同步账本。" } = {}) {
+    if (autoSaveTimer) {
+      window.clearTimeout(autoSaveTimer);
+      autoSaveTimer = 0;
+    }
+    if (disposed || !campus || !isConnected()) return;
+    if (isSaving) {
+      dirtyWhileSaving = true;
+      return;
+    }
+    try {
+      await saveCampus(successMessage, { silentToast });
+    } catch (error) {
+      context.toast(error.message);
+      if (error.status === 409) void load();
+    }
+  }
+
+  async function refreshHistory({ quiet = false } = {}) {
+    if (!isConnected() || !campus?.id || disposed) {
+      latestRollbackId = "";
+      updateUndoButtonState();
+      if (historyList) historyList.innerHTML = '<div class="empty">连接桌面服务并加载校区后查看历史版本。</div>';
+      return;
+    }
+    try {
+      const result = await historyV2({ entityType: "campus_v2", entityId: campus.id, limit: 20 });
+      const items = Array.isArray(result?.items) ? result.items : [];
+      latestRollbackId = items.find((item) => item.canRollback !== false)?.historyId || "";
+      updateUndoButtonState();
+      if (!historyDrawerOpen && quiet) return;
+      historyList.replaceChildren();
+      if (!items.length) {
+        historyList.innerHTML = '<div class="empty">当前校区暂无历史变更记录。</div>';
+        return;
+      }
+      for (const item of items) {
+        const row = document.createElement("div");
+        row.className = "detail-row";
+        const info = document.createElement("div");
+        info.className = "stack";
+        const title = document.createElement("strong");
+        title.textContent = item.summary || `${item.action || "update"} · v${item.prevRevision ?? 0} → v${item.newRevision ?? 0}`;
+        const meta = document.createElement("span");
+        meta.className = "status-line";
+        const when = item.createdAt ? new Date(item.createdAt).toLocaleString("zh-CN") : "";
+        meta.textContent = `v${item.prevRevision ?? 0} → v${item.newRevision ?? 0} · 设备 ${item.actorDeviceId || "未知"}${when ? ` · ${when}` : ""}${item.revertsHistoryId ? " · 回退操作" : ""}`;
+        info.append(title, meta);
+        const action = document.createElement("button");
+        action.type = "button";
+        action.textContent = "回退到此前";
+        action.disabled = item.canRollback === false;
+        action.addEventListener("click", async () => {
+          action.disabled = true;
+          try {
+            if (autoSaveTimer) { window.clearTimeout(autoSaveTimer); autoSaveTimer = 0; }
+            await rollbackHistoryV2(item.historyId);
+            await load();
+            await refreshHistory();
+            context.toast("已回退校区到选定变更之前。");
+          } catch (error) {
+            context.toast(error.message);
+            action.disabled = item.canRollback === false;
+          }
+        });
+        row.append(info, action);
+        historyList.append(row);
+      }
+    } catch (error) {
+      if (!quiet) context.toast(error.message);
+    }
+  }
+
+  async function undoLatest() {
+    if (!campus?.id || !isConnected() || disposed) return;
+    if (autoSaveTimer) {
+      window.clearTimeout(autoSaveTimer);
+      autoSaveTimer = 0;
+      await load();
+      context.toast("已撤销尚未保存的本地调整。");
+      return;
+    }
+    try {
+      const result = await historyV2({ entityType: "campus_v2", entityId: campus.id, limit: 20 });
+      const items = Array.isArray(result?.items) ? result.items : [];
+      const target = items.find((item) => item.canRollback !== false);
+      if (!target) {
+        latestRollbackId = "";
+        updateUndoButtonState();
+        return context.toast("当前没有可撤回的校区变更。");
+      }
+      await rollbackHistoryV2(target.historyId);
+      await load();
+      await refreshHistory({ quiet: true });
+      context.toast("已撤回上一步校区变更。");
+    } catch (error) {
+      context.toast(error.message);
+    }
+  }
+
   async function load() {
-    if (!isConnected()) return;
-    const response = await sync();
-    const selected = response.entities.find((item) => item.entityType === "campus_v2" && !item.deleted
-      && item.entityId === campusId());
-    if (!selected) { campus = null; renderMap(); renderInspector(); return; }
-    campus = structuredClone(selected.payload); revision = selected.revision;
-    if (!selectedNodeId || !campus.nodes.some((node) => node.id === selectedNodeId)) selectedNodeId = campus.nodes[0]?.id || "";
-    try { matrix = await horizonMatrix(campus.id, monday(localDate()), 14); } catch { matrix = null; }
-    renderMap(); renderInspector();
-    root.querySelector("[data-topology-status]").textContent = `版本 ${revision} / 已加载`;
+    if (!isConnected() || disposed) return;
+    isHydrating = true;
+    try {
+      const response = await sync();
+      const selected = response.entities.find((item) => item.entityType === "campus_v2" && !item.deleted
+        && item.entityId === campusId());
+      if (!selected) {
+        campus = null;
+        latestRollbackId = "";
+        renderMap(); renderInspector(); updateUndoButtonState();
+        return;
+      }
+      campus = structuredClone(selected.payload); revision = selected.revision;
+      if (!selectedNodeId || !campus.nodes.some((node) => node.id === selectedNodeId)) selectedNodeId = campus.nodes[0]?.id || "";
+      try { matrix = await horizonMatrix(campus.id, monday(localDate()), 14); } catch { matrix = null; }
+      renderMap(); renderInspector();
+      setTopologyStatus(`版本 ${revision} / 已加载`);
+    } finally {
+      isHydrating = false;
+    }
+    void refreshHistory({ quiet: true });
   }
 
-  async function saveCampus(successMessage = "校园拓扑已保存并写入 V2 同步账本。") {
+  async function saveCampus(successMessage = "校园拓扑已保存并写入 V2 同步账本。", { silentToast = false } = {}) {
     if (!campus || !isConnected()) throw new Error("请先连接桌面服务并加载一个 V2 校区。");
-    const envelope = { schemaVersion: 2, changeId: crypto.randomUUID(), entityType: "campus_v2", entityId: campus.id,
-      campusId: campus.id, baseRevision: revision, revision: revision + 1, deleted: false,
-      updatedAt: new Date().toISOString(), payload: campus };
-    const response = await pushSync([envelope]);
-    const receipt = response.receipts?.find((item) => (item.clientMutationId ?? item.changeId) === envelope.changeId);
-    if (!receipt || (receipt.status !== "applied" && receipt.status !== "duplicate")) throw new Error("服务器未确认校区保存，请检查同步冲突。");
-    revision = receipt.revision;
-    root.querySelector("[data-topology-status]").textContent = `版本 ${revision} / 已保存`;
-    context.toast(successMessage);
+    isSaving = true;
+    dirtyWhileSaving = false;
+    setTopologyStatus("正在保存…");
+    try {
+      const envelope = { schemaVersion: 2, changeId: crypto.randomUUID(), entityType: "campus_v2", entityId: campus.id,
+        campusId: campus.id, baseRevision: revision, revision: revision + 1, deleted: false,
+        updatedAt: new Date().toISOString(), payload: campus };
+      const response = await pushSync([envelope]);
+      const receipt = response.receipts?.find((item) => (item.clientMutationId ?? item.changeId) === envelope.changeId);
+      if (receipt?.status === "conflict") {
+        void load();
+        throw new Error("校区版本已更新（产生同步冲突），已自动刷新最新版本，请检查 L5 同步冲突。");
+      }
+      if (!receipt || (receipt.status !== "applied" && receipt.status !== "duplicate")) throw new Error("服务器未确认校区保存，请检查同步冲突。");
+      revision = receipt.revision;
+      setTopologyStatus(`版本 ${revision} / ${silentToast ? "已自动保存" : "已保存"}`, "ok");
+      if (!silentToast) context.toast(successMessage);
+      void refreshHistory({ quiet: true });
+    } catch (error) {
+      setTopologyStatus(`版本 ${revision} / 保存失败`, "warn");
+      throw error;
+    } finally {
+      isSaving = false;
+      updateUndoButtonState();
+      if (dirtyWhileSaving && !disposed) {
+        dirtyWhileSaving = false;
+        scheduleAutoSave();
+      } else if (pendingRemoteReload && !disposed && !isDragging && !isEditingInside()) {
+        pendingRemoteReload = false;
+        void load();
+      }
+    }
   }
 
-  nodeFormFields.forEach((field) => field.addEventListener("change", () => {
-    const node = selectedNode(); if (!node) return;
-    const key = field.dataset.nodeField;
-    node[key] = key === "aliases" ? field.value.split(",").map((item) => item.trim()).filter(Boolean)
-      : key === "x" || key === "y" ? Number(field.value) : field.value;
-    renderMap(); renderInspector();
-  }));
+  nodeFormFields.forEach((field) => {
+    field.addEventListener("input", () => {
+      const node = selectedNode(); if (!node || isHydrating) return;
+      const key = field.dataset.nodeField;
+      if (key === "aliases") {
+        node[key] = field.value.split(",").map((item) => item.trim()).filter(Boolean);
+      } else if (key === "x" || key === "y") {
+        const value = Number(field.value);
+        if (!Number.isFinite(value)) return;
+        node[key] = value;
+      } else {
+        node[key] = field.value;
+      }
+      renderMap();
+      scheduleAutoSave();
+    });
+    field.addEventListener("change", () => {
+      const node = selectedNode(); if (!node || isHydrating) return;
+      const key = field.dataset.nodeField;
+      node[key] = key === "aliases" ? field.value.split(",").map((item) => item.trim()).filter(Boolean)
+        : key === "x" || key === "y" ? (Number.isFinite(Number(field.value)) ? Number(field.value) : node[key]) : field.value;
+      renderMap(); renderInspector();
+      scheduleAutoSave();
+    });
+  });
   root.querySelector("[data-add-node]").addEventListener("click", () => {
     if (!campus) return context.toast("先创建或同步校区，再添加建筑。");
     const id = `node-${crypto.randomUUID().slice(0, 8)}`;
     const node = { id, name: "新建筑", code: id.toUpperCase(), kind: "teaching", x: campus.nodes.length * 12,
       y: campus.nodes.length * 8, w: 10, d: 10, h: 8, open: "全天", peakQueue: "0", aliases: [] };
     campus.nodes.push(node); selectedNodeId = node.id; selectedEdgeId = ""; renderMap(); renderInspector();
+    scheduleAutoSave();
     root.querySelector("[data-node-field='name']").focus();
   });
   root.querySelector("[data-delete-node]").addEventListener("click", () => {
@@ -600,6 +817,7 @@ export function renderCampusTopology(root, context) {
     if (campus.defaultStartNodeId === selectedNodeId) campus.defaultStartNodeId = campus.nodes[0].id;
     if (campus.defaultGoalNodeId === selectedNodeId) campus.defaultGoalNodeId = campus.nodes[0].id;
     selectedNodeId = campus.nodes[0].id; renderMap(); renderInspector();
+    scheduleAutoSave();
   });
   root.querySelector("[data-add-edge]").addEventListener("click", () => {
     if (!campus || campus.nodes.length < 2) return context.toast("至少需要两个建筑才能添加路段。");
@@ -607,6 +825,7 @@ export function renderCampusTopology(root, context) {
     const toNode = campus.nodes.find((node) => node.id !== fromNode.id);
     campus.edges.push({ id: `route-${crypto.randomUUID().slice(0, 8)}`, from: fromNode.id, to: toNode.id, attr: "normal", walkMin: 5, bikeMin: 2 });
     renderInspector(); renderMap();
+    scheduleAutoSave();
   });
   root.querySelectorAll("[name='heat-layer']").forEach((radio) => radio.addEventListener("change", () => {
     if (!radio.checked) return;
@@ -628,8 +847,21 @@ export function renderCampusTopology(root, context) {
   }));
   root.querySelector("[data-topology-save]").addEventListener("click", async (event) => {
     const button = event.currentTarget; button.disabled = true;
-    try { await saveCampus(); } catch (error) { context.toast(error.message); if (error.status === 409) void load(); }
+    try { await flushAutoSave({ silentToast: false }); }
     finally { button.disabled = false; }
+  });
+  undoButton.addEventListener("click", () => { void undoLatest(); });
+  historyToggle.addEventListener("click", () => {
+    historyDrawerOpen = !historyDrawerOpen;
+    historyPanel.classList.toggle("is-hidden", !historyDrawerOpen);
+    historyToggle.setAttribute("aria-expanded", String(historyDrawerOpen));
+    if (historyDrawerOpen) void refreshHistory();
+  });
+  root.querySelector("[data-topology-history-refresh]").addEventListener("click", () => { void refreshHistory(); });
+  root.querySelector("[data-topology-history-close]").addEventListener("click", () => {
+    historyDrawerOpen = false;
+    historyPanel.classList.add("is-hidden");
+    historyToggle.setAttribute("aria-expanded", "false");
   });
   root.querySelector("[data-add-preset]").addEventListener("click", async () => {
     const node = selectedNode();
@@ -639,7 +871,7 @@ export function renderCampusTopology(root, context) {
     campus.buildingPresets = [...(campus.buildingPresets || []), { id: `preset-${crypto.randomUUID().slice(0, 8)}`,
       name: name.trim(), modelSpec: structuredClone(node.modelSpec), visualStyle: structuredClone(node.visualStyle || campus.visualStyle || {}) }];
     renderPresets();
-    try { await saveCampus("建筑预设已保存至 V2 同步账本。"); } catch (error) { context.toast(error.message); }
+    await flushAutoSave({ silentToast: false, successMessage: "建筑预设已保存至 V2 同步账本。" });
   });
   root.querySelector("[data-generate-style]").addEventListener("click", async () => {
     const node = selectedNode();
@@ -656,6 +888,7 @@ export function renderCampusTopology(root, context) {
       node.modelSpec = structuredClone(generated.modelSpec); node.visualStyle = structuredClone(generated.visualStyle);
       renderMap(); renderInspector();
       root.querySelector("[data-style-status]").textContent = `已应用蓝图 / ${generated.source === "llm" ? "模型生成" : "本地规则"} / ${node.name}`;
+      scheduleAutoSave();
     } catch (error) { context.toast(error.message); }
     finally { button.disabled = false; }
   });
@@ -665,12 +898,50 @@ export function renderCampusTopology(root, context) {
     const name = root.querySelector("[data-preset-name]").value.trim();
     if (name) campus.buildingPresets = [...(campus.buildingPresets || []), {
       id: `preset-${crypto.randomUUID().slice(0, 8)}`, name, modelSpec: structuredClone(node.modelSpec), visualStyle: structuredClone(node.visualStyle) }];
-    try { await saveCampus("蓝图和校区已同步至 V2 账本。"); renderPresets(); }
-    catch (error) { context.toast(error.message); if (error.status === 409) void load(); }
+    renderPresets();
+    await flushAutoSave({ silentToast: false, successMessage: "蓝图和校区已同步至 V2 账本。" });
   });
+  const onV2Sync = () => {
+    if (disposed || !isConnected()) return;
+    if (isDragging || isSaving || autoSaveTimer !== 0 || isEditingInside()) {
+      pendingRemoteReload = true;
+      return;
+    }
+    pendingRemoteReload = false;
+    void load();
+  };
+  const onFocusOut = () => {
+    window.setTimeout(() => {
+      if (disposed || !pendingRemoteReload || isDragging || isSaving || autoSaveTimer !== 0 || isEditingInside()) return;
+      pendingRemoteReload = false;
+      void load();
+    }, 0);
+  };
+  const onKeyDown = (event) => {
+    if (disposed) return;
+    if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return;
+    if (event.key.toLowerCase() !== "z") return;
+    const active = document.activeElement;
+    if (active && ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) return;
+    if (active?.isContentEditable) return;
+    event.preventDefault();
+    void undoLatest();
+  };
+  window.addEventListener("slotgrid:v2-sync", onV2Sync);
+  window.addEventListener("keydown", onKeyDown);
+  root.addEventListener("focusout", onFocusOut);
   root.querySelectorAll("[name='heat-layer']").forEach((radio) => { if (radio.checked) { layer = radio.value; } });
   if (isConnected()) load().catch((error) => context.toast(error.message));
-  return () => {};
+  return () => {
+    disposed = true;
+    if (autoSaveTimer) {
+      window.clearTimeout(autoSaveTimer);
+      autoSaveTimer = 0;
+    }
+    window.removeEventListener("slotgrid:v2-sync", onV2Sync);
+    window.removeEventListener("keydown", onKeyDown);
+    root.removeEventListener("focusout", onFocusOut);
+  };
 }
 
 function localDate() {

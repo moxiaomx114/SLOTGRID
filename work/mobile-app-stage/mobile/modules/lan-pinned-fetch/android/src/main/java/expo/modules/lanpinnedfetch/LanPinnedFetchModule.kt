@@ -4,6 +4,11 @@ import android.Manifest
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.ResultReceiver
+import expo.modules.kotlin.Promise
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
 import expo.modules.kotlin.modules.Module
@@ -27,9 +32,34 @@ private const val MAX_RESPONSE_BYTES = 5_242_880
 private const val DEFAULT_TIMEOUT_MS = 15_000
 
 class LanPinnedFetchModule : Module() {
+  private var appInForeground = false
+
+  private fun scheduleCommand(action: String, payload: JSONObject, promise: Promise) {
+    val context = requireNotNull(appContext.reactContext).applicationContext
+    val handler = Handler(Looper.getMainLooper())
+    var completed = false
+    val timeout = Runnable {
+      completed = true
+      promise.reject("LIVE_TIMEOUT", "日程服务未及时响应。", null)
+    }
+    val receiver = object : ResultReceiver(handler) {
+      override fun onReceiveResult(resultCode: Int, resultData: Bundle?) {
+        if (completed) return
+        completed = true
+        handler.removeCallbacks(timeout)
+        if (resultCode == 0) promise.resolve(null)
+        else promise.reject("LIVE_COMMAND", "日程服务指令执行失败。", null)
+      }
+    }
+    handler.postDelayed(timeout, 10_000L)
+    sendLiveCommand(context, liveCommand(context, action, payload), receiver)
+  }
+
   private fun relayNotificationAction(intent: Intent?) {
     val action = intent?.getStringExtra(LiveScheduleActionReceiver.EXTRA_ACTION) ?: return
-    LiveScheduleService.handleQuickAction(action)
+    appContext.reactContext?.applicationContext?.let { context ->
+      sendLiveCommand(context, liveCommand(context, ACTION_QUICK, JSONObject().put("action", action)))
+    }
     LiveScheduleActionRelay.emit(action,
       intent.getStringExtra(LiveScheduleActionReceiver.EXTRA_TARGET_PAGE),
       intent.getStringExtra(LiveScheduleActionReceiver.EXTRA_EVENT_ID))
@@ -42,9 +72,11 @@ class LanPinnedFetchModule : Module() {
     Name("LanPinnedFetch")
     Events("onLiveScheduleAction")
 
-    OnCreate {
+    OnStartObserving {
       LiveScheduleActionRelay.install { event -> sendEvent("onLiveScheduleAction", event) }
     }
+
+    OnStopObserving { LiveScheduleActionRelay.clear() }
 
     OnDestroy {
       LiveScheduleActionRelay.clear()
@@ -66,6 +98,7 @@ class LanPinnedFetchModule : Module() {
 
     AsyncFunction("getLiveReminderCapabilitiesAsync") {
       val context = requireNotNull(appContext.reactContext).applicationContext
+      val state = readLiveState(context)
       val notificationsGranted = NotificationManagerCompat.from(context).areNotificationsEnabled()
         && (Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED)
       val canPostPromoted = Build.VERSION.SDK_INT >= 36
@@ -75,21 +108,31 @@ class LanPinnedFetchModule : Module() {
         "canPostPromoted" to canPostPromoted,
         "overlayGranted" to Settings.canDrawOverlays(context),
         "sdkInt" to Build.VERSION.SDK_INT,
-        "liveActive" to LiveScheduleService.isRunning(),
-        "overlayActive" to FloatingCapsuleOverlay.isShown(),
+        "liveActive" to (state != null),
+        "overlayActive" to (state?.optBoolean("overlayActive") == true),
       )
+    }
+
+    AsyncFunction("updateLiveScheduleAsync") { payloadJson: String, promise: Promise ->
+      val payload = JSONObject(payloadJson).put("appInForeground", appInForeground)
+      scheduleCommand(ACTION_UPDATE, payload, promise)
     }.runOnQueue(Queues.MAIN)
 
-    AsyncFunction("updateLiveScheduleAsync") { payloadJson: String ->
-      LiveScheduleService.update(requireNotNull(appContext.reactContext).applicationContext, JSONObject(payloadJson))
-    }.runOnQueue(Queues.MAIN)
-
-    AsyncFunction("stopLiveScheduleAsync") {
-      LiveScheduleService.stop(requireNotNull(appContext.reactContext).applicationContext)
+    AsyncFunction("stopLiveScheduleAsync") { promise: Promise ->
+      val context = requireNotNull(appContext.reactContext).applicationContext
+      if (readLiveState(context) == null) {
+        promise.resolve(null)
+        return@AsyncFunction
+      }
+      scheduleCommand(ACTION_STOP, JSONObject(), promise)
     }.runOnQueue(Queues.MAIN)
 
     AsyncFunction("setAppForegroundAsync") { inForeground: Boolean ->
-      LiveScheduleService.setAppForeground(requireNotNull(appContext.reactContext).applicationContext, inForeground)
+      appInForeground = inForeground
+      val context = requireNotNull(appContext.reactContext).applicationContext
+      if (readLiveState(context) == null) return@AsyncFunction
+      val payload = JSONObject().put("appInForeground", inForeground)
+      sendLiveCommand(context, liveCommand(context, ACTION_FOREGROUND, payload))
     }.runOnQueue(Queues.MAIN)
 
     AsyncFunction("openOverlayPermissionSettingsAsync") {
@@ -116,7 +159,7 @@ internal object PinnedLanTransport {
     if (url.protocol != "https") {
       throw IllegalArgumentException("Pinned LAN requests require HTTPS")
     }
-    val host = url.host
+    val host = if (url.host.equals("localhost", ignoreCase = true)) "127.0.0.1" else url.host
     val octets = host.split('.').map { it.toIntOrNull() }
     if (octets.size != 4 || octets.any { it == null || it !in 0..255 }) {
       throw IllegalArgumentException("The paired server must use a private LAN IP address")

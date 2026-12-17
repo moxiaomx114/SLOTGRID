@@ -67,7 +67,8 @@ internal object FloatingCapsuleOverlay {
     }
   }
 
-  fun isShown(): Boolean = root != null
+  var onHidden: (() -> Unit)? = null
+  val isShown: Boolean get() = root != null
 
   fun show(context: Context, value: JSONObject) {
     try {
@@ -139,6 +140,7 @@ internal object FloatingCapsuleOverlay {
       controls = null
       extraButtons = emptyList()
       displayed = null
+      if (currentRoot != null) onHidden?.invoke()
     }
   }
 
@@ -399,7 +401,7 @@ internal object FloatingCapsuleOverlay {
 
   private fun sendAction(context: Context, action: String, targetPage: String?, eventId: String?) {
     if (action == "hide") {
-      LiveScheduleService.stop(context)
+      sendLiveCommand(context, liveCommand(context, ACTION_STOP))
       return
     }
     try {
@@ -411,7 +413,11 @@ internal object FloatingCapsuleOverlay {
       changeMode(context, Mode.COMPACT)
       context.startActivity(intent)
     } catch (_: Exception) {
-      LiveScheduleActionRelay.emit(action, targetPage, eventId)
+      context.sendBroadcast(Intent(context, LiveScheduleActionReceiver::class.java)
+        .setPackage(context.packageName)
+        .putExtra(LiveScheduleActionReceiver.EXTRA_ACTION, action)
+        .putExtra(LiveScheduleActionReceiver.EXTRA_TARGET_PAGE, targetPage)
+        .putExtra(LiveScheduleActionReceiver.EXTRA_EVENT_ID, eventId))
     }
   }
 

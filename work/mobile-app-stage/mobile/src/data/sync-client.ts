@@ -5,10 +5,20 @@ import type { SyncClient, SyncCredentials } from './sync-engine';
 import { requestWithRetry, SyncHttpError } from './sync-engine';
 
 const CREDENTIALS_KEY = 'lan-sync-credentials-v1';
+// Never infer consent from saved endpoints or the last successful channel.
+let lanSyncAllowed = false;
+export function setLanSyncAllowed(enabled: boolean) {
+  lanSyncAllowed = enabled === true;
+}
+
+const validFingerprint = (value: unknown): value is string =>
+  typeof value === 'string' && /^[0-9a-f]{64}$/i.test(value);
+
 type PairingPayload = { base_url: string; usb_base_url?: string; code: string; fingerprint_sha256: string };
 export type SyncV2Fetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 export type SyncV2PushRequest = {
   schemaVersion: 2;
+  conflictStrategy?: 'lww' | 'manual';
   authorization?: Pick<SyncV2AuthorizationState, 'allowL2Samples' | 'allowL3Memory'> & { expectedRevision: number };
   changes?: SyncV2Envelope[]; ackCursor?: number; deviceAppliedRevision?: SyncV2DeviceAppliedRevision[];
   proposalReceipts?: SyncV2ProposalReceipt[];
@@ -116,9 +126,9 @@ export async function setHabitInstanceStatusV2(credentials: SyncCredentials, rul
     'PATCH', { status }, fetchImpl);
 }
 
-async function v2Request<T>(credentials: SyncCredentials, path: string, method: 'GET' | 'POST' | 'PATCH', body: unknown, fetchImpl?: SyncV2Fetch, signal?: AbortSignal): Promise<T> {
+export async function v2Request<T>(credentials: SyncCredentials, path: string, method: 'GET' | 'POST' | 'PATCH', body: unknown, fetchImpl?: SyncV2Fetch, signal?: AbortSignal, timeoutMs?: number): Promise<T> {
   validatePath(path);
-  const response = await requestWithFailover(credentials, path, method, body, fetchImpl, signal);
+  const response = await requestWithFailover(credentials, path, method, body, fetchImpl, signal, timeoutMs);
   if (response.status < 200 || response.status >= 300) {
     const raw = asRecord(response.body); const failure = asRecord(raw.error);
     const message = typeof failure.message === 'string' ? failure.message : typeof raw.detail === 'string' ? raw.detail
@@ -129,29 +139,46 @@ async function v2Request<T>(credentials: SyncCredentials, path: string, method: 
   return response.body as T;
 }
 
-export function parsePairingPayload(value: string): PairingPayload {
+export function parsePairingPayload(value: string, allowLan = false): PairingPayload {
   if (value.length > 2048) throw new Error('二维码内容过长。');
   let parsed: unknown;
   try { parsed = JSON.parse(value); } catch { throw new Error('无法读取配对信息，请重新扫描二维码或粘贴配对串。'); }
+  const envelope = asRecord(parsed);
+  const selected = allowLan === true && envelope.lanPayload
+    ? envelope.lanPayload : envelope.usbPayload || envelope.lanPayload;
+  if (typeof selected === 'string') {
+    try { parsed = JSON.parse(selected); } catch { throw new Error('无法读取配对信息，请重新扫描二维码或粘贴配对串。'); }
+  } else if (selected) {
+    parsed = selected;
+  }
   const payload = asRecord(parsed);
   if (typeof payload.code !== 'string' || payload.code.length < 16 || payload.code.length > 128
-      || typeof payload.fingerprint_sha256 !== 'string' || !/^[0-9a-f]{64}$/i.test(payload.fingerprint_sha256)) throw new Error('配对信息缺少有效的配对码或证书指纹。');
+      || !validFingerprint(payload.fingerprint_sha256)) throw new Error('配对信息缺少有效的配对码或证书指纹。');
   const usb = addressOption(payload.usb_base_url ?? payload.usbBaseUrl);
-  const lanAddress = payload.lan_base_url ?? payload.lanBaseUrl;
-  if (typeof lanAddress === 'string' && lanAddress.trim()) validateAddress(lanAddress);
-  const base = typeof payload.base_url === 'string' ? validateAddress(payload.base_url) : usb;
+  const lan = addressOption(payload.lan_base_url ?? payload.lanBaseUrl, allowLan);
+  const explicit = typeof payload.base_url === 'string' ? validateAddress(payload.base_url, allowLan) : undefined;
+  const base = (allowLan === true && lan) || explicit || usb;
   if (!base) throw new Error('配对信息没有可用的 HTTPS 地址。');
-  if (usb && base !== usb) throw new Error('配对地址必须使用 USB 数据线隧道（127.0.0.1 或 localhost）。');
+  if (usb && base !== usb && (allowLan !== true || isUsbEndpoint(base))) throw new Error('配对地址必须使用 USB 数据线隧道（127.0.0.1 或 localhost）。');
   return { base_url: base, ...(usb ? { usb_base_url: usb } : {}), code: payload.code, fingerprint_sha256: payload.fingerprint_sha256.toLowerCase() };
 }
-function addressOption(value: unknown): string | undefined { return typeof value === 'string' && value.trim() ? validateAddress(value) : undefined; }
-function validateAddress(value: string): string {
+function addressOption(value: unknown, allowLan = false): string | undefined {
+  return typeof value === 'string' && value.trim() ? validateAddress(value, allowLan) : undefined;
+}
+
+function validateAddress(value: string, allowLan = false): string {
   const parts = /^https:\/\/((?:\d{1,3}\.){3}\d{1,3}|localhost):(\d{1,5})\/?$/i.exec(value);
-  if (!parts) throw new Error('当前版本已屏蔽无线局域网，请扫描电脑端 USB 数据线直连二维码。');
+  if (!parts) {
+    if (allowLan === true) throw new Error('配对地址格式无效，请检查 HTTPS 地址。');
+    throw new Error('当前版本已屏蔽无线局域网，请扫描电脑端 USB 数据线直连二维码。');
+  }
   const host = parts[1].toLowerCase(), port = Number(parts[2]), octets = host === 'localhost' ? [] : host.split('.').map(Number);
-  const loopback = host === 'localhost' || host === '127.0.0.1'
-    && octets.length === 4 && host === octets.join('.') && octets.every((n) => n >= 0 && n <= 255);
-  if (!loopback) throw new Error('当前版本已屏蔽无线局域网，请扫描电脑端 USB 数据线直连二维码。');
+  const loopback = host === 'localhost' || host === '127.0.0.1';
+  const [first, second] = octets;
+  const privateIpv4 = octets.length === 4 && host === octets.join('.') && octets.every(n => n <= 255)
+    && (first === 10 || (first === 172 && second >= 16 && second <= 31) || (first === 192 && second === 168));
+  if (!loopback && allowLan !== true) throw new Error('当前版本已屏蔽无线局域网，请扫描电脑端 USB 数据线直连二维码。');
+  if (!loopback && !privateIpv4) throw new Error('局域网配对地址必须使用私有 IPv4 地址。');
   if (port < 1 || port > 65535) throw new Error('USB 直连配对地址的端口无效。');
   const parsed = new URL(value);
   if (parsed.protocol !== 'https:' || parsed.hostname !== host || Number(parsed.port || 443) !== port || parsed.username || parsed.password || parsed.pathname !== '/' || parsed.search || parsed.hash) throw new Error('配对地址格式无效，请检查 HTTPS 地址。');
@@ -181,7 +208,7 @@ export async function completePairing(payload: PairingPayload, deviceName: strin
       if (typeof result.device_id !== 'string' || typeof result.token !== 'string') throw new Error('电脑端配对凭据格式无效。');
       return { deviceId: result.device_id, token: result.token, baseUrl: payload.base_url,
         ...(payload.usb_base_url ? { usbBaseUrl: payload.usb_base_url } : {}),
-        fingerprintSha256: payload.fingerprint_sha256, activeBaseUrl: payload.base_url, activeChannel: 'usb' };
+        fingerprintSha256: payload.fingerprint_sha256, activeBaseUrl: payload.base_url, activeChannel: isUsbEndpoint(payload.base_url) ? 'usb' : 'lan' };
     }
     if (result.status !== 'waiting') throw new Error('电脑端配对请求已失效。');
     await abortableWait(wait, 1500, signal);
@@ -191,6 +218,8 @@ export async function completePairing(payload: PairingPayload, deviceName: strin
 export function createPairingRequest(payload: PairingPayload): (path: string, options?: RequestOptions) => Promise<unknown> {
   return async (path, options = {}) => {
     validatePath(path);
+    validateAddress(payload.base_url, lanSyncAllowed);
+    if (!validFingerprint(payload.fingerprint_sha256)) throw new Error('配对信息缺少有效的配对码或证书指纹。');
     return pairingAt(payload, payload.base_url, path, options);
   };
 }
@@ -202,24 +231,33 @@ async function pairingAt(payload: PairingPayload, baseUrl: string, path: string,
   return body;
 }
 
-async function requestWithFailover(credentials: SyncCredentials, path: string, method: NonNullable<RequestOptions['method']>, body: unknown, fetchImpl?: SyncV2Fetch, signal?: AbortSignal): Promise<ResponseData> {
-  const primary = [credentials.activeBaseUrl, credentials.usbBaseUrl, credentials.baseUrl].find(isUsbEndpoint);
-  if (!primary) throw new Error('当前版本已屏蔽无线局域网，请重新扫描电脑端 USB 数据线直连二维码。');
-  if (credentials.activeBaseUrl !== primary || credentials.activeChannel !== 'usb') {
-    credentials.activeBaseUrl = primary;
-    credentials.activeChannel = 'usb';
-    await SecureStore.setItemAsync(CREDENTIALS_KEY, JSON.stringify(credentials));
+async function requestWithFailover(credentials: SyncCredentials, path: string, method: NonNullable<RequestOptions['method']>, body: unknown, fetchImpl?: SyncV2Fetch, signal?: AbortSignal, timeoutMs?: number): Promise<ResponseData> {
+  const endpoints = [credentials.activeBaseUrl, credentials.usbBaseUrl, credentials.baseUrl];
+  const primary = endpoints.find((url): url is string => {
+    if (!url) return false;
+    try { validateAddress(url, lanSyncAllowed); return true; } catch { return false; }
+  });
+  if (!primary) {
+    if (lanSyncAllowed) throw new Error('没有可用的 USB 或私有局域网 HTTPS 地址。');
+    throw new Error('当前版本已屏蔽无线局域网，请重新扫描电脑端 USB 数据线直连二维码。');
   }
-  try { return await requestAt(credentials, primary, path, method, body, fetchImpl, signal); }
+  const channel = isUsbEndpoint(primary) ? 'usb' : 'lan';
+  if (credentials.activeBaseUrl !== primary || credentials.activeChannel !== channel) {
+    credentials.activeBaseUrl = primary;
+    credentials.activeChannel = channel;
+    await saveCredentials(credentials);
+  }
+  try { return await requestAt(credentials, primary, path, method, body, fetchImpl, signal, timeoutMs); }
   catch (error) {
+    if (signal?.aborted) throw error;
     const alternate = [credentials.usbBaseUrl, credentials.baseUrl].find((candidate) => candidate !== primary && isUsbEndpoint(candidate));
     if (!alternate || !isTransportError(error)) throw error;
     validateAddress(alternate);
     try { const health = await requestAt(credentials, alternate, '/health', 'GET', undefined, fetchImpl, signal); if (health.status < 200 || health.status >= 300) throw error; }
     catch { throw error; }
-    const response = await requestAt(credentials, alternate, path, method, body, fetchImpl, signal);
+    const response = await requestAt(credentials, alternate, path, method, body, fetchImpl, signal, timeoutMs);
     credentials.activeBaseUrl = alternate; credentials.activeChannel = 'usb';
-    await SecureStore.setItemAsync(CREDENTIALS_KEY, JSON.stringify(credentials));
+    await saveCredentials(credentials);
     return response;
   }
 }
@@ -227,11 +265,35 @@ function isUsbEndpoint(value: string | undefined): value is string {
   if (!value) return false;
   try { validateAddress(value); return true; } catch { return false; }
 }
-async function requestAt(credentials: SyncCredentials, baseUrl: string, path: string, method: NonNullable<RequestOptions['method']>, body: unknown, fetchImpl?: SyncV2Fetch, signal?: AbortSignal): Promise<ResponseData> {
-  validateAddress(baseUrl);
+function createAbortError(): Error {
+  return Object.assign(new Error('请求已取消。'), { name: 'AbortError' });
+}
+async function requestAt(credentials: SyncCredentials, baseUrl: string, path: string, method: NonNullable<RequestOptions['method']>, body: unknown, fetchImpl?: SyncV2Fetch, signal?: AbortSignal, timeoutMs?: number): Promise<ResponseData> {
+  validateAddress(baseUrl, lanSyncAllowed);
+  if (!validFingerprint(credentials.fingerprintSha256)) throw new Error('配对信息缺少有效的配对码或证书指纹。');
+  if (signal?.aborted) throw createAbortError();
   const headers = { Authorization: `Bearer ${credentials.token}`, Accept: 'application/json', ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) };
   if (fetchImpl) { const response = await fetchImpl(baseUrl + path, { method: method as RequestInit['method'], headers, body: body === undefined ? undefined : JSON.stringify(body), signal }); try { return { status: response.status, body: await response.json() }; } catch { throw new Error('电脑端返回了无法读取的数据。'); } }
-  const response = await pinnedRequest({ url: baseUrl + path, fingerprintSha256: credentials.fingerprintSha256, method, headers, body: body === undefined ? undefined : JSON.stringify(body), timeoutMs: path === '/health' ? 5000 : 15000 });
+  const effectiveTimeoutMs = timeoutMs ?? (path === '/health' ? 5000 : 15000);
+  const requestPromise = pinnedRequest({ url: baseUrl + path, fingerprintSha256: credentials.fingerprintSha256, method, headers, body: body === undefined ? undefined : JSON.stringify(body), timeoutMs: effectiveTimeoutMs });
+  let response: Awaited<ReturnType<typeof pinnedRequest>>;
+  if (!signal) {
+    response = await requestPromise;
+  } else {
+    let onAbort: (() => void) | undefined;
+    try {
+      response = await Promise.race([
+        requestPromise,
+        new Promise<never>((_, reject) => {
+          onAbort = () => reject(createAbortError());
+          signal.addEventListener('abort', onAbort, { once: true });
+        }),
+      ]);
+    } finally {
+      if (onAbort) signal.removeEventListener('abort', onAbort);
+    }
+  }
+  if (signal?.aborted) throw createAbortError();
   try { return { status: response.status, body: response.body ? JSON.parse(response.body) : {} }; } catch { throw new Error('电脑端返回了无法读取的数据。'); }
 }
 function isTransportError(error: unknown): boolean { if (error && typeof error === 'object' && 'status' in error) return false; return /sockettimeout|socketexception|connectexception|econnrefused|enetunreach|ehostunreach|unknownhost|network|fetch failed|failed to connect|connection reset|connection refused|timed? ?out/i.test(error instanceof Error ? error.message : String(error)); }

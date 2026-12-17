@@ -337,7 +337,14 @@ export function renderHorizonMatrix(root, context) {
   root.querySelector("[data-batch-refresh]").addEventListener("click", refreshBatches);
   if (isConnected()) { void refreshHabits(); void refreshBatches(); void loadMatrix(); }
   else { root.querySelector("[data-matrix-status]").textContent = "连接桌面服务后加载 V2 数据"; }
-  return () => { disposed = true; if (disposed) pendingRoll = null; };
+  const dispose = () => { disposed = true; if (disposed) pendingRoll = null; };
+  dispose.refresh = () => {
+    if (disposed || !isConnected()) return;
+    void refreshHabits();
+    void refreshBatches();
+    void loadMatrix();
+  };
+  return dispose;
 }
 
 async function mutateBlock(block, action, entities, reload, context) {

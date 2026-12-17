@@ -1,5 +1,6 @@
 """本地个人资料、按日期选择的校园事实和行程状态。时间均为当日分钟数。"""
 
+import asyncio
 from contextlib import contextmanager
 from copy import deepcopy
 from datetime import date as Date, datetime, timedelta, timezone
@@ -9,7 +10,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
-from threading import RLock
+from threading import Lock, RLock
 from uuid import UUID, uuid4
 
 from mobility import effective_edges, validate_mobility_settings
@@ -110,6 +111,9 @@ class Store:
             Path(db_path).parent if str(db_path) != ":memory:" else self.campus_path.parent
         )
         self._lock = RLock()
+        self._change_lock = Lock()
+        self._v2_waiters: set[tuple[asyncio.AbstractEventLoop, asyncio.Event]] = set()
+        self._closed = False
         if str(db_path) != ":memory:":
             Path(db_path).parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(db_path, check_same_thread=False, isolation_level=None)
@@ -228,6 +232,28 @@ class Store:
                 CREATE TABLE IF NOT EXISTS v2_policy_pointers (
                     channel TEXT PRIMARY KEY, stable_entity_id TEXT NOT NULL,
                     revision INTEGER NOT NULL, updated_at TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS v2_entity_history (
+                    history_id TEXT PRIMARY KEY,
+                    seq INTEGER NOT NULL,
+                    entity_type TEXT NOT NULL,
+                    entity_id TEXT NOT NULL,
+                    campus_id TEXT,
+                    actor_device_id TEXT NOT NULL,
+                    action TEXT NOT NULL,
+                    prev_revision INTEGER NOT NULL,
+                    new_revision INTEGER NOT NULL,
+                    prev_payload_json TEXT,
+                    prev_deleted INTEGER NOT NULL DEFAULT 0,
+                    new_payload_json TEXT,
+                    new_deleted INTEGER NOT NULL DEFAULT 0,
+                    reverts_history_id TEXT,
+                    batch_id TEXT,
+                    summary TEXT NOT NULL,
+                    created_at TEXT NOT NULL);
+                CREATE INDEX IF NOT EXISTS v2_entity_history_by_seq
+                    ON v2_entity_history(seq DESC, created_at DESC);
+                CREATE INDEX IF NOT EXISTS v2_entity_history_by_entity
+                    ON v2_entity_history(entity_type, entity_id, seq DESC);
                 CREATE TABLE IF NOT EXISTS habit_rules (
                     id TEXT PRIMARY KEY, campus_id TEXT, title TEXT NOT NULL,
                     rule_json TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 1,
@@ -380,18 +406,71 @@ class Store:
 
     def close(self):
         with self._lock:
+            self._closed = True
             self._db.close()
+        self.notify_v2_change()
+
+    def latest_v2_cursor(self) -> int:
+        with self._lock:
+            if self._closed:
+                return 0
+            row = self._db.execute("SELECT COALESCE(MAX(seq),0) FROM v2_change_log").fetchone()
+            return int(row[0]) if row else 0
+
+    def notify_v2_change(self) -> None:
+        with self._change_lock:
+            waiters = list(self._v2_waiters)
+        for loop, event in waiters:
+            try:
+                if not loop.is_closed():
+                    loop.call_soon_threadsafe(event.set)
+            except RuntimeError:
+                pass
+
+    async def wait_for_change(self, cursor: int, timeout: float = 25.0) -> tuple[bool, int]:
+        loop = asyncio.get_running_loop()
+        event = asyncio.Event()
+        waiter = (loop, event)
+        deadline = loop.time() + max(0.0, float(timeout))
+        with self._change_lock:
+            self._v2_waiters.add(waiter)
+        try:
+            while True:
+                if self._closed:
+                    return False, 0
+                latest = await asyncio.to_thread(self.latest_v2_cursor)
+                if latest > cursor:
+                    return True, latest
+                remaining = deadline - loop.time()
+                if remaining <= 0:
+                    return False, latest
+                event.clear()
+                latest = await asyncio.to_thread(self.latest_v2_cursor)
+                if latest > cursor or self._closed:
+                    return (latest > cursor and not self._closed), latest
+                try:
+                    await asyncio.wait_for(event.wait(), timeout=remaining)
+                except asyncio.TimeoutError:
+                    latest = await asyncio.to_thread(self.latest_v2_cursor)
+                    return latest > cursor, latest
+        finally:
+            with self._change_lock:
+                self._v2_waiters.discard(waiter)
 
     @contextmanager
     def _write(self):
+        committed = False
         with self._lock:
             self._db.execute("BEGIN IMMEDIATE")
             try:
                 yield
                 self._db.commit()
+                committed = True
             except BaseException:
                 self._db.rollback()
                 raise
+        if committed:
+            self.notify_v2_change()
 
     def _record_change(self, entity_type, entity_id, snapshot, *, deleted=False):
         current = self._db.execute(

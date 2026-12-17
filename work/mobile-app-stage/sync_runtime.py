@@ -109,7 +109,7 @@ class SyncRuntime:
     """Run a TLS-enabled Uvicorn server on one selected LAN interface."""
 
     def __init__(self, store, data_dir, *, host=None, port=8765, intent_handler=None,
-                 web_dir=None, console_dir=None, run_engine=None):
+                 web_dir=None, console_dir=None, run_engine=None, allow_lan=True):
         self.store = store
         self.data_dir = Path(data_dir)
         self.host = host
@@ -118,6 +118,7 @@ class SyncRuntime:
         self.web_dir = web_dir
         self.console_dir = console_dir
         self.run_engine = run_engine
+        self.allow_lan = bool(allow_lan)
         self.server = None
         self.thread = None
         self.socket = None
@@ -163,6 +164,7 @@ class SyncRuntime:
                 "usb_base_url": self.usb_address,
                 "lan_base_url": self.lan_address,
                 "fingerprint_sha256": fingerprint,
+                "allow_lan": self.allow_lan,
             }
             app = create_sync_app(self.store, self.registry, self.intent_handler,
                                   run_engine=self.run_engine, web_dir=self.web_dir,

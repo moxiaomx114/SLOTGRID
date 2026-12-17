@@ -3,7 +3,7 @@
   const G=window.SLOTGRID;
   const defaults={
     page:'trip',theme:'day',motion:'full',phase:'idle',slotsView:'today',weekDay:(new Date().getDay()||7),viewWeek:null,
-    mapOpen:true,mapRouteView:'leg',dayRouteTarget:'selected',mode:'walk',rain:false,dockOpen:true,haptic:true,sound:false,notifications:false,
+    mapOpen:false,mapRouteView:'leg',dayRouteTarget:'selected',mode:'walk',rain:false,dockOpen:true,haptic:true,sound:false,notifications:false,
     threshold:25,season:'summer',periodShift:0,stairs:true,mapDrag:false,mapLevel:'standard',
     pressure:'balanced',lunch:['12:00','13:15'],quiet:['23:00','06:30'],focusMax:3,
     speeds:{walk:4.8,bike:13.5,ebike:19,snow:3.6},overheads:{walk:0,bike:2,ebike:3,snow:2},
@@ -279,6 +279,7 @@
     }
     else if(key==='map-drag')s.mapDrag=el.checked;
     else if(key==='season')s.season=el.value;
+    else if(key==='allowLanSync')return G.setLanSyncConfig(el.checked);
     else if(key==='autoClassView'){s.autoClassView=el.checked;G.onAutoClassViewChanged?.(el.checked);}
     else if(key)s[key]=el.checked;
     if(el.dataset.speed){s.speeds[el.dataset.speed]=+el.value;}
@@ -314,5 +315,23 @@
   document.querySelector('.restore').hidden=false;
   G.render();
   G.boot?.(true);
-  setInterval(()=>{G.tickTrip?.();G.tickFocus?.();},1000);
+  let clockTimer=null;
+  function tickClocks(){
+    G.tickTrip?.();
+    G.tickFocus?.();
+  }
+  function stopClocks(){
+    if(clockTimer===null)return;
+    clearInterval(clockTimer);
+    clockTimer=null;
+  }
+  function resumeClocks(){
+    if(document.hidden||clockTimer!==null)return;
+    tickClocks();
+    clockTimer=setInterval(tickClocks,1000);
+  }
+  document.addEventListener('visibilitychange',()=>document.hidden?stopClocks():resumeClocks());
+  window.addEventListener?.('pagehide',stopClocks);
+  window.addEventListener?.('pageshow',resumeClocks);
+  resumeClocks();
 })();

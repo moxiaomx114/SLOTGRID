@@ -35,6 +35,130 @@ _SOURCE_SECRET = re.compile(
 )
 _PROTOTYPE_KEY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$")
 _CLOCK = re.compile(r"^(?:[01]\d|2[0-3]):[0-5]\d$")
+_ENTITY_LABELS = {
+    "campus_v2": "校区拓扑",
+    "course_catalog": "课程表",
+    "day_override": "调休课表",
+    "rest_rules": "作息规则",
+    "unified_event": "待办事件",
+    "scheduled_block": "日程时间块",
+    "episodic_sample": "情景样本",
+    "l3_memory": "L3 记忆",
+    "policy_version": "策略版本",
+    "run_summary": "规划运行摘要",
+    "habit_rule": "习惯规则",
+    "habit_instance": "习惯打卡",
+}
+
+
+def _entity_label(entity_type: str) -> str:
+    return _ENTITY_LABELS.get(entity_type, entity_type)
+
+
+def _payload_title(payload: Any) -> str:
+    if not isinstance(payload, dict):
+        return ""
+    for key in ("title", "name", "topicKey", "date"):
+        value = payload.get(key)
+        if isinstance(value, str) and value.strip():
+            text = value.strip()
+            return text[:18] + "…" if len(text) > 18 else text
+    return ""
+
+
+def _history_summary(action: str, entity_type: str, payload: Any = None) -> str:
+    label = _entity_label(entity_type)
+    title = _payload_title(payload)
+    suffix = f"（{title}）" if title else ""
+    if action == "create":
+        return f"新建{label}{suffix}"
+    if action == "update":
+        return f"更新{label}{suffix}"
+    if action == "delete":
+        return f"删除{label}{suffix}"
+    if action == "auto_merged":
+        return f"自动合并覆盖旧版（{label}）"
+    if action == "auto_merged_overwritten":
+        return f"自动合并保留新版（{label}）"
+    if action == "rollback":
+        return f"回退{label}{suffix}"
+    return f"变更{label}{suffix}"
+
+
+def _parse_utc_timestamp(value: str | None) -> datetime:
+    if not isinstance(value, str) or not value:
+        return datetime.min.replace(tzinfo=timezone.utc)
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return datetime.min.replace(tzinfo=timezone.utc)
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def _record_entity_history(
+    db,
+    *,
+    seq: int,
+    entity_type: str,
+    entity_id: str,
+    campus_id: str | None,
+    actor_device_id: str,
+    action: str,
+    prev_revision: int,
+    new_revision: int,
+    prev_payload_json: str | None,
+    prev_deleted: int,
+    new_payload_json: str | None,
+    new_deleted: int,
+    summary: str,
+    reverts_history_id: str | None = None,
+    batch_id: str | None = None,
+    created_at: str | None = None,
+) -> str:
+    history_id = uuid4().hex
+    db.execute(
+        "INSERT INTO v2_entity_history("
+        "history_id,seq,entity_type,entity_id,campus_id,actor_device_id,action,"
+        "prev_revision,new_revision,prev_payload_json,prev_deleted,new_payload_json,new_deleted,"
+        "reverts_history_id,batch_id,summary,created_at"
+        ") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            history_id,
+            seq,
+            entity_type,
+            entity_id,
+            campus_id,
+            actor_device_id,
+            action,
+            prev_revision,
+            new_revision,
+            prev_payload_json,
+            int(bool(prev_deleted)),
+            new_payload_json,
+            int(bool(new_deleted)),
+            reverts_history_id,
+            batch_id,
+            summary,
+            created_at or now_iso(),
+        ),
+    )
+    return history_id
+
+
+def _can_rollback_history_row(row, *, actor_role: str, auth: dict[str, Any] | None = None) -> bool:
+    entity_type = row["entity_type"]
+    if entity_type in IMMUTABLE_TYPES or entity_type == "run_summary":
+        return False
+    if entity_type == "policy_version" and actor_role != "desktop":
+        return False
+    if entity_type == "l3_memory" and actor_role == "mobile":
+        if auth is None or not auth.get("allowL3Memory"):
+            return False
+    return row["action"] in {
+        "create", "update", "delete", "auto_merged", "auto_merged_overwritten", "rollback",
+    }
 
 
 class V2Error(ValueError):
@@ -655,6 +779,13 @@ def push_v2_sync(
 ) -> dict[str, Any]:
     if not isinstance(body, dict) or body.get("schemaVersion") != 2:
         raise V2Error("invalid_request", "请求 schemaVersion 必须为 2")
+    raw_strategy = body.get("conflictStrategy")
+    if raw_strategy is None:
+        conflict_strategy = "strict"
+    elif raw_strategy in {"strict", "lww"}:
+        conflict_strategy = raw_strategy
+    else:
+        raise V2Error("invalid_request", "conflictStrategy 必须为 strict 或 lww")
     changes = body.get("changes", [])
     if not isinstance(changes, list):
         raise V2Error("invalid_request", "changes 必须为列表")
@@ -690,9 +821,11 @@ def push_v2_sync(
 
     db = store._db
     timestamp = now_iso()
+    mutated = False
     with store._lock:
         db.execute("BEGIN IMMEDIATE")
         try:
+            initial_cursor = db.execute("SELECT COALESCE(MAX(seq),0) FROM v2_change_log").fetchone()[0]
             db.execute("INSERT OR IGNORE INTO v2_device_authorizations(device_id,updated_at) VALUES(?,?)", (device_id, timestamp))
             auth = _authorization_row(db, device_id)
             auth_change = body.get("authorization")
@@ -717,7 +850,7 @@ def push_v2_sync(
             )
             receipts = _apply_batch(
                 db, store, device_id, actor_role, validated, validation_errors, auth, prior_receipts,
-                active_device_ids=active_device_ids,
+                active_device_ids=active_device_ids, conflict_strategy=conflict_strategy,
             )
             _save_ack_cursor(db, device_id, body.get("ackCursor"), timestamp)
             device_receipts = _save_device_revisions(db, device_id, body.get("deviceAppliedRevision", []), body.get("ackCursor"), timestamp)
@@ -726,9 +859,15 @@ def push_v2_sync(
             )
             max_cursor = db.execute("SELECT COALESCE(MAX(seq),0) FROM v2_change_log").fetchone()[0]
             db.commit()
+            mutated = (
+                max_cursor > initial_cursor
+                or any(r.get("status") == "applied" for r in receipts)
+            )
         except BaseException:
             db.rollback()
             raise
+    if mutated:
+        store.notify_v2_change()
     return {
         "schemaVersion": 2, "receipts": receipts, "authorization": auth,
         "deviceReceipts": device_receipts, "proposalReceipts": proposal_receipts,
@@ -764,7 +903,7 @@ def _precheck_invalid_change_replays(db, device_id, raw_changes, errors, *, acti
     return prior_receipts
 
 
-def _apply_batch(db, store, device_id, actor_role, envelopes, errors, auth, prior_receipts, *, active_device_ids=None):
+def _apply_batch(db, store, device_id, actor_role, envelopes, errors, auth, prior_receipts, *, active_device_ids=None, conflict_strategy: str = "strict"):
     results = []
     groups: dict[tuple[str, str], list[int]] = {}
     for index, envelope in enumerate(envelopes):
@@ -801,7 +940,7 @@ def _apply_batch(db, store, device_id, actor_role, envelopes, errors, auth, prio
             for index in indexes:
                 group_results.append(_apply_one(
                     db, store, device_id, actor_role, envelopes[index], auth,
-                    active_device_ids=active_device_ids,
+                    active_device_ids=active_device_ids, conflict_strategy=conflict_strategy,
                 ))
             if any(receipt["status"] not in {"applied", "duplicate"} for receipt in group_results):
                 raise V2Error("proposal_group_failed", "固定预约原子组中的一项未能写入")
@@ -831,7 +970,7 @@ def _apply_batch(db, store, device_id, actor_role, envelopes, errors, auth, prio
         try:
             results.append(_apply_one(
                 db, store, device_id, actor_role, envelope, auth,
-                active_device_ids=active_device_ids,
+                active_device_ids=active_device_ids, conflict_strategy=conflict_strategy,
             ))
         except V2Error as error:
             if error.status == 409:
@@ -877,7 +1016,7 @@ def _rejected(envelope: dict[str, Any], error: V2Error) -> dict[str, Any]:
     }
 
 
-def _apply_one(db, store, device_id, actor_role, envelope, auth, *, active_device_ids=None):
+def _apply_one(db, store, device_id, actor_role, envelope, auth, *, active_device_ids=None, conflict_strategy: str = "strict"):
     entity_type = envelope["entityType"]
     request_hash = _sha256(envelope)
     change_id = envelope["changeId"]
@@ -910,7 +1049,8 @@ def _apply_one(db, store, device_id, actor_role, envelope, auth, *, active_devic
 
     _check_l3_total(db, entity_type, envelope["entityId"], envelope["payload"], envelope["deleted"])
 
-    if current_revision != envelope["baseRevision"]:
+    is_revision_mismatch = current_revision != envelope["baseRevision"]
+    if is_revision_mismatch and conflict_strategy != "lww":
         conflict_id = uuid4().hex
         conflict_timestamp = now_iso()
         db.execute(
@@ -925,19 +1065,60 @@ def _apply_one(db, store, device_id, actor_role, envelope, auth, *, active_devic
         db.execute("INSERT INTO v2_applied_changes VALUES(?,?,?,?,?)", (change_id, device_id, request_hash, canonical_json(receipt), now_iso()))
         return receipt
 
-    revision = current_revision + 1
     timestamp = envelope["updatedAt"]
     payload_json = None if envelope["deleted"] else canonical_json(envelope["payload"])
+    created_at = now_iso()
+    prev_payload_json = row["payload_json"] if row else None
+    prev_deleted = int(row["deleted"]) if row else 0
+
+    if is_revision_mismatch and conflict_strategy == "lww":
+        incoming_wins = True if row is None else (
+            _parse_utc_timestamp(timestamp) >= _parse_utc_timestamp(row["updated_at"])
+        )
+        if not incoming_wins:
+            current_cursor = db.execute("SELECT COALESCE(MAX(seq),0) FROM v2_change_log").fetchone()[0]
+            history_id = _record_entity_history(
+                db,
+                seq=current_cursor,
+                entity_type=entity_type,
+                entity_id=envelope["entityId"],
+                campus_id=envelope["campusId"],
+                actor_device_id=device_id,
+                action="auto_merged_overwritten",
+                prev_revision=current_revision,
+                new_revision=current_revision,
+                prev_payload_json=payload_json,
+                prev_deleted=int(envelope["deleted"]),
+                new_payload_json=prev_payload_json,
+                new_deleted=prev_deleted,
+                summary=_history_summary("auto_merged_overwritten", entity_type, envelope["payload"]),
+                created_at=created_at,
+            )
+            receipt = {
+                "status": "applied",
+                "changeId": change_id,
+                "revision": current_revision,
+                "cursor": current_cursor,
+                "autoMerged": True,
+                "historyId": history_id,
+            }
+            db.execute(
+                "INSERT INTO v2_applied_changes VALUES(?,?,?,?,?)",
+                (change_id, device_id, request_hash, canonical_json(receipt), created_at),
+            )
+            return receipt
+
+    revision = current_revision + 1
     db.execute(
         "INSERT INTO v2_entities(entity_type,entity_id,campus_id,revision,payload_json,deleted,updated_at) VALUES(?,?,?,?,?,?,?) "
         "ON CONFLICT(entity_type,entity_id) DO UPDATE SET campus_id=excluded.campus_id,revision=excluded.revision,payload_json=excluded.payload_json,deleted=excluded.deleted,updated_at=excluded.updated_at",
         (entity_type, envelope["entityId"], envelope["campusId"], revision, payload_json, int(envelope["deleted"]), timestamp),
     )
-    stored_envelope = {**envelope, "revision": revision}
+    stored_envelope = {**envelope, "baseRevision": current_revision, "revision": revision}
     cursor = db.execute(
         "INSERT INTO v2_change_log(change_id,actor_device_id,entity_type,entity_id,campus_id,base_revision,revision,deleted,envelope_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
         (change_id, device_id, entity_type, envelope["entityId"], envelope["campusId"], current_revision,
-         revision, int(envelope["deleted"]), canonical_json(stored_envelope), now_iso()),
+         revision, int(envelope["deleted"]), canonical_json(stored_envelope), created_at),
     ).lastrowid
     if entity_type == "policy_version" and not envelope["deleted"] and envelope["payload"].get("status") == "stable":
         db.execute(
@@ -945,10 +1126,38 @@ def _apply_one(db, store, device_id, actor_role, envelope, auth, *, active_devic
             "ON CONFLICT(channel) DO UPDATE SET "
             "previous_stable_id=CASE WHEN stable_entity_id<>excluded.stable_entity_id THEN stable_entity_id ELSE previous_stable_id END,"
             "stable_entity_id=excluded.stable_entity_id,revision=v2_policy_pointers.revision+1,updated_at=excluded.updated_at",
-            (str(envelope["payload"].get("channel", "default")), envelope["entityId"], revision, now_iso()),
+            (str(envelope["payload"].get("channel", "default")), envelope["entityId"], revision, created_at),
         )
-    receipt = {"status": "applied", "changeId": change_id, "revision": revision, "cursor": cursor}
-    db.execute("INSERT INTO v2_applied_changes VALUES(?,?,?,?,?)", (change_id, device_id, request_hash, canonical_json(receipt), now_iso()))
+    if is_revision_mismatch:
+        history_action = "auto_merged"
+    elif envelope["deleted"]:
+        history_action = "delete"
+    elif current_revision == 0:
+        history_action = "create"
+    else:
+        history_action = "update"
+    history_payload = envelope["payload"] if not envelope["deleted"] else current_payload
+    history_id = _record_entity_history(
+        db,
+        seq=cursor,
+        entity_type=entity_type,
+        entity_id=envelope["entityId"],
+        campus_id=envelope["campusId"],
+        actor_device_id=device_id,
+        action=history_action,
+        prev_revision=current_revision,
+        new_revision=revision,
+        prev_payload_json=prev_payload_json,
+        prev_deleted=prev_deleted,
+        new_payload_json=payload_json,
+        new_deleted=int(envelope["deleted"]),
+        summary=_history_summary(history_action, entity_type, history_payload),
+        created_at=created_at,
+    )
+    receipt = {"status": "applied", "changeId": change_id, "revision": revision, "cursor": cursor, "historyId": history_id}
+    if is_revision_mismatch:
+        receipt["autoMerged"] = True
+    db.execute("INSERT INTO v2_applied_changes VALUES(?,?,?,?,?)", (change_id, device_id, request_hash, canonical_json(receipt), created_at))
     return receipt
 
 
@@ -1111,6 +1320,7 @@ def resolve_v2_conflict(store, conflict_id: str, *, actor_device_id: str, actor_
         raise V2Error("invalid_resolution", "仅 use_merged 可提供 mergedPayload")
     resolution_hash = _sha256(body)
     db = store._db
+    resolved_mutated = False
     with store._lock:
         db.execute("BEGIN IMMEDIATE")
         try:
@@ -1184,6 +1394,26 @@ def resolve_v2_conflict(store, conflict_id: str, *, actor_device_id: str, actor_
                         "stable_entity_id=excluded.stable_entity_id,revision=v2_policy_pointers.revision+1,updated_at=excluded.updated_at",
                         (str(payload.get("channel", "default")), conflict["entity_id"], revision, updated_at),
                     )
+                prev_payload = json.loads(entity["payload_json"]) if entity and entity["payload_json"] else None
+                history_action = "delete" if deleted else ("create" if current_revision == 0 else "update")
+                _record_entity_history(
+                    db,
+                    seq=cursor,
+                    entity_type=conflict["entity_type"],
+                    entity_id=conflict["entity_id"],
+                    campus_id=conflict["campus_id"],
+                    actor_device_id=actor_device_id,
+                    action=history_action,
+                    prev_revision=current_revision,
+                    new_revision=revision,
+                    prev_payload_json=entity["payload_json"] if entity else None,
+                    prev_deleted=int(entity["deleted"]) if entity else 0,
+                    new_payload_json=payload_json,
+                    new_deleted=int(deleted),
+                    summary=_history_summary(history_action, conflict["entity_type"], payload if not deleted else prev_payload),
+                    created_at=updated_at,
+                )
+                resolved_mutated = True
             result = {"status": "resolved", "conflictId": conflict_id, "choice": choice,
                       "revision": revision, "changeId": change_id, "cursor": cursor}
             db.execute(
@@ -1191,10 +1421,12 @@ def resolve_v2_conflict(store, conflict_id: str, *, actor_device_id: str, actor_
                 (resolution_hash, canonical_json(result), now_iso(), conflict_id),
             )
             db.commit()
-            return result
         except BaseException:
             db.rollback()
             raise
+    if resolved_mutated:
+        store.notify_v2_change()
+    return result
 
 
 def write_run_entity(store, actor_device_id, entity_type, entity_id, campus_id, payload,
@@ -1237,10 +1469,201 @@ def publish_policy_version(store, actor_device_id: str, *, entity_id: str, campu
             }
             receipt = _apply_one(store._db, store, actor_device_id, "desktop", envelope, {"authorizationRevision": 1, "allowL2Samples": True, "allowL3Memory": True})
             store._db.commit()
-            return receipt
         except BaseException:
             store._db.rollback()
             raise
+    store.notify_v2_change()
+    return receipt
+
+
+def list_v2_history(
+    store,
+    device_id: str,
+    *,
+    actor_role: str,
+    limit: int = 20,
+    entity_type: str | None = None,
+    entity_id: str | None = None,
+) -> dict[str, Any]:
+    clean_type = entity_type.strip() if isinstance(entity_type, str) and entity_type.strip() else None
+    clean_id = entity_id.strip() if isinstance(entity_id, str) and entity_id.strip() else None
+    if clean_type is not None and clean_type not in ENTITY_TYPES:
+        raise V2Error("invalid_filter", "entityType 无效")
+    db = store._db
+    with store._lock:
+        auth = _authorization_row(db, device_id)
+        clauses = []
+        params: list[Any] = []
+        if clean_type is not None:
+            clauses.append("entity_type=?")
+            params.append(clean_type)
+        if clean_id is not None:
+            clauses.append("entity_id=?")
+            params.append(clean_id)
+        if actor_role == "mobile":
+            if not auth["allowL2Samples"]:
+                clauses.append("entity_type<>'episodic_sample'")
+            if not auth["allowL3Memory"]:
+                clauses.append("entity_type<>'l3_memory'")
+        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        fetch_limit = limit if actor_role == "desktop" else max(limit * 4, limit)
+        rows = db.execute(
+            f"SELECT * FROM v2_entity_history {where} ORDER BY rowid DESC LIMIT ?",
+            (*params, fetch_limit),
+        ).fetchall()
+    items = []
+    for row in rows:
+        if actor_role == "mobile":
+            if not _visible_entity(row["entity_type"], auth):
+                continue
+            if row["entity_type"] == "run_summary":
+                payload = json.loads(row["new_payload_json"] or row["prev_payload_json"] or "null")
+                if not _visible_summary(payload, device_id, actor_role):
+                    continue
+        items.append({
+            "historyId": row["history_id"],
+            "seq": row["seq"],
+            "entityType": row["entity_type"],
+            "entityId": row["entity_id"],
+            "campusId": row["campus_id"],
+            "actorDeviceId": row["actor_device_id"],
+            "action": row["action"],
+            "prevRevision": row["prev_revision"],
+            "newRevision": row["new_revision"],
+            "summary": row["summary"],
+            "createdAt": row["created_at"],
+            "revertsHistoryId": row["reverts_history_id"],
+            "canRollback": _can_rollback_history_row(row, actor_role=actor_role, auth=auth),
+        })
+        if len(items) >= limit:
+            break
+    return {"items": items}
+
+
+def rollback_v2_history(
+    store,
+    history_id: str,
+    *,
+    actor_device_id: str,
+    actor_role: str,
+) -> dict[str, Any]:
+    db = store._db
+    with store._lock:
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            entry = db.execute(
+                "SELECT * FROM v2_entity_history WHERE history_id=?", (history_id,),
+            ).fetchone()
+            if entry is None:
+                raise V2Error("not_found", "历史记录不存在", status=404)
+            entity_type = entry["entity_type"]
+            entity_id = entry["entity_id"]
+            campus_id = entry["campus_id"]
+            if entity_type == "run_summary":
+                raise V2Error("read_only", "run_summary 仅由 Run 服务发布", status=403)
+            if entity_type in IMMUTABLE_TYPES:
+                raise V2Error("immutable_entity", f"{entity_type} 不允许回退", status=409)
+            if entity_type == "policy_version" and actor_role != "desktop":
+                raise V2Error("read_only", "policy_version 仅允许桌面管理端回退", status=403)
+            if entity_type == "l3_memory" and actor_role == "mobile":
+                auth = _authorization_row(db, actor_device_id)
+                if not auth["allowL3Memory"]:
+                    raise V2Error("authorization_required", "设备尚未获准写入 L3 记忆", status=403)
+
+            if entry["action"] == "create" or (
+                entry["prev_revision"] == 0
+                and entry["prev_payload_json"] is None
+                and not entry["prev_deleted"]
+            ):
+                target_deleted = True
+                target_payload = None
+            else:
+                target_deleted = bool(entry["prev_deleted"])
+                target_payload = (
+                    None
+                    if target_deleted or entry["prev_payload_json"] is None
+                    else json.loads(entry["prev_payload_json"])
+                )
+
+            _validate_payload(entity_type, entity_id, campus_id, target_payload, target_deleted)
+            _check_l3_total(db, entity_type, entity_id, target_payload, target_deleted)
+
+            live = db.execute(
+                "SELECT * FROM v2_entities WHERE entity_type=? AND entity_id=?",
+                (entity_type, entity_id),
+            ).fetchone()
+            live_revision = live["revision"] if live else 0
+            live_payload_json = live["payload_json"] if live else None
+            live_deleted = int(live["deleted"]) if live else 0
+            live_payload = json.loads(live_payload_json) if live_payload_json else None
+
+            new_revision = live_revision + 1
+            change_id = uuid4().hex
+            timestamp = now_iso()
+            target_payload_json = None if target_deleted else canonical_json(target_payload)
+
+            db.execute(
+                "INSERT INTO v2_entities(entity_type,entity_id,campus_id,revision,payload_json,deleted,updated_at) VALUES(?,?,?,?,?,?,?) "
+                "ON CONFLICT(entity_type,entity_id) DO UPDATE SET campus_id=excluded.campus_id,revision=excluded.revision,payload_json=excluded.payload_json,deleted=excluded.deleted,updated_at=excluded.updated_at",
+                (entity_type, entity_id, campus_id, new_revision, target_payload_json, int(target_deleted), timestamp),
+            )
+            envelope = {
+                "schemaVersion": 2,
+                "changeId": change_id,
+                "entityType": entity_type,
+                "entityId": entity_id,
+                "campusId": campus_id,
+                "baseRevision": live_revision,
+                "revision": new_revision,
+                "deleted": target_deleted,
+                "updatedAt": timestamp,
+                "payload": target_payload,
+            }
+            cursor = db.execute(
+                "INSERT INTO v2_change_log(change_id,actor_device_id,entity_type,entity_id,campus_id,base_revision,revision,deleted,envelope_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                (change_id, actor_device_id, entity_type, entity_id, campus_id, live_revision,
+                 new_revision, int(target_deleted), canonical_json(envelope), timestamp),
+            ).lastrowid
+            if entity_type == "policy_version" and not target_deleted and target_payload.get("status") == "stable":
+                db.execute(
+                    "INSERT INTO v2_policy_pointers(channel,stable_entity_id,revision,updated_at) VALUES(?,?,?,?) "
+                    "ON CONFLICT(channel) DO UPDATE SET "
+                    "previous_stable_id=CASE WHEN stable_entity_id<>excluded.stable_entity_id THEN stable_entity_id ELSE previous_stable_id END,"
+                    "stable_entity_id=excluded.stable_entity_id,revision=v2_policy_pointers.revision+1,updated_at=excluded.updated_at",
+                    (str(target_payload.get("channel", "default")), entity_id, new_revision, timestamp),
+                )
+            summary_payload = target_payload if not target_deleted else live_payload
+            new_history_id = _record_entity_history(
+                db,
+                seq=cursor,
+                entity_type=entity_type,
+                entity_id=entity_id,
+                campus_id=campus_id,
+                actor_device_id=actor_device_id,
+                action="rollback",
+                prev_revision=live_revision,
+                new_revision=new_revision,
+                prev_payload_json=live_payload_json,
+                prev_deleted=live_deleted,
+                new_payload_json=target_payload_json,
+                new_deleted=int(target_deleted),
+                summary=_history_summary("rollback", entity_type, summary_payload),
+                reverts_history_id=history_id,
+                created_at=timestamp,
+            )
+            db.commit()
+        except BaseException:
+            db.rollback()
+            raise
+    store.notify_v2_change()
+    return {
+        "status": "applied",
+        "entityType": entity_type,
+        "entityId": entity_id,
+        "revision": new_revision,
+        "historyId": new_history_id,
+        "cursor": cursor,
+    }
 
 
 def confirm_fixed_appointment(

@@ -247,7 +247,10 @@ test('a timetable gap previews in Trip and cannot start or replace a live return
   grid.setManualPosition('b');
   grid.actions['return-home-start']();
   const home = state.returnHome;
-  grid.actions['view-day-route']();
+  assert.equal(grid.actions['view-day-route'], undefined);
+  state.page = 'trip';
+  grid.actions['map-route-view']('day');
+  grid.actions['day-route-target']('selected');
   assert.deepEqual([state.page, state.mapRouteView, state.dayRouteTarget, state.mapOpen], ['trip', 'day', 'selected', true]);
   grid.actions['plan-day-leg']('1');
   assert.equal(state.returnHome, home);

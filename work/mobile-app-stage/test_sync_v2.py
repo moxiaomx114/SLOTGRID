@@ -1,8 +1,11 @@
-import json
+from contextlib import closing
 from datetime import datetime, timezone
+import json
 import sqlite3
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Thread
+import time
 import unittest
 
 from fastapi.testclient import TestClient
@@ -87,6 +90,30 @@ class SyncV2Tests(unittest.TestCase):
             "maintenance": sandbox_state["maintenance"],
             "evidenceExport": {"json": True, "markdown": True},
         })
+
+    def test_pairing_api_hides_lan_payload_by_default_and_requires_explicit_opt_in(self):
+        session = self.registry.create_web_session()
+        desktop = TestClient(self.app, cookies={"workbench_session": session["session_token"]})
+        disabled = desktop.get("/api/v2/pairing").json()
+        self.assertFalse(disabled["allowLan"])
+        self.assertEqual(disabled["lanBaseUrl"], "")
+        self.assertEqual(disabled["lanPayload"], "")
+
+        from sync_api import create_sync_app
+        enabled_app = create_sync_app(self.store, self.registry, runtime_info={
+            "usb_base_url": "https://127.0.0.1:8765",
+            "lan_base_url": "https://192.168.1.20:8765",
+            "fingerprint_sha256": "ab" * 32,
+            "allow_lan": True,
+        })
+        enabled_session = self.registry.create_web_session()
+        enabled_desktop = TestClient(enabled_app, cookies={
+            "workbench_session": enabled_session["session_token"],
+        })
+        enabled = enabled_desktop.get("/api/v2/pairing").json()
+        self.assertTrue(enabled["allowLan"])
+        self.assertEqual(enabled["lanBaseUrl"], "https://192.168.1.20:8765")
+        self.assertIn('"base_url":"https://192.168.1.20:8765"', enabled["lanPayload"])
 
     def test_v2_sync_requires_pairing_and_returns_snapshot_for_paired_device(self):
         unauthorized = self.client.get("/api/v2/sync")
@@ -526,6 +553,309 @@ class SyncV2Tests(unittest.TestCase):
         self.assertIsNone(self.store._db.execute(
             "SELECT 1 FROM v2_entities WHERE entity_type='unified_event' AND entity_id='failed-event'"
         ).fetchone())
+
+    def test_list_v2_conflicts_reports_live_entity_revision_after_subsequent_writes(self):
+        phone, _ = self.paired_client()
+        desktop, _ = self.desktop_client()
+        campus_v1 = {
+            "id": "live-rev-campus", "name": "初版校区",
+            "nodes": [{"id": "a", "kind": "teaching", "x": 0, "y": 0,
+                       "w": 10, "d": 10, "h": 10, "name": "教学楼",
+                       "code": "T1", "open": "08:00", "peakQueue": "low", "aliases": []}],
+            "edges": [], "defaultStartNodeId": "a", "defaultGoalNodeId": "a",
+            "periodSchedule": {"id": "day", "name": "日间", "periods": [
+                {"startTime": "08:00", "endTime": "09:00"},
+            ]},
+        }
+        r1 = phone.post("/api/v2/sync", json={"schemaVersion": 2, "changes": [
+            self.envelope("live-c1", "campus_v2", "live-rev-campus", "live-rev-campus", campus_v1, base=0),
+        ]})
+        self.assertEqual(r1.json()["receipts"][0]["status"], "applied")
+
+        stale_conflict = desktop.post("/api/v2/sync", json={"schemaVersion": 2, "changes": [
+            self.envelope("live-c2-stale", "campus_v2", "live-rev-campus", "live-rev-campus", {**campus_v1, "name": "冲突稿"}, base=0),
+        ]})
+        self.assertEqual(stale_conflict.json()["receipts"][0]["status"], "conflict")
+
+        r2 = desktop.post("/api/v2/sync", json={"schemaVersion": 2, "changes": [
+            self.envelope("live-c3-advance", "campus_v2", "live-rev-campus", "live-rev-campus", {**campus_v1, "name": "新版校区"}, base=1),
+        ]})
+        self.assertEqual(r2.json()["receipts"][0]["status"], "applied")
+        self.assertEqual(r2.json()["receipts"][0]["revision"], 2)
+
+        listed = desktop.get("/api/v2/conflicts")
+        self.assertEqual(listed.status_code, 200)
+        item = listed.json()["items"][0]
+        self.assertEqual(item["currentRevision"], 2)
+        self.assertEqual(item["currentPayload"]["name"], "新版校区")
+
+        resolved = desktop.patch(f"/api/v2/conflicts/{item['conflictId']}", json={
+            "expectedRevision": item["currentRevision"],
+            "choice": "keep_current",
+        })
+        self.assertEqual(resolved.status_code, 200, resolved.text)
+        self.assertEqual(desktop.get("/api/v2/conflicts").json()["items"], [])
+
+    def test_v2_entity_history_migrates_cleanly_on_existing_db(self):
+        legacy_db = self.root / "legacy_history.sqlite"
+        legacy_store = Store(legacy_db, self.campus)
+        legacy_store.close()
+        with closing(sqlite3.connect(legacy_db)) as conn:
+            conn.execute("DROP TABLE v2_entity_history")
+            conn.commit()
+        reopened = Store(legacy_db, self.campus)
+        self.addCleanup(reopened.close)
+        tables = {
+            row["name"]
+            for row in reopened._db.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
+        self.assertIn("v2_entity_history", tables)
+
+    def test_sync_wait_immediate_timeout_and_concurrent_wakeup(self):
+        self.assertEqual(self.client.get("/api/v2/sync/wait").status_code, 401)
+        phone, _ = self.paired_client()
+        desktop, _ = self.desktop_client()
+
+        event = {
+            "id": "wait-evt", "title": "等待唤醒", "category": "ddl", "durationMin": 20,
+            "priority": "MID", "nodeId": "depot", "campusId": "north", "placeName": "驿站",
+            "deadlineText": None, "deadlineIso": None, "credential": {"kind": "plain", "code": None},
+            "completed": False, "sourceRef": "wait-test",
+            "createdAt": "2026-12-10T08:00:00Z", "updatedAt": "2026-12-10T08:00:00Z",
+        }
+        pushed = desktop.post("/api/v2/sync", json={
+            "schemaVersion": 2,
+            "changes": [self.envelope("wait-c1", "unified_event", "wait-evt", "north", event)],
+        })
+        self.assertEqual(pushed.status_code, 200)
+        cursor1 = pushed.json()["cursor"]
+        self.assertGreaterEqual(cursor1, 1)
+
+        immediate = phone.get("/api/v2/sync/wait", params={"cursor": 0, "timeout": 5})
+        self.assertEqual(immediate.status_code, 200)
+        self.assertEqual(immediate.json(), {"changed": True, "cursor": cursor1})
+
+        timed_out = desktop.get("/api/v2/sync/wait", params={"cursor": cursor1, "timeout": 1})
+        self.assertEqual(timed_out.status_code, 200)
+        self.assertEqual(timed_out.json(), {"changed": False, "cursor": cursor1})
+
+        wait_result = {}
+
+        def wait_worker():
+            started = time.monotonic()
+            resp = phone.get("/api/v2/sync/wait", params={"cursor": cursor1, "timeout": 10})
+            wait_result["elapsed"] = time.monotonic() - started
+            wait_result["status"] = resp.status_code
+            wait_result["body"] = resp.json()
+
+        thread = Thread(target=wait_worker, daemon=True)
+        thread.start()
+        time.sleep(0.15)
+
+        upd = self.envelope(
+            "wait-c2", "unified_event", "wait-evt", "north",
+            {**event, "title": "已唤醒更新", "updatedAt": "2026-12-10T08:05:00Z"},
+            base=1,
+        )
+        upd["updatedAt"] = "2026-12-10T08:05:00.000Z"
+        pushed2 = desktop.post("/api/v2/sync", json={"schemaVersion": 2, "changes": [upd]})
+        self.assertEqual(pushed2.status_code, 200)
+        cursor2 = pushed2.json()["cursor"]
+
+        thread.join(timeout=3.0)
+        self.assertFalse(thread.is_alive(), "sync/wait did not wake promptly")
+        self.assertEqual(wait_result["status"], 200)
+        self.assertEqual(wait_result["body"], {"changed": True, "cursor": cursor2})
+        self.assertLess(wait_result["elapsed"], 2.0)
+
+        history_id = pushed2.json()["receipts"][0]["historyId"]
+        wait_rb = {}
+
+        def wait_rollback_worker():
+            started = time.monotonic()
+            resp = desktop.get("/api/v2/sync/wait", params={"cursor": cursor2, "timeout": 10})
+            wait_rb["elapsed"] = time.monotonic() - started
+            wait_rb["status"] = resp.status_code
+            wait_rb["body"] = resp.json()
+
+        rb_thread = Thread(target=wait_rollback_worker, daemon=True)
+        rb_thread.start()
+        time.sleep(0.15)
+        rb_resp = phone.post(f"/api/v2/history/{history_id}/rollback")
+        self.assertEqual(rb_resp.status_code, 200)
+        cursor3 = rb_resp.json()["cursor"]
+
+        rb_thread.join(timeout=3.0)
+        self.assertFalse(rb_thread.is_alive(), "sync/wait did not wake on rollback")
+        self.assertEqual(wait_rb["status"], 200)
+        self.assertEqual(wait_rb["body"], {"changed": True, "cursor": cursor3})
+        self.assertLess(wait_rb["elapsed"], 2.0)
+
+    def test_lww_conflict_strategy_auto_merge_and_overwritten_recovery(self):
+        phone, _ = self.paired_client()
+        desktop, _ = self.desktop_client()
+        base_event = {
+            "id": "lww-evt", "title": "初版待办", "category": "errand", "durationMin": 15,
+            "priority": "MID", "nodeId": "depot", "campusId": "north", "placeName": "驿站",
+            "deadlineText": None, "deadlineIso": None, "credential": {"kind": "plain", "code": None},
+            "completed": False, "sourceRef": "lww",
+            "createdAt": "2026-12-10T08:00:00Z", "updatedAt": "2026-12-10T10:00:00Z",
+        }
+        c1 = {**self.envelope("lww-c1", "unified_event", "lww-evt", "north", base_event), "updatedAt": "2026-12-10T10:00:00.000Z"}
+        self.assertEqual(desktop.post("/api/v2/sync", json={"schemaVersion": 2, "changes": [c1]}).json()["receipts"][0]["status"], "applied")
+
+        strict_stale = {
+            **self.envelope("lww-strict", "unified_event", "lww-evt", "north", {**base_event, "title": "严格冲突"}),
+            "updatedAt": "2026-12-10T10:30:00.000Z",
+        }
+        self.assertEqual(
+            phone.post("/api/v2/sync", json={"schemaVersion": 2, "changes": [strict_stale]}).json()["receipts"][0]["status"],
+            "conflict",
+        )
+
+        newer_lww = {
+            **self.envelope(
+                "lww-newer", "unified_event", "lww-evt", "north",
+                {**base_event, "title": "新版自动合并", "updatedAt": "2026-12-10T11:00:00Z"},
+                base=0,
+            ),
+            "updatedAt": "2026-12-10T11:00:00.000Z",
+        }
+        res_newer = phone.post("/api/v2/sync", json={
+            "schemaVersion": 2, "conflictStrategy": "lww", "changes": [newer_lww],
+        })
+        self.assertEqual(res_newer.status_code, 200, res_newer.text)
+        r_newer = res_newer.json()["receipts"][0]
+        self.assertEqual(r_newer["status"], "applied")
+        self.assertTrue(r_newer["autoMerged"])
+        self.assertEqual(r_newer["revision"], 2)
+        self.assertTrue(r_newer["historyId"])
+
+        older_lww = {
+            **self.envelope(
+                "lww-older", "unified_event", "lww-evt", "north",
+                {**base_event, "title": "被覆盖旧版", "updatedAt": "2026-12-10T09:00:00Z"},
+                base=0,
+            ),
+            "updatedAt": "2026-12-10T09:00:00.000Z",
+        }
+        res_older = desktop.post("/api/v2/sync", json={
+            "schemaVersion": 2, "conflictStrategy": "lww", "changes": [older_lww],
+        })
+        self.assertEqual(res_older.status_code, 200, res_older.text)
+        r_older = res_older.json()["receipts"][0]
+        self.assertEqual(r_older["status"], "applied")
+        self.assertTrue(r_older["autoMerged"])
+        self.assertEqual(r_older["revision"], 2)
+        overwritten_history_id = r_older["historyId"]
+
+        snap = phone.get("/api/v2/sync").json()
+        live_evt = next(item for item in snap["entities"] if item["entityId"] == "lww-evt")
+        self.assertEqual(live_evt["revision"], 2)
+        self.assertEqual(live_evt["payload"]["title"], "新版自动合并")
+
+        hist = phone.get("/api/v2/history", params={"limit": 20, "entityType": "unified_event", "entityId": "lww-evt"}).json()["items"]
+        self.assertEqual(hist[0]["historyId"], overwritten_history_id)
+        self.assertEqual(hist[0]["action"], "auto_merged_overwritten")
+        self.assertTrue(hist[0]["canRollback"])
+        self.assertEqual(hist[1]["action"], "auto_merged")
+        self.assertIn("自动合并覆盖旧版", hist[1]["summary"])
+
+        recover = phone.post(f"/api/v2/history/{overwritten_history_id}/rollback")
+        self.assertEqual(recover.status_code, 200, recover.text)
+        recover_body = recover.json()
+        self.assertEqual(recover_body["status"], "applied")
+        self.assertEqual(recover_body["revision"], 3)
+
+        snap2 = desktop.get("/api/v2/sync").json()
+        recovered_evt = next(item for item in snap2["entities"] if item["entityId"] == "lww-evt")
+        self.assertEqual(recovered_evt["revision"], 3)
+        self.assertEqual(recovered_evt["payload"]["title"], "被覆盖旧版")
+
+    def test_history_and_forward_revision_rollback_for_campus_and_event(self):
+        phone, _ = self.paired_client()
+        desktop, _ = self.desktop_client()
+        campus_v1 = {
+            "id": "hist-campus", "name": "一号校区",
+            "nodes": [{"id": "n1", "kind": "teaching", "x": 10, "y": 20,
+                       "w": 12, "d": 12, "h": 14, "name": "主楼",
+                       "code": "M1", "open": "08:00", "peakQueue": "low", "aliases": []}],
+            "edges": [], "defaultStartNodeId": "n1", "defaultGoalNodeId": "n1",
+            "periodSchedule": {"id": "day", "name": "日间", "periods": [
+                {"startTime": "08:00", "endTime": "09:00"},
+            ]},
+        }
+        campus_v2 = {**campus_v1, "name": "二号改造校区"}
+        r1 = desktop.post("/api/v2/sync", json={"schemaVersion": 2, "changes": [
+            self.envelope("hc-1", "campus_v2", "hist-campus", "hist-campus", campus_v1, base=0),
+        ]})
+        r2 = desktop.post("/api/v2/sync", json={"schemaVersion": 2, "changes": [
+            self.envelope("hc-2", "campus_v2", "hist-campus", "hist-campus", campus_v2, base=1),
+        ]})
+        self.assertEqual(r1.json()["receipts"][0]["revision"], 1)
+        self.assertEqual(r2.json()["receipts"][0]["revision"], 2)
+        h_campus_update = r2.json()["receipts"][0]["historyId"]
+
+        evt_payload = {
+            "id": "hist-evt", "title": "取书包", "category": "errand", "durationMin": 15,
+            "priority": "HIGH", "nodeId": "n1", "campusId": "hist-campus", "placeName": "主楼",
+            "deadlineText": None, "deadlineIso": None, "credential": {"kind": "plain", "code": None},
+            "completed": False, "sourceRef": "hist",
+            "createdAt": "2026-12-10T08:00:00Z", "updatedAt": "2026-12-10T08:00:00Z",
+        }
+        e1 = phone.post("/api/v2/sync", json={"schemaVersion": 2, "changes": [
+            self.envelope("he-1", "unified_event", "hist-evt", "hist-campus", evt_payload, base=0),
+        ]})
+        e2 = phone.post("/api/v2/sync", json={"schemaVersion": 2, "changes": [
+            self.envelope("he-2", "unified_event", "hist-evt", "hist-campus", None, base=1, deleted=True),
+        ]})
+        h_evt_create = e1.json()["receipts"][0]["historyId"]
+        h_evt_delete = e2.json()["receipts"][0]["historyId"]
+
+        all_hist = phone.get("/api/v2/history", params={"limit": 20, "entityType": "", "entityId": ""})
+        self.assertEqual(all_hist.status_code, 200, all_hist.text)
+        items = all_hist.json()["items"]
+        self.assertGreaterEqual(len(items), 4)
+        self.assertEqual(items[0]["historyId"], h_evt_delete)
+        required_keys = {
+            "historyId", "seq", "entityType", "entityId", "campusId", "actorDeviceId",
+            "action", "prevRevision", "newRevision", "summary", "createdAt",
+            "revertsHistoryId", "canRollback",
+        }
+        for item in items:
+            self.assertEqual(set(item), required_keys)
+
+        rb_campus = phone.post(f"/api/v2/history/{h_campus_update}/rollback")
+        self.assertEqual(rb_campus.status_code, 200, rb_campus.text)
+        rb_campus_body = rb_campus.json()
+        self.assertEqual(rb_campus_body["status"], "applied")
+        self.assertEqual(rb_campus_body["entityType"], "campus_v2")
+        self.assertEqual(rb_campus_body["entityId"], "hist-campus")
+        self.assertEqual(rb_campus_body["revision"], 3)
+
+        rb_evt = desktop.post(f"/api/v2/history/{h_evt_delete}/rollback")
+        self.assertEqual(rb_evt.status_code, 200, rb_evt.text)
+        self.assertEqual(rb_evt.json()["revision"], 3)
+
+        snap = desktop.get("/api/v2/sync").json()["entities"]
+        campus_live = next(x for x in snap if x["entityType"] == "campus_v2" and x["entityId"] == "hist-campus")
+        evt_live = next(x for x in snap if x["entityType"] == "unified_event" and x["entityId"] == "hist-evt")
+        self.assertEqual(campus_live["payload"]["name"], "一号校区")
+        self.assertFalse(evt_live["deleted"])
+        self.assertEqual(evt_live["payload"]["title"], "取书包")
+
+        rb_evt_create = desktop.post(f"/api/v2/history/{h_evt_create}/rollback")
+        self.assertEqual(rb_evt_create.status_code, 200, rb_evt_create.text)
+        self.assertEqual(rb_evt_create.json()["revision"], 4)
+        snap_after_create_rb = phone.get("/api/v2/sync").json()["entities"]
+        evt_deleted_live = next(x for x in snap_after_create_rb if x["entityType"] == "unified_event" and x["entityId"] == "hist-evt")
+        self.assertTrue(evt_deleted_live["deleted"])
+        self.assertIsNone(evt_deleted_live["payload"])
+
+        evt_hist = desktop.get("/api/v2/history", params={"limit": 20, "entityType": "unified_event", "entityId": "hist-evt"}).json()["items"]
+        self.assertEqual(evt_hist[0]["action"], "rollback")
+        self.assertEqual(evt_hist[0]["revertsHistoryId"], h_evt_create)
+        self.assertIn("回退待办事件", evt_hist[0]["summary"])
 
 
 if __name__ == "__main__":

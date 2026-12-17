@@ -36,19 +36,37 @@ test('pairing payload accepts only USB loopback hosts', () => {
   }
 });
 
-test('pairing payload rejects wireless LAN addresses with a USB-only explanation', () => {
+test('pairing payload rejects wireless LAN addresses with a USB-only explanation when LAN is disabled', () => {
   for (const baseUrl of [
     'https://10.0.0.8:8765',
     'https://172.16.2.3:8765',
     'https://192.168.1.5:8765',
     'https://8.8.8.8:8765',
   ]) {
-    assert.throws(() => parsePairingPayload(pairing(baseUrl)), /当前版本已屏蔽无线局域网/);
+    assert.throws(() => parsePairingPayload(pairing(baseUrl), false), /当前版本已屏蔽无线局域网/);
   }
   assert.throws(() => parsePairingPayload(JSON.stringify({
     base_url: 'https://192.168.1.5:8765', usb_base_url: 'https://127.0.0.1:8765',
     code: 'pairing-code-1234', fingerprint_sha256: fingerprint,
   })), /当前版本已屏蔽无线局域网/);
+});
+
+test('opted-in pairing accepts pinned RFC-1918 HTTPS and rejects HTTP, public and invalid private IPv4', () => {
+  for (const baseUrl of [
+    'https://10.1.2.3:8765',
+    'https://172.16.2.3:8765',
+    'https://172.31.2.3:8765',
+    'https://192.168.1.5:8765',
+  ]) {
+    assert.equal(parsePairingPayload(pairing(baseUrl), true).base_url, baseUrl);
+  }
+  for (const baseUrl of ['http://192.168.1.5:8765', 'https://8.8.8.8:8765',
+    'https://172.32.2.3:8765', 'https://192.168.1.256:8765']) {
+    assert.throws(() => parsePairingPayload(pairing(baseUrl), true), Error);
+  }
+  assert.throws(() => parsePairingPayload(JSON.stringify({
+    base_url: 'https://192.168.1.5:8765', code: 'pairing-code-1234',
+  }), true), /配对信息缺少有效的配对码或证书指纹/);
 });
 
 test('pairing payload rejects non-loopback legacy LAN endpoint fields', () => {

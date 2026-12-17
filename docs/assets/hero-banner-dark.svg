@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="title desc">
-  <title id="title">SLOTGRID // 时隙协议 v2.10.14</title>
+  <title id="title">SLOTGRID // 时隙协议 v2.12.0</title>
   <desc id="desc">用课表和通勤时间，排好下一段空窗。三层积木从下到上依次为背单词、写实验报告和取快递。</desc>
   <defs>
     <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
@@ -39,13 +39,13 @@
       <path d="M18 5L31 18L18 31L5 18Z" fill="currentColor"/>
       <path d="M18 13L23 18L18 23L13 18Z" fill="#121417"/></g>
     <text x="116" y="71" font-size="26" font-weight="800" letter-spacing="3">// 时隙协议</text>
-    <text x="306" y="70" font-family="Consolas, monospace" font-size="21">v2.10.14</text>
+    <text x="306" y="70" font-family="Consolas, monospace" font-size="21">v2.12.0</text>
     <use href="#word" x="61" y="108" stroke="#F0F0EB" fill="none" stroke-width="2"/>
     <use href="#word" x="61" y="102" fill="#F0F0EB"/>
     <text x="60" y="244" font-size="32" font-weight="700">用课表和通勤时间，排好下一段空窗。</text>
     <path d="M61 275H577L565 315H61Z" fill="#151618"/>
     <path d="M61 275H69V315H61Z" fill="#FFFA00"/>
-    <text x="89" y="302" font-size="20" font-weight="600" fill="#F0F0EB">本地优先　/　多智能体排程　/　USB 直连</text>
+    <text x="89" y="302" font-size="20" font-weight="600" fill="#F0F0EB">本地优先　/　多智能体排程　/　双端实时同步</text>
     <g fill="none" stroke="#858A92">
       <path stroke-dasharray="4 5" d="M805 92V258M953 23V338M1101 88V257M806 167L954 105L1101 167L954 229Z"/>
       <path d="M1101 92H1230M1101 167H1230M1101 242H1230"/>

@@ -40,6 +40,7 @@ try {
         "--campus", (Join-Path $stageRoot "campus.json"),
         "--host", "0.0.0.0",
         "--port", "$port",
+        "--allow-lan",
         "--console-dir", (Join-Path $stageRoot "web_console"),
         "--print-bootstrap-ticket"
     ) -WorkingDirectory $stageRoot -WindowStyle Hidden -RedirectStandardOutput $stdoutLog -RedirectStandardError $stderrLog -PassThru

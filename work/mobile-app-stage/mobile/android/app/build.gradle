@@ -94,8 +94,8 @@ android {
         applicationId 'com.jlu.campuserrands'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 47
-        versionName "2.10.14"
+        versionCode 49
+        versionName "2.12.0"
 
         externalNativeBuild {
             cmake {

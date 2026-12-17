@@ -1,15 +1,22 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, Animated, Easing, Platform, useAnimatedValue, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import Animated, {
-  Easing,
-  cancelAnimation,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
+
+export function useReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then(value => {
+      if (active) setReduced(value);
+    }).catch(() => undefined);
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced);
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, []);
+  return reduced;
+}
 
 export type ScreenMotionVariant = 'trip' | 'slots' | 'plan' | 'setup';
 export type ScreenMotionLevel = 'full' | 'calm' | 'off';
@@ -31,36 +38,26 @@ const entranceOffset: Record<ScreenMotionVariant, { x: number; y: number }> = {
 
 export function ScreenEntrance({ children, variant, motion = 'full', replayKey = 0, style }: ScreenEntranceProps) {
   const reducedMotion = useReducedMotion();
-  const progress = useSharedValue(0);
-  const previousReplayKey = useRef<string | number | null>(null);
+  const progress = useAnimatedValue(0);
   const offset = entranceOffset[variant];
   const disabled = reducedMotion || motion === 'off';
   const duration = motion === 'calm' ? 140 : 420;
 
   useEffect(() => {
-    const entering = previousReplayKey.current !== replayKey;
-    previousReplayKey.current = replayKey;
-    if (!entering && !disabled) return;
-    cancelAnimation(progress);
-    if (disabled) {
-      progress.value = 1;
-      return;
-    }
-    progress.value = 0;
-    progress.value = withTiming(1, {
-      duration,
-      easing: Easing.out(Easing.cubic),
+    progress.setValue(disabled ? 1 : 0);
+    if (disabled) return;
+    const animation = Animated.timing(progress, {
+      toValue: 1, duration, easing: Easing.out(Easing.cubic), useNativeDriver: true,
     });
-    return () => cancelAnimation(progress);
+    animation.start();
+    return () => animation.stop();
   }, [disabled, duration, progress, replayKey, variant]);
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    opacity: variant === 'setup' ? progress.value : 1,
-    transform: [
-      { translateX: offset.x * (1 - progress.value) },
-      { translateY: offset.y * (1 - progress.value) },
-    ],
-  }));
+  const translate = (start: number) => progress.interpolate({ inputRange: [0, 1], outputRange: [start, 0] });
+  const animatedStyle = {
+    opacity: variant === 'setup' ? progress : 1,
+    transform: [{ translateX: translate(offset.x) }, { translateY: translate(offset.y) }],
+  };
 
   return <Animated.View style={[styles.screen, style, animatedStyle]}>{children}</Animated.View>;
 }
@@ -81,29 +78,23 @@ export function triggerHaptic(kind: 'tap' | 'confirm' | 'warn', enabled: boolean
 
 export function TransientCalibrationBar({ pulseKey, motion = 'full' }: { pulseKey: string | number; motion?: ScreenMotionLevel }) {
   const reducedMotion = useReducedMotion();
-  const opacity = useSharedValue(0);
-  const previousKey = useRef<string | number | null>(null);
+  const opacity = useAnimatedValue(0);
+  const previousKey = useRef(pulseKey);
 
   useEffect(() => {
-    if (previousKey.current === pulseKey) return;
-    const changed = previousKey.current !== null;
+    const changed = previousKey.current !== pulseKey;
     previousKey.current = pulseKey;
-    cancelAnimation(opacity);
-    if (!changed || reducedMotion || motion === 'off') {
-      opacity.value = 0;
-      return;
-    }
-    opacity.value = 0;
-    opacity.value = withSequence(
-      withTiming(1, { duration: 12, easing: Easing.linear }),
-      withTiming(1, { duration: 118, easing: Easing.linear }),
-      withTiming(0, { duration: 50, easing: Easing.linear }),
-    );
-    return () => cancelAnimation(opacity);
+    opacity.setValue(0);
+    if (!changed || reducedMotion || motion === 'off') return;
+    const fade = (toValue: number, duration: number) => Animated.timing(opacity, {
+      toValue, duration, easing: Easing.linear, useNativeDriver: true,
+    });
+    const animation = Animated.sequence([fade(1, 12), Animated.delay(118), fade(0, 50)]);
+    animation.start();
+    return () => animation.stop();
   }, [motion, opacity, pulseKey, reducedMotion]);
 
-  const animatedStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
-  return <Animated.View pointerEvents="none" accessibilityElementsHidden style={[styles.calibration, animatedStyle]}>
+  return <Animated.View pointerEvents="none" accessibilityElementsHidden style={[styles.calibration, { opacity }]}>
     <View style={[styles.calibrationSegment, { backgroundColor: '#FF00F0' }]} />
     <View style={[styles.calibrationSegment, { backgroundColor: '#FFFA00' }]} />
     <View style={[styles.calibrationSegment, { backgroundColor: '#00FFA2' }]} />

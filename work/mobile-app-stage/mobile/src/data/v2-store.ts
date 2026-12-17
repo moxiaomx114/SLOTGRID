@@ -101,6 +101,7 @@ const legacyLazyDefaults = [
 ];
 
 export const DEFAULT_APP_PREFS_V2: AppPrefsV2 = {
+  allowLanSync: false,
   theme: 'day',
   motion: 'full',
   haptic: true,
@@ -575,12 +576,13 @@ export async function listDeletedBuiltinPhrases(): Promise<{ suggest: string[]; 
     incident: rows.filter((row) => row.kind === 'incident').map((row) => row.text) };
 }
 
-export function loadAppPrefsV2(): Promise<AppPrefsV2> {
-  return loadV2State(SG_V2_STORAGE_KEYS.APP_PREFS, DEFAULT_APP_PREFS_V2);
+export async function loadAppPrefsV2(): Promise<AppPrefsV2> {
+  const prefs = await loadV2State(SG_V2_STORAGE_KEYS.APP_PREFS, DEFAULT_APP_PREFS_V2);
+  return { ...prefs, allowLanSync: prefs.allowLanSync === true };
 }
 
 export function saveAppPrefsV2(value: AppPrefsV2, connection?: SQLiteDatabase): Promise<void> {
-  return saveV2State(SG_V2_STORAGE_KEYS.APP_PREFS, value, connection);
+  return saveV2State(SG_V2_STORAGE_KEYS.APP_PREFS, { ...value, allowLanSync: value.allowLanSync === true }, connection);
 }
 
 export function loadRestRules(): Promise<RestRules> {

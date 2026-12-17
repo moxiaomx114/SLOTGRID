@@ -1,13 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import Reanimated, { Easing as ReanimatedEasing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useAnimatedValue, Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppState, useThemeTokens } from '@/src/state/app-state';
 import { computeShortestPathV2 } from '@/src/domain/campus-v2';
 import type { CampusProfileV2, MobilityProfile } from '@/src/domain/contracts';
 import type { ScheduleCourse } from '@/src/domain/schedule-intelligence';
 import { Code39Barcode, SlotgridIcon } from './icons';
-import { triggerHaptic } from './motion';
+import { triggerHaptic, useReducedMotion } from './motion';
 import type { ThemeMode } from './theme';
 import type { AgentTraceReport } from '@/src/domain/agent-orchestration';
 
@@ -170,15 +169,7 @@ export function AccordionItem({
   children: ReactNode;
 }) {
   const theme = useThemeTokens();
-  const progress = useSharedValue(open ? 1 : 0);
-  const arrowStyle = useAnimatedStyle(() => ({ transform: [{ rotate: 90 * progress.value + 'deg' }] }));
-
-  useEffect(() => {
-    progress.value = withTiming(open ? 1 : 0, {
-      duration: 230,
-      easing: ReanimatedEasing.out(ReanimatedEasing.cubic),
-    });
-  }, [open, progress]);
+  const arrowStyle = useArrowRotation(open, 230);
 
   const badgeText = unread > 9 ? '09+' : String(unread).padStart(2, '0');
   return <View style={[styles.accordion, { borderColor: theme.borderOuter, backgroundColor: theme.panel }]}>
@@ -194,7 +185,7 @@ export function AccordionItem({
       <View style={styles.unreadSlot}>
         {unread > 0 ? <View style={[styles.unreadBadge, { backgroundColor: theme.danger }]}><Text style={styles.unreadText}>{badgeText}</Text></View> : null}
       </View>
-      <Reanimated.View style={arrowStyle}><SlotgridIcon name="arrow" size={18} color={theme.ink} secondaryColor={theme.panel} /></Reanimated.View>
+      <Animated.View style={arrowStyle}><SlotgridIcon name="arrow" size={18} color={theme.ink} secondaryColor={theme.panel} /></Animated.View>
     </Pressable>
     {open ? <View style={[styles.accordionBody, { borderTopColor: theme.line }]}>
       <View style={styles.accordionContent}>{children}</View>
@@ -219,8 +210,7 @@ type ButtonVariant = 'primary' | 'ink' | 'secondary' | 'danger';
 export function ChamferButton({ title, onPress, variant = 'primary', disabled = false, style }: { title: string; onPress: () => void; variant?: ButtonVariant; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
   const theme = useThemeTokens();
   const animation = useState(() => new Animated.Value(0))[0];
-  const [reduceMotion, setReduceMotion] = useState(false);
-  useEffect(() => { let active = true; void AccessibilityInfo.isReduceMotionEnabled().then((enabled) => { if (active) setReduceMotion(enabled); }).catch(() => undefined); return () => { active = false; }; }, []);
+  const reduceMotion = useReducedMotion();
   const fills: Record<ButtonVariant, string> = { primary: theme.signal, ink: theme.cmdBg, secondary: theme.panel, danger: theme.danger };
   const foreground: Record<ButtonVariant, string> = { primary: theme.onSignal, ink: theme.cmdFg, secondary: theme.ink, danger: theme.onDanger };
   const animate = (pressed: boolean) => Animated.timing(animation, { toValue: pressed ? 1 : 0, duration: reduceMotion ? 0 : 110, easing: Easing.bezier(0.7, 0, 0.2, 1), useNativeDriver: true }).start();
@@ -231,21 +221,31 @@ export function ChamferButton({ title, onPress, variant = 'primary', disabled = 
   </Animated.View>;
 }
 
+function useArrowRotation(open: boolean, duration: number) {
+  const progress = useAnimatedValue(open ? 1 : 0);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    const animation = Animated.timing(progress, {
+      toValue: open ? 1 : 0, duration: reduced ? 0 : duration,
+      easing: Easing.out(Easing.cubic), useNativeDriver: true,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [duration, open, progress, reduced]);
+  const rotate = progress.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '90deg'] });
+  return { transform: [{ rotate }] };
+}
+
 export function CollapsibleDrawer({ title, children, initiallyOpen = false, count }: { title: string; children: ReactNode; initiallyOpen?: boolean; count?: string }) {
   const [open, setOpen] = useState(initiallyOpen);
   const theme = useThemeTokens();
-  const rotation = useSharedValue(initiallyOpen ? 90 : 0);
-  const chevronStyle = useAnimatedStyle(() => ({ transform: [{ rotate: rotation.value + 'deg' }] }));
-  const toggle = () => {
-    const next = !open;
-    setOpen(next);
-    rotation.value = withTiming(next ? 90 : 0, { duration: 220, easing: ReanimatedEasing.out(ReanimatedEasing.cubic) });
-  };
+  const chevronStyle = useArrowRotation(open, 220);
+  const toggle = () => setOpen(!open);
   return <View style={[styles.drawer, { borderColor: theme.line, backgroundColor: theme.panel }]}>
     <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={toggle} style={styles.drawerHeader}>
       <View style={[styles.drawerRuler, { backgroundColor: theme.signal }]} /><Text style={[styles.drawerTitle, { color: theme.ink }]}>{title}</Text>
       {count ? <View style={[styles.countBadge, { borderColor: theme.line }]}><Text style={[styles.countText, { color: theme.muted }]}>{count}</Text></View> : null}
-      <Reanimated.View style={[styles.drawerChevron, chevronStyle]}><SlotgridIcon name="arrow" size={19} color={theme.ink} secondaryColor={theme.panel} /></Reanimated.View>
+      <Animated.View style={[styles.drawerChevron, chevronStyle]}><SlotgridIcon name="arrow" size={19} color={theme.ink} secondaryColor={theme.panel} /></Animated.View>
     </Pressable>
     {open ? <View style={[styles.drawerBody, { borderTopColor: theme.line }]}>{children}</View> : null}
   </View>;

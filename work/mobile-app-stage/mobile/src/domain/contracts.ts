@@ -134,6 +134,7 @@ export type BuildingModelSpec = {
 
 export type CampusNodeV2 = {
   modelSpec?: BuildingModelSpec;
+  visualStyle?: CampusVisualStyle;
   id: string;
   name: string;
   code: string;
@@ -165,6 +166,7 @@ export type CampusEdgeV2 = {
 
 export type CampusProfileV2 = {
   visualStyle?: CampusVisualStyle;
+  buildingPresets?: Array<Record<string, unknown>>;
   id: string;
   school: string;
   name: string;
@@ -505,6 +507,7 @@ export type RestRules = {
 };
 
 export type AppPrefsV2 = {
+  allowLanSync?: boolean;
   theme: 'day' | 'night';
   motion: MotionLevel;
   haptic: boolean;

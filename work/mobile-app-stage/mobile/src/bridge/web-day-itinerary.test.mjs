@@ -92,8 +92,10 @@ test('tomorrow advances the term week and keeps every item upcoming', () => {
 
 test('the timetable opens its selected date and the Trip timeline drills down to the correct leg', () => {
   const grid = loadGrid();
-  grid.state.page = 'slots';
-  grid.actions['view-day-route']();
+  assert.equal(grid.actions['view-day-route'], undefined);
+  grid.state.page = 'trip';
+  grid.actions['map-route-view']('day');
+  grid.actions['day-route-target']('selected');
   assert.deepEqual([grid.state.page, grid.state.mapRouteView, grid.state.dayRouteTarget, grid.state.mapOpen], ['trip', 'day', 'selected', true]);
   const html = grid.views.trip();
   assert.match(html, /day-leg is-upcoming/);

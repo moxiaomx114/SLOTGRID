@@ -1,6 +1,7 @@
 import { applyPlannedBatch, deleteHabitScheduleEvent, listDeletedBuiltinPhrases, listPresetPhraseRecords, listScheduledBlocks as listDateBlocks, listEvents as listSavedEvents } from '@/src/data/v2-store';
 import { createSyncV2StorageBridge, synchronizeStoredV2 } from '@/src/data/v2-store';
-import { createSyncV2Api, confirmAgentDispatchV2, dispatchAgentV2, getRunV2, listConflictsV2, listHabitInstancesV2, listHabitRulesV2, listRunsV2, loadCredentials, patchRunV2, rollHabitInstancesV2, setHabitInstanceStatusV2, undoPlanBatchV2, PinnedSyncClient } from '@/src/data/sync-client';
+import { confirmAgentDispatchV2, dispatchAgentV2, getRunV2, listConflictsV2, listHabitInstancesV2, listHabitRulesV2, listRunsV2, loadCredentials, patchRunV2, rollHabitInstancesV2, setHabitInstanceStatusV2, undoPlanBatchV2, PinnedSyncClient } from '@/src/data/sync-client';
+import { createSyncV2Api, listHistoryV2, rollbackHistoryV2 } from '@/src/data/sync-v2-api';
 import * as Crypto from 'expo-crypto';
 import type { CampusProfileV2 as ImportCampusProfile } from '@/src/domain/contracts';
 import { File } from 'expo-file-system';
@@ -24,9 +25,9 @@ import { addLiveScheduleActionListener, getLiveReminderCapabilitiesAsync, openOv
 
 import {
   dispatchSlotgridBridgeCall,
+  mergeCampusSnapshotIntoExisting,
   mergeMappedGraphIntoCampusV2,
   serializeBridgeState,
-  normalizeSnapshotCampusEdge,
   type BridgePushEvent,
   type BridgeResponse,
   type SlotgridBridgeHandlers,
@@ -100,7 +101,7 @@ import { useAppState, useThemeTokens } from '@/src/state/app-state';
 import { triggerHaptic } from '@/src/ui/motion';
 
 const WEBVIEW_SNAPSHOT_KEY = 'slotgrid_webview_snapshot';
-const APP_VERSION = '2.10.14';
+const APP_VERSION = '2.12.0';
 const ANDROID_ASSET_URI = 'file:///android_asset/slotgrid/index.html';
 
 function localIsoDate(date = new Date()): string {
@@ -904,7 +905,7 @@ export function SlotgridWebApp() {
         const credentials = await loadCredentials();
         if (!credentials) throw new Error('电脑端连接已失效，无法撤回本批变更。');
         const result = await undoPlanBatchV2(credentials, batchId);
-        await synchronizeMobileV2().catch(() => undefined);
+        await stateRef.current.syncNow().catch(() => synchronizeMobileV2().catch(() => undefined));
         const refreshed = await refreshPlannerWebState();
         return { desktop: true, ...result, ...refreshed };
       }
@@ -931,6 +932,9 @@ export function SlotgridWebApp() {
       }
       localAgentUndoRef.current = null;
       await stateRef.current.refreshScheduleDataV2();
+      if (await loadCredentials().catch(() => null)) {
+        await stateRef.current.syncNow().catch(() => undefined);
+      }
       return { desktop: false, ...(await refreshPlannerWebState()) };
     },
 
@@ -1233,117 +1237,12 @@ export function SlotgridWebApp() {
         }
         // 仅允许更新已存在的活动校区路网，避免防抖快照将已删除校区复活
         if (existing && campusId && Array.isArray(rawCampus.nodes) && rawCampus.nodes.some(isPlainRecord) && Array.isArray(rawCampus.edges)) {
-          const existingNodesById = new Map(existing.nodes.map((node) => [node.id, node]));
-          const validNodes = rawCampus.nodes
-            .filter(isPlainRecord)
-            .map((node, index) => ({
-              id: asString(node.id, 'node-' + (index + 1)),
-              name: asString(node.name, '未命名建筑'),
-              code: asString(node.code, `${({ teaching: 'ED', dorm: 'DM', library: 'LB', canteen: 'FD', depot: 'PK' } as Record<string, string>)[asString(node.kind)] || 'ED'}-01`),
-              kind: (['teaching', 'dorm', 'library', 'canteen', 'depot'].includes(asString(node.kind))
-                ? asString(node.kind)
-                : 'teaching') as CampusProfileV2['nodes'][number]['kind'],
-              x: Math.min(376, Math.max(24, Math.round(asNumber(node.x, 120)))),
-              y: Math.min(196, Math.max(24, Math.round(asNumber(node.y, 110)))),
-              w: Math.min(32, Math.max(8, Math.round(asNumber(node.w, 20)))),
-              d: Math.min(23, Math.max(7, Math.round(asNumber(node.d, 14)))),
-              h: Math.min(38, Math.max(7, Math.round(asNumber(node.h, 22)))),
-              open: asString(node.open, '全天可达'),
-              peakQueue: asString(node.peakQueue, '暂无记录'),
-              ...(existingNodesById.get(asString(node.id))?.queueBuckets
-                ? { queueBuckets: existingNodesById.get(asString(node.id))!.queueBuckets }
-                : {}),
-              aliases: Array.isArray(node.aliases) ? node.aliases.filter((a): a is string => typeof a === 'string') : [],
-            }));
-          const nodeSet = new Set(validNodes.map((n) => n.id));
-          const closedSet = new Set(Array.isArray(params.closedEdges)
-            ? params.closedEdges.filter((id): id is string => typeof id === 'string')
-            : []);
-          const validEdges = rawCampus.edges
-            .filter(isPlainRecord)
-            .filter((edge) => nodeSet.has(asString(edge.from)) && nodeSet.has(asString(edge.to)) && asString(edge.from) !== asString(edge.to))
-            .map((edge) => {
-              const normalized = normalizeSnapshotCampusEdge(edge);
-              return closedSet.has(normalized.id) ? { ...normalized, attr: 'blocked' as const } : normalized;
-            });
-          const requestedStart = asString(rawCampus.origin, asString(rawCampus.defaultStartNodeId, existing.defaultStartNodeId));
-          const requestedGoal = asString(rawCampus.defaultGoalNodeId, asString(rawCampus.destination, existing.defaultGoalNodeId));
-          const defaultStart = nodeSet.has(requestedStart) ? requestedStart : '';
-          const defaultGoal = nodeSet.has(requestedGoal)
-            ? requestedGoal
-            : validNodes.find((n) => n.kind === 'teaching')?.id ?? validNodes[0].id;
-          const rawPeriodSchedule = isPlainRecord(rawCampus.periodSchedule) ? rawCampus.periodSchedule : null;
-          const incomingPeriods = Array.isArray(rawPeriodSchedule?.periods)
-            ? rawPeriodSchedule.periods
-              .filter(isPlainRecord)
-              .filter((period) => parseClock(asString(period.startTime)) !== null
-                && parseClock(asString(period.endTime)) !== null
-                && parseClock(asString(period.endTime))! > parseClock(asString(period.startTime))!)
-              .map((period) => ({ startTime: asString(period.startTime), endTime: asString(period.endTime) }))
-            : [];
-          const incomingCounts = ['morningCount', 'afternoonCount', 'eveningCount'] as const;
-          const validIncomingPeriods = incomingPeriods.length === (Array.isArray(rawPeriodSchedule?.periods) ? rawPeriodSchedule.periods.length : 0)
-            && incomingPeriods.every((period, index) => index === 0
-              || parseClock(period.startTime)! >= parseClock(incomingPeriods[index - 1].endTime)!);
-          if (requirePeriodSave && (!validIncomingPeriods || !incomingPeriods.length)) {
-            throw new Error('逐节时间须有效、递增且互不重叠。');
-          }
-          const periodSchedule = rawPeriodSchedule
-            ? {
-              id: asString(rawPeriodSchedule.id, existing.periodSchedule.id),
-              name: asString(rawPeriodSchedule.name, existing.periodSchedule.name),
-              periods: validIncomingPeriods && incomingPeriods.length ? incomingPeriods : existing.periodSchedule.periods,
-              ...Object.fromEntries(incomingCounts.map((key) => {
-                const value = rawPeriodSchedule[key];
-                return [key, typeof value === 'number' && Number.isInteger(value) && value >= 0
-                  ? value
-                  : existing.periodSchedule[key]];
-              }).filter(([, value]) => value !== undefined)),
-              winterOffsetMin: typeof rawPeriodSchedule.winterOffsetMin === 'number'
-                && Number.isInteger(rawPeriodSchedule.winterOffsetMin)
-                && rawPeriodSchedule.winterOffsetMin >= 0
-                && rawPeriodSchedule.winterOffsetMin <= 90
-                ? rawPeriodSchedule.winterOffsetMin
-                : existing.periodSchedule.winterOffsetMin,
-            }
-            : existing.periodSchedule;
-          const rawPeriodConfig = isPlainRecord(rawCampus.periodConfig) ? rawCampus.periodConfig : null;
-          const periodConfig = rawPeriodConfig
-            && Number.isInteger(rawPeriodConfig.periodCount)
-            && parseClock(asString(rawPeriodConfig.afternoonStart)) !== null
-            && parseClock(asString(rawPeriodConfig.eveningStart)) !== null
-            && rawPeriodConfig.detectedFromSource === true
-            ? {
-              periodCount: Number(rawPeriodConfig.periodCount),
-              afternoonStart: asString(rawPeriodConfig.afternoonStart),
-              eveningStart: asString(rawPeriodConfig.eveningStart),
-              detectedFromSource: true,
-            }
-            : existing.periodConfig;
-
-          const updatedCampus: CampusProfileV2 = {
-            id: campusId,
-            school: asString(rawCampus.school, existing.school),
-            name: asString(rawCampus.name, existing.name),
-            short: asString(rawCampus.short, existing.short),
-            defaultStartNodeId: defaultStart,
-            defaultGoalNodeId: defaultGoal,
-            nodes: validNodes,
-            edges: validEdges,
-            periodSchedule,
-            ...(periodConfig ? { periodConfig } : {}),
-            builtin: existing.builtin,
-            updatedAt: new Date().toISOString(),
-          };
-          const changed = updatedCampus.school !== existing.school
-            || updatedCampus.name !== existing.name
-            || updatedCampus.short !== existing.short
-            || updatedCampus.defaultStartNodeId !== existing.defaultStartNodeId
-            || updatedCampus.defaultGoalNodeId !== existing.defaultGoalNodeId
-            || JSON.stringify(updatedCampus.nodes) !== JSON.stringify(existing.nodes)
-            || JSON.stringify(updatedCampus.edges) !== JSON.stringify(existing.edges)
-            || JSON.stringify(updatedCampus.periodSchedule) !== JSON.stringify(existing.periodSchedule)
-            || JSON.stringify(updatedCampus.periodConfig) !== JSON.stringify(existing.periodConfig);
+          const { campus: updatedCampus, changed } = mergeCampusSnapshotIntoExisting(
+            existing,
+            rawCampus,
+            params.closedEdges,
+            { requirePeriodSave },
+          );
           if (changed) {
             const write = s.saveCampusV2(updatedCampus, { updateOnly: true });
             if (requireCampusSave) await write;
@@ -2502,6 +2401,14 @@ export function SlotgridWebApp() {
       return { opened: route };
     },
 
+    setLanSyncConfig: async (params) => {
+      const { allowLanSync } = params;
+      if (typeof allowLanSync !== 'boolean') throw new Error('allowLanSync 必须为布尔值。');
+      if (!stateRef.current.v2Ready) throw new Error('本机偏好尚未加载，请稍后重试。');
+      await stateRef.current.updatePrefsV2({ allowLanSync });
+      return { allowLanSync };
+    },
+
     pairLanPayload: async (params) => {
       const payloadText = asString(params.payloadText).trim();
       if (!payloadText) throw new Error('请粘贴电脑端复制的配对串。');
@@ -2524,6 +2431,37 @@ export function SlotgridWebApp() {
         status: stateRef.current.syncStatus,
         error: stateRef.current.syncError,
         conflictCount: stateRef.current.conflictCount,
+      };
+    },
+
+    listSyncHistoryV2: async (params) => {
+      const credentials = await loadCredentials();
+      if (!credentials) throw new Error('请先配对电脑后查看跨端同步历史。');
+      const limit = typeof params.limit === 'number' && Number.isFinite(params.limit)
+        ? Math.max(1, Math.min(100, Math.trunc(params.limit)))
+        : 20;
+      const entityType = asString(params.entityType).trim() || undefined;
+      const entityId = asString(params.entityId).trim() || undefined;
+      const result = await listHistoryV2(credentials, { limit, entityType, entityId });
+      return { items: Array.isArray(result.items) ? result.items : [] };
+    },
+
+    rollbackSyncHistoryV2: async (params) => {
+      const historyId = asString(params.historyId).trim();
+      if (!historyId) throw new Error('缺少历史记录编号。');
+      const credentials = await loadCredentials();
+      if (!credentials) throw new Error('请先配对电脑后执行跨端回退。');
+      const result = await rollbackHistoryV2(credentials, historyId);
+      await stateRef.current.syncNow();
+      const refreshed = await refreshPlannerWebState().catch(() => null);
+      return {
+        ...result,
+        sync: {
+          status: stateRef.current.syncStatus,
+          error: stateRef.current.syncError,
+          conflictCount: stateRef.current.conflictCount,
+        },
+        ...(refreshed ? { refreshed: true } : {}),
       };
     },
 

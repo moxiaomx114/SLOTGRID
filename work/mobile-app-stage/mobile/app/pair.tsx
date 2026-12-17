@@ -9,7 +9,8 @@ import { AppCommandHeader } from '@/src/ui/endfield-primitives';
 import { colors } from '@/src/ui/theme';
 
 export default function PairScreen() {
-  const { pair } = useAppState();
+  const { pair, prefsV2 } = useAppState();
+  const allowLan = prefsV2.allowLanSync === true;
   const theme = useThemeTokens();
   const [permission, requestPermission] = useCameraPermissions();
   const [deviceName, setDeviceName] = useState('我的手机');
@@ -44,7 +45,13 @@ export default function PairScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: theme.paper }]}><AppCommandHeader index="04" module="PAIR" title="配对电脑" />
     <ScrollView contentContainerStyle={[styles.content, { backgroundColor: theme.paper }]}>
-      <PageTitle eyebrow="// USB PAIR" title="扫码配对电脑（USB）" detail="使用 USB 数据线连接手机与电脑，并在电脑端启动 USB 隧道（127.0.0.1）。仅支持 USB 数据线隧道直连，无线局域网已屏蔽。扫描后请在电脑端确认这台设备。" />
+      {allowLan ? (
+        <PageTitle eyebrow="// USB + LAN PAIR" title="扫码配对电脑"
+          detail="扫描电脑端 USB 或局域网配对码，再到电脑端确认。局域网直连仅适用于可信网络，请核对 HTTPS 证书指纹。" />
+      ) : (
+        <PageTitle eyebrow="// USB PAIR" title="扫码配对电脑（USB）"
+          detail="使用 USB 数据线连接手机与电脑，并在电脑端启动 USB 隧道（127.0.0.1）。如需局域网直连，请先在设置中开启，并在电脑端启用局域网配对。" />
+      )}
       <Card>
         <SectionHeading title="设备名称" detail="电脑端会显示这个名称，便于确认和撤销设备。" />
         <TextInput value={deviceName} onChangeText={setDeviceName} maxLength={60}
@@ -68,7 +75,7 @@ export default function PairScreen() {
           />
         )}
       </Card>
-      <Text selectable style={[styles.pinNote, { color: theme.muted }]}>配对时会核对电脑二维码中的 HTTPS 证书指纹，后续 USB 隧道同步请求继续使用这枚指纹。</Text>
+      <Text selectable style={[styles.pinNote, { color: theme.muted }]}>配对时会核对电脑二维码中的 HTTPS 证书指纹，后续同步请求继续使用这枚指纹。</Text>
       {message ? <Text accessibilityLiveRegion="polite" style={[styles.message, { color: theme.ink }]}>{message}</Text> : null}
       <View style={styles.actions}>
         {scanned && !working ? <SecondaryButton title="重新扫描" onPress={() => { setMessage(null); setScanned(false); }} /> : null}

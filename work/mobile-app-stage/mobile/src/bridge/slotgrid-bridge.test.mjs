@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 
 import { DEFAULT_CAMPUS_PROFILES_V2 } from '../domain/campus-v2.ts';
 import { DEFAULT_MOBILITY_PROFILES } from '../domain/contracts.ts';
 import {
   dispatchSlotgridBridgeCall,
+  mergeCampusSnapshotIntoExisting,
   mergeMappedGraphIntoCampusV2,
   normalizeSnapshotCampusEdge,
   parseBridgeRequest,
@@ -292,4 +295,171 @@ test('serializeBridgeState preserves eventsInitialized, lastUndoEntry, and sampl
   assert.equal(payload.eventsInitialized, true);
   assert.deepEqual(payload.lastUndoEntry, lastUndoEntry);
   assert.deepEqual(payload.sampleSummary, sampleSummary);
+});
+
+test('parseBridgeRequest accepts cross-device history and rollback RPCs', () => {
+  for (const [method, params] of [
+    ['listSyncHistoryV2', { limit: 20, entityType: 'campus_v2', entityId: 'jlu_south' }],
+    ['rollbackSyncHistoryV2', { historyId: 'hist-42' }],
+  ]) {
+    const request = { kind: 'rpc', id: `req-${method}`, method, params };
+    assert.deepEqual(parseBridgeRequest(JSON.stringify(request)), request);
+  }
+});
+
+test('mergeCampusSnapshotIntoExisting preserves modelSpec/visualStyle/buildingPresets and avoids spurious coordinate churn', () => {
+  const base = DEFAULT_CAMPUS_PROFILES_V2[0];
+  const modelSpec = {
+    palette: { roof: '#123456', facade: '#abcdef', shade: '#334455' },
+    parts: [{ type: 'box', x: 0, y: 0, z: 0, w: 12, d: 10, h: 16 }],
+  };
+  const nodeVisualStyle = { strokeWidth: 1.5, tint: '#ffaa00' };
+  const campusVisualStyle = { strokeWidth: 1.2, tint: '#224466', windowDensity: 1.5, shadowDepth: 4 };
+  const buildingPresets = [{ id: 'preset-1', name: '教学主楼模板', kind: 'teaching', modelSpec }];
+  const existing = {
+    ...base,
+    visualStyle: campusVisualStyle,
+    buildingPresets,
+    nodes: base.nodes.map((node, index) => (index === 0
+      ? { ...node, x: 56.4, y: 174.6, w: 21.3, d: 14.2, h: 24.8, modelSpec, visualStyle: nodeVisualStyle }
+      : node)),
+  };
+
+  // Viewing tabs sends reordered keys, unchanged float coordinates, and synthetic bikeMin without real changes.
+  const reorderedSnapshot = {
+    id: existing.id,
+    name: existing.name,
+    school: existing.school,
+    short: existing.short,
+    origin: existing.defaultStartNodeId,
+    defaultGoalNodeId: existing.defaultGoalNodeId,
+    nodes: existing.nodes.map((node) => ({
+      aliases: [...node.aliases],
+      h: node.h,
+      d: node.d,
+      w: node.w,
+      y: node.y,
+      x: node.x,
+      kind: node.kind,
+      code: node.code,
+      name: node.name,
+      id: node.id,
+      open: node.open,
+      peakQueue: node.peakQueue,
+    })),
+    edges: existing.edges.map((edge) => ({ ...edge, bikeMin: 1.8 })),
+    periodSchedule: existing.periodSchedule,
+  };
+  const noOp = mergeCampusSnapshotIntoExisting(existing, reorderedSnapshot, []);
+  assert.equal(noOp.changed, false);
+  assert.equal(noOp.campus.nodes[0].x, 56.4);
+  assert.equal(noOp.campus.nodes[0].y, 174.6);
+  assert.deepEqual(noOp.campus.nodes[0].modelSpec, modelSpec);
+  assert.deepEqual(noOp.campus.nodes[0].visualStyle, nodeVisualStyle);
+  assert.deepEqual(noOp.campus.visualStyle, campusVisualStyle);
+  assert.deepEqual(noOp.campus.buildingPresets, buildingPresets);
+
+  // Moving a node actually marks changed=true while still preserving workshop fields.
+  const edited = structuredClone(reorderedSnapshot);
+  edited.nodes[0].x = 72;
+  const updated = mergeCampusSnapshotIntoExisting(existing, edited, []);
+  assert.equal(updated.changed, true);
+  assert.equal(updated.campus.nodes[0].x, 72);
+  assert.deepEqual(updated.campus.nodes[0].modelSpec, modelSpec);
+  assert.deepEqual(updated.campus.visualStyle, campusVisualStyle);
+  assert.deepEqual(updated.campus.buildingPresets, buildingPresets);
+});
+
+test('native-bridge convertNativeCampusToV4 preserves workshop fields and non-restored state-sync suppresses echo writes', async () => {
+  const nativeBridge = readFileSync(new URL('../../../web_workbench/slotgrid/js/native-bridge.js', import.meta.url), 'utf8');
+  const timers = [];
+  const rpcCalls = [];
+  const modelSpec = { palette: { roof: '#112233' }, parts: [{ type: 'box', x: 0, y: 0, z: 0, w: 10, d: 8, h: 12 }] };
+  const visualStyle = { strokeWidth: 1.2, tint: '#336699', windowDensity: 1, shadowDepth: 3 };
+  const buildingPresets = [{ id: 'bp-1', name: '实验楼预设', kind: 'teaching', modelSpec }];
+  const campusPayload = {
+    id: 'jlu_south',
+    school: '吉林大学',
+    name: '前卫南区',
+    short: 'JLU-SOUTH',
+    defaultStartNodeId: 'dorm',
+    defaultGoalNodeId: 'ed',
+    visualStyle,
+    buildingPresets,
+    nodes: [
+      { id: 'dorm', name: '宿舍', code: 'DM-01', kind: 'dorm', x: 56.5, y: 174.2, w: 21, d: 14, h: 24, aliases: [], modelSpec, visualStyle: { tint: '#445566' } },
+      { id: 'ed', name: '教学楼', code: 'ED-01', kind: 'teaching', x: 240, y: 70, w: 24, d: 15, h: 28, aliases: [] },
+    ],
+    edges: [{ id: 'e1', from: 'dorm', to: 'ed', walkMin: 5, attr: 'normal', label: '主路' }],
+    periodSchedule: { id: 'p1', name: '8:00', periods: [{ startTime: '08:00', endTime: '08:45' }] },
+  };
+  const grid = {
+    state: {
+      campus: { id: 'jlu_south', nodes: [], edges: [] },
+      profiles: {},
+      events: [],
+      placed: [],
+      closed: [],
+      modes: [{ id: 'walk', name: '步行', short: 'WALK', speedKmh: 4.8 }],
+      phrases: { incident: [], suggest: [] },
+      page: 'trip',
+    },
+    data: {},
+    actions: {},
+    views: {},
+    esc: (v) => String(v ?? ''),
+    btn: () => '',
+    primary: () => '',
+    heading: () => '',
+    segment: () => '',
+    fold: () => '',
+    minutes: (c) => Number(c.slice(0, 2)) * 60 + Number(c.slice(3)),
+    allCampuses: () => [grid.state.campus],
+    reconcile() { grid.persist?.(); },
+    syncCampusDisplay() {},
+    reconcileReturnHome: () => true,
+    render() {},
+    persist() {},
+    toast() {},
+    close() {},
+  };
+  const window = {
+    SLOTGRID: grid,
+    ReactNativeWebView: {
+      postMessage(raw) {
+        const req = JSON.parse(raw);
+        rpcCalls.push(req);
+        if (req.method === 'bootstrap') {
+          queueMicrotask(() => window.__SLOTGRID_ON_NATIVE__({
+            kind: 'rpc-result', id: req.id, ok: true,
+            data: { appVersion: '2.12.0', campuses: [campusPayload], activeCampusId: 'jlu_south', events: [], scheduledBlocks: [] },
+          }));
+        }
+      },
+    },
+  };
+  runInNewContext(nativeBridge, {
+    window,
+    document: { documentElement: { dataset: {} }, querySelector: () => null, activeElement: null },
+    setTimeout(cb, ms) { timers.push({ cb, ms }); return timers.length; },
+    clearTimeout() {},
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  assert.equal(grid.native.appVersion, '2.12.0');
+  assert.deepEqual(plain(grid.state.campus.visualStyle), visualStyle);
+  assert.deepEqual(plain(grid.state.campus.buildingPresets), buildingPresets);
+  assert.deepEqual(plain(grid.state.campus.nodes[0].modelSpec), modelSpec);
+  assert.deepEqual(plain(grid.state.campus.nodes[0].visualStyle), { tint: '#445566' });
+  assert.equal(grid.state.campus.nodes[0].x, 56.5);
+
+  const beforeTimers = timers.filter((t) => t.ms === 260).length;
+  window.__SLOTGRID_ON_NATIVE__({
+    kind: 'event',
+    name: 'state-sync',
+    payload: { sequence: 2, campuses: [campusPayload], activeCampusId: 'jlu_south' },
+  });
+  const afterTimers = timers.filter((t) => t.ms === 260).length;
+  assert.equal(afterTimers, beforeTimers, 'remote state-sync must not schedule syncUiSnapshot echo writes');
 });

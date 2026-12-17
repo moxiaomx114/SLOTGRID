@@ -85,7 +85,10 @@
   }
   G.mapEditor = () => {
     const s = G.editorState();
-    return '<section class="campus-editor" data-tool="'+s.tool+'"><div class="editor-heading"><b>校园建图</b>'+G.mapViewSwitch(true)+'</div><div class="editor-tools">'+control('editor-tool',[['view','查看 / 点路障'],['drag','拖拽改位置'],['new','＋ 新建建筑'],['link','手动连 / 断路']],s.tool==='place'?'new':s.tool)+'<button type="button" data-action="resequence-codes">按类型重排编号</button><button type="button" data-action="organize-campus">⊞ 自动整理排布</button></div>'+
+    return '<section class="campus-editor" data-tool="'+s.tool+'"><div class="editor-heading"><b>校园建图</b>'+G.mapViewSwitch(true)+'</div>'+
+      '<div class="editor-tools" role="group" aria-label="建图工具">'+
+      control('editor-tool',[['view','查看 / 路障'],['drag','拖拽移位'],['new','＋ 新建建筑'],['link','手动连/断路']],s.tool==='place'?'new':s.tool)+
+      '<button type="button" data-action="resequence-codes">按类型重编号</button><button type="button" data-action="organize-campus">自动排布</button></div>'+
       (s.tool==='link'?'<label class="stairs-control"><input type="checkbox" data-link-stairs '+(s.stairs?'checked':'')+'> 新路段含台阶</label>':'')+
       '<div class="editor-instruction"><span>'+G.esc(hint(s))+'</span>'+(s.tool==='place'||s.start?G.btn('editor-cancel','取消','','text-btn'):'')+'</div>'+G.mapScopeSwitch()+G.mapModeSelector()+G.map(true)+(G.state.mapView==='graph'?'<small>2D 平面编辑 · 路段标注为步行实测/估算（分）</small>':'<small>淡显实测与封闭路段 · 点「手动连/断路」查看全路网</small>')+'</section>';
   };

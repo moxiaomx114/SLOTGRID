@@ -45,6 +45,13 @@ const sqliteHooks = registerHooks({
 const { SqliteSyncV2Store } = await import('./sync-v2-store.ts');
 const v2Data = await import('./v2-store.ts');
 const { fetchHealthCapabilities, pullSyncV2, pushSyncV2, resolveConflictV2 } = await import('./sync-client.ts');
+const {
+  createSyncV2Api,
+  listHistoryV2,
+  pushSyncV2: pushSyncV2WithLww,
+  rollbackHistoryV2,
+  waitSyncV2,
+} = await import('./sync-v2-api.ts');
 sqliteHooks.deregister();
 
 function envelope(changeId, entityType, entityId, payload, baseRevision = 0) {
@@ -452,4 +459,63 @@ test('V2 client methods use injectable fetch with Bearer auth and camelCase rout
   assert.ok(requests.every(({ init }) => init.headers.Authorization === 'Bearer paired-token'));
   assert.equal(requests[3].init.method, 'PATCH');
   assert.deepEqual(JSON.parse(requests[2].init.body), { schemaVersion: 2, changes: [] });
+});
+
+test('synchronizeV2 sends conflictStrategy lww and sync-v2-api covers wait, history, and rollback', async () => {
+  const store = createStore({ outbox: [
+    { envelope: envelope('event-lww', 'unified_event', 'event-lww', { id: 'event-lww' }) },
+  ] });
+  const pushBodies = [];
+  const engineApi = {
+    async fetchHealthCapabilities() { return { protocolVersion: 2, capabilities: { syncV2: true } }; },
+    async pullSyncV2() {
+      return { mode: 'delta', changes: [], nextCursor: 5, hasMore: false, authorization: store.state.authorization };
+    },
+    async pushSyncV2(body) {
+      pushBodies.push(body);
+      return {
+        receipts: body.changes.map((change) => ({ status: 'applied', changeId: change.changeId, revision: 2 })),
+        authorization: store.state.authorization,
+      };
+    },
+  };
+  await synchronizeV2(store, engineApi, { deviceId: 'phone-1' });
+  assert.equal(pushBodies[0].conflictStrategy, 'lww');
+
+  const requests = [];
+  const credentials = {
+    deviceId: 'phone-1', token: 'paired-token', baseUrl: 'https://127.0.0.1:8765',
+    fingerprintSha256: 'a'.repeat(64),
+  };
+  const fetchImpl = async (url, init = {}) => {
+    requests.push({ url: String(url), init });
+    if (String(url).includes('/api/v2/sync/wait')) return Response.json({ changed: true, cursor: 9 });
+    if (String(url).includes('/api/v2/history/') && String(url).endsWith('/rollback')) {
+      return Response.json({ status: 'applied', entityType: 'campus_v2', entityId: 'jlu_south', revision: 4, historyId: 'hist-1', cursor: 10 });
+    }
+    if (String(url).includes('/api/v2/history')) {
+      return Response.json({ items: [{ historyId: 'hist-1', seq: 10, entityType: 'campus_v2', entityId: 'jlu_south', canRollback: true }] });
+    }
+    return Response.json({ receipts: [] });
+  };
+  const api = createSyncV2Api(credentials, fetchImpl);
+  await api.pushSyncV2({ schemaVersion: 2, changes: [] });
+  const waitRes = await waitSyncV2(credentials, 5, 25, { fetchImpl });
+  const historyRes = await listHistoryV2(credentials, { limit: 20, entityType: 'campus_v2', entityId: 'jlu_south', fetchImpl });
+  const rollbackRes = await rollbackHistoryV2(credentials, 'hist/1', { fetchImpl });
+  assert.equal(JSON.parse(requests[0].init.body).conflictStrategy, 'lww');
+  assert.equal(requests[1].url, 'https://127.0.0.1:8765/api/v2/sync/wait?cursor=5&timeout=25');
+  assert.deepEqual(waitRes, { changed: true, cursor: 9 });
+  assert.equal(requests[2].url, 'https://127.0.0.1:8765/api/v2/history?limit=20&entityType=campus_v2&entityId=jlu_south');
+  assert.equal(historyRes.items[0].historyId, 'hist-1');
+  assert.equal(requests[3].url, 'https://127.0.0.1:8765/api/v2/history/hist%2F1/rollback');
+  assert.equal(requests[3].init.method, 'POST');
+  assert.equal(rollbackRes.status, 'applied');
+
+  await pushSyncV2WithLww(credentials, { schemaVersion: 2, changes: [] }, { fetchImpl });
+  assert.equal(JSON.parse(requests[4].init.body).conflictStrategy, 'lww');
+
+  const aborted = new AbortController();
+  aborted.abort();
+  await assert.rejects(() => waitSyncV2(credentials, 5, 25, { signal: aborted.signal }), (err) => err.name === 'AbortError');
 });

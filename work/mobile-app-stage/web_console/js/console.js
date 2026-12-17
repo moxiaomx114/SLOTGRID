@@ -1,4 +1,4 @@
-import { bootstrap, isConnected, restoreSession, sync, syncLedger } from "./api.js";
+import { bootstrap, isConnected, restoreSession, sync, syncCursor, syncLedger, waitSync } from "./api.js";
 import { icon } from "./icons.js";
 import { renderSync } from "./views/sync_workshop.js";
 import { renderHorizon } from "./views/horizon.js";
@@ -26,7 +26,9 @@ const context = {
   toast(message) {
     const item = document.createElement("div");
     item.className = "toast";
-    item.textContent = /[\u4e00-\u9fff]/.test(message) ? message : "操作失败，请检查输入和服务连接。";
+    const text = String(message ?? "").trim();
+    item.textContent = !text ? "操作失败，请检查输入和服务连接。"
+      : /[\u4e00-\u9fff]/.test(text) ? text : `操作失败：${text}`;
     document.querySelector("[data-toast-stack]").append(item);
     setTimeout(() => item.remove(), 3600);
   },
@@ -209,6 +211,80 @@ async function refreshTelemetry() {
   }
 }
 
+let syncPollAbort = null;
+let syncPollGeneration = 0;
+let syncPollRunning = false;
+
+function stopSyncLoop() {
+  syncPollGeneration += 1;
+  if (syncPollAbort) {
+    syncPollAbort.abort();
+    syncPollAbort = null;
+  }
+  syncPollRunning = false;
+}
+
+function abortableDelay(ms, signal) {
+  return new Promise((resolve) => {
+    if (signal?.aborted) return resolve();
+    const timer = window.setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      window.clearTimeout(timer);
+      resolve();
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+function startSyncLoop() {
+  if (document.hidden || !isConnected()) {
+    stopSyncLoop();
+    return;
+  }
+  if (syncPollRunning) return;
+  syncPollGeneration += 1;
+  const generation = syncPollGeneration;
+  syncPollRunning = true;
+  void (async () => {
+    let errorStreak = 0;
+    try {
+      while (generation === syncPollGeneration && !document.hidden && isConnected()) {
+        const controller = new AbortController();
+        syncPollAbort = controller;
+        try {
+          const result = await waitSync(syncCursor(), 25, controller.signal);
+          if (generation !== syncPollGeneration || document.hidden || !isConnected()) break;
+          errorStreak = 0;
+          if (result?.changed) {
+            const cursor = Number(result.cursor ?? syncCursor()) || 0;
+            await Promise.all([refreshCampuses({ silent: true }), refreshTelemetry()]);
+            if (generation !== syncPollGeneration || document.hidden || !isConnected()) break;
+            window.dispatchEvent(new CustomEvent("slotgrid:v2-sync", { detail: { cursor } }));
+          }
+        } catch (error) {
+          if (error?.name === "AbortError" || controller.signal.aborted
+              || generation !== syncPollGeneration || document.hidden || !isConnected()) {
+            break;
+          }
+          errorStreak += 1;
+          const backoffMs = Math.min(15000, 1000 * (2 ** Math.min(errorStreak - 1, 4)));
+          await abortableDelay(backoffMs, controller.signal);
+        } finally {
+          if (syncPollAbort === controller) syncPollAbort = null;
+        }
+      }
+    } finally {
+      if (generation === syncPollGeneration) {
+        syncPollRunning = false;
+        syncPollAbort = null;
+      }
+    }
+  })();
+}
+
 async function connect(ticket) {
   try {
     await bootstrap(ticket.trim());
@@ -217,6 +293,7 @@ async function connect(ticket) {
     updateSession();
     showView(currentView);
     await Promise.all([refreshCampuses({ silent: true }), refreshTelemetry()]);
+    startSyncLoop();
   } catch (error) {
     context.toast(error.message);
   }
@@ -248,10 +325,23 @@ context.applyLedgerSummary = applyLedgerSummary;
 context.refreshTelemetry = refreshTelemetry;
 
 window.addEventListener("session-expired", () => {
+  stopSyncLoop();
   updateSession();
   document.querySelector("[data-auth-status]").textContent = "会话已过期，请重新输入一次性口令。";
   showView(currentView);
 });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    stopSyncLoop();
+    return;
+  }
+  if (isConnected()) {
+    void refreshTelemetry();
+    void refreshCampuses({ silent: true });
+    startSyncLoop();
+  }
+});
+window.addEventListener("beforeunload", stopSyncLoop);
 document.querySelector(".brand").addEventListener("click", () => showView("sync"));
 select.addEventListener("change", () => showView(currentView));
 document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => {
@@ -306,6 +396,7 @@ void (async () => {
       updateSession();
       showView(route.view);
       await Promise.all([refreshCampuses({ silent: true }), refreshTelemetry()]);
+      startSyncLoop();
       return;
     }
   } catch (error) {

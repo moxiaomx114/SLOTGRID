@@ -1,6 +1,5 @@
 import * as React from 'react';
 import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Circle, Defs, G, Path, Pattern, Polygon, Rect, Svg, Text as SvgText } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BuildingKind, BuildingSizePreset, CampusEdgeV2, CampusNodeV2, CampusProfileV2, EdgeAttr, MapViewMode, MobilityProfile } from '@/src/domain/contracts';
 import {
@@ -145,6 +144,8 @@ export function CampusTopologyCanvas({
     }] as const;
   }));
 
+  const scale = Math.min(layout.width / MAP_VIEW_BOX.width, layout.height / MAP_VIEW_BOX.height);
+
   function startCanvasTouch(event: { nativeEvent: { pageX: number; pageY: number } }) {
     touchStart.current = { pageX: event.nativeEvent.pageX, pageY: event.nativeEvent.pageY, moved: false };
   }
@@ -158,18 +159,25 @@ export function CampusTopologyCanvas({
     const touch = touchStart.current;
     touchStart.current = null;
     if (touch?.moved) return;
-    if (!onCanvasPress || layout.width <= 0 || layout.height <= 0) return;
-    const scale = Math.min(layout.width / MAP_VIEW_BOX.width, layout.height / MAP_VIEW_BOX.height);
+    if (layout.width <= 0 || layout.height <= 0) return;
     const offsetX = (layout.width - MAP_VIEW_BOX.width * scale) / 2;
     const offsetY = (layout.height - MAP_VIEW_BOX.height * scale) / 2;
     const sx = (event.nativeEvent.locationX - offsetX) / scale;
     const sy = (event.nativeEvent.locationY - offsetY) / scale;
     if (sx < 0 || sx > MAP_VIEW_BOX.width || sy < 0 || sy > MAP_VIEW_BOX.height) return;
-    if (campus.nodes.some((node) => {
+    const hitNode = campus.nodes.find((node) => {
       const area = nodeHitAreas.get(node.id);
       return area && sx >= area.left && sx <= area.right && sy >= area.top && sy <= area.bottom;
-    })) return;
-    if (edgeGeometry.some(({ points }) => distanceToPath(sx, sy, points) <= 10)) return;
+    });
+    const hitEdge = edgeGeometry.find(({ points }) => distanceToPath(sx, sy, points) <= 10);
+    if (hitNode || hitEdge) {
+      if (Platform.OS !== 'web') {
+        if (hitNode) onNodePress?.(hitNode);
+        else if (hitEdge) onEdgePress?.(hitEdge.edge);
+      }
+      return;
+    }
+    if (!onCanvasPress) return;
     const point = canvasCoordinates(event.nativeEvent.locationX, event.nativeEvent.locationY, layout.width, layout.height, mapView);
     if (!point) return;
     onCanvasPress(point.x, point.y);
@@ -192,19 +200,54 @@ export function CampusTopologyCanvas({
     </View>
     <View onLayout={(event) => setLayout(event.nativeEvent.layout)} onTouchStart={startCanvasTouch} onTouchMove={trackCanvasTouch} onTouchEnd={handleBlankPress}
       style={[canvasStyles.mapSurface, { aspectRatio: MAP_VIEW_BOX.width / MAP_VIEW_BOX.height, minHeight: compact ? 206 : 232, maxHeight: compact ? 244 : 300 }]}>
-      <Svg width="100%" height="100%" viewBox={`0 0 ${MAP_VIEW_BOX.width} ${MAP_VIEW_BOX.height}`} preserveAspectRatio="xMidYMid meet">
-        <Defs>
-          <Pattern id={isoGridId} width="32" height="16" patternUnits="userSpaceOnUse">
-            <Path d="M0 0L32 16M32 0L0 16" fill="none" stroke="#465258" strokeWidth="0.55" />
-          </Pattern>
-          <Pattern id={flatGridId} width="24" height="24" patternUnits="userSpaceOnUse">
-            <Path d="M24 0H0V24" fill="none" stroke="#465258" strokeWidth="0.5" />
-          </Pattern>
-        </Defs>
-        <Rect x={0} y={0} width={380} height={240} fill={MAP_COLORS.ground} />
+      {Platform.OS !== 'web' ? <View pointerEvents="none" style={{
+        width: MAP_VIEW_BOX.width * scale, height: MAP_VIEW_BOX.height * scale,
+        left: (layout.width - MAP_VIEW_BOX.width * scale) / 2,
+        top: (layout.height - MAP_VIEW_BOX.height * scale) / 2,
+      }}>
+        {edgeGeometry.map(({ edge, points, middle }) => {
+          const minutes = roadMinutes(edge, mobility);
+          const color = minutes === null ? MAP_COLORS.danger : routeEdgeIds.includes(edge.id) ? MAP_COLORS.active : MAP_COLORS.edge;
+          return <React.Fragment key={edge.id}>
+            {points.slice(1).map((end, index) => {
+              const start = points[index];
+              const dx = end.x - start.x;
+              const dy = end.y - start.y;
+              const length = Math.hypot(dx, dy) * scale;
+              return <View key={index} style={{
+                position: 'absolute', height: 2, backgroundColor: color, width: length,
+                left: (start.x + end.x) * scale / 2 - length / 2, top: (start.y + end.y) * scale / 2,
+                transform: [{ rotate: Math.atan2(dy, dx) + 'rad' }],
+              }} />;
+            })}
+            <Text style={{ position: 'absolute', left: middle.x * scale - 20, top: middle.y * scale - 7,
+              width: 40, textAlign: 'center', color: MAP_COLORS.text, backgroundColor: MAP_COLORS.ground, fontSize: 10 }}>
+              {minutes === null ? '封路' : minutes + '分'}
+            </Text>
+          </React.Fragment>;
+        })}
+        {campus.nodes.map(node => {
+          const point = nodePoints.get(node.id)!;
+          const selected = [currentNodeId, selectedNodeId, connectFromNodeId, ...routeNodeIds].includes(node.id);
+          return <Text key={node.id} numberOfLines={2} style={{
+            position: 'absolute', left: point.x * scale - 30, top: point.y * scale - 10,
+            width: 60, textAlign: 'center', fontSize: 10, backgroundColor: MAP_COLORS.node,
+            color: node.id === alertNodeId ? MAP_COLORS.danger : selected ? MAP_COLORS.active : MAP_COLORS.text,
+          }}>{codeFor(node.code)}{'\n'}{shortNameFor(node.name)}</Text>;
+        })}
+      </View> : <svg width="100%" height="100%" viewBox={`0 0 ${MAP_VIEW_BOX.width} ${MAP_VIEW_BOX.height}`} preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <pattern id={isoGridId} width="32" height="16" patternUnits="userSpaceOnUse">
+            <path d="M0 0L32 16M32 0L0 16" fill="none" stroke="#465258" strokeWidth="0.55" />
+          </pattern>
+          <pattern id={flatGridId} width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M24 0H0V24" fill="none" stroke="#465258" strokeWidth="0.5" />
+          </pattern>
+        </defs>
+        <rect x={0} y={0} width={380} height={240} fill={MAP_COLORS.ground} />
         {mapView === '2d'
-          ? <Rect x={5} y={11} width={370} height={218} fill={`url(#${flatGridId})`} stroke="#58666B" strokeWidth={1} />
-          : <Polygon points={[{ x: 24, y: 24 }, { x: 376, y: 24 }, { x: 376, y: 196 }, { x: 24, y: 196 }].map((point) => {
+          ? <rect x={5} y={11} width={370} height={218} fill={`url(#${flatGridId})`} stroke="#58666B" strokeWidth={1} />
+          : <polygon points={[{ x: 24, y: 24 }, { x: 376, y: 24 }, { x: 376, y: 196 }, { x: 24, y: 196 }].map((point) => {
               const mapped = projectIso(point.x, point.y);
               return `${mapped.x},${mapped.y}`;
             }).join(' ')} fill={`url(#${isoGridId})`} stroke="#6D797B" strokeWidth={1} />}
@@ -212,27 +255,27 @@ export function CampusTopologyCanvas({
           const active = routeEdgeIds.includes(edge.id);
           const blocked = roadMinutes(edge, mobility) === null;
           const path = pathData(points);
-          return <G key={edge.id} onPress={() => onEdgePress?.(edge)} accessibilityRole="button" accessibilityLabel={`${edge.label}，${edge.attr === 'stairs' ? '台阶近道' : blocked ? '封路' : '道路'}`}>
-            <Path d={path} fill="none" stroke="#0B0D0F" strokeWidth={14} strokeLinecap="square" />
-            <Path d={path} fill="none" stroke={blocked ? MAP_COLORS.danger : active ? MAP_COLORS.active : MAP_COLORS.edge}
+          return <g key={edge.id} onClick={() => onEdgePress?.(edge)} role="button" aria-label={`${edge.label}，${edge.attr === 'stairs' ? '台阶近道' : blocked ? '封路' : '道路'}`}>
+            <path d={path} fill="none" stroke="#0B0D0F" strokeWidth={14} strokeLinecap="square" />
+            <path d={path} fill="none" stroke={blocked ? MAP_COLORS.danger : active ? MAP_COLORS.active : MAP_COLORS.edge}
               strokeWidth={active ? 3.6 : 2} strokeDasharray={blocked ? '6 4' : undefined} strokeLinecap="square" />
-            <Path d={path} fill="none" stroke="transparent" strokeWidth={16} />
-          </G>;
+            <path d={path} fill="none" stroke="transparent" strokeWidth={16} />
+          </g>;
         })}
         {mapView === '2d' && edgeGeometry.map(({ edge, middle }) => {
           const minutes = roadMinutes(edge, mobility);
           const label = edge.attr === 'stairs' ? (minutes === null ? '仅步行' : `仅步行 · ${minutes}′`) : minutes === null ? '× 封路' : `${minutes}′`;
           const width = Math.max(28, Math.min(70, Array.from(label).length * 5.7 + 12));
-          return <G key={`${edge.id}-label`} onPress={() => onEdgePress?.(edge)}>
-            <Rect x={middle.x - width / 2} y={middle.y - 7} width={width} height={14} fill={MAP_COLORS.edgeLabelBackground} stroke={minutes === null ? MAP_COLORS.danger : '#576469'} strokeWidth={0.7} />
-            <SvgText x={middle.x} y={middle.y + 3} textAnchor="middle" fill={minutes === null ? '#FF9279' : MAP_COLORS.edgeLabel} fontSize={8.6} fontWeight="700">{label}</SvgText>
-          </G>;
+          return <g key={`${edge.id}-label`} onClick={() => onEdgePress?.(edge)}>
+            <rect x={middle.x - width / 2} y={middle.y - 7} width={width} height={14} fill={MAP_COLORS.edgeLabelBackground} stroke={minutes === null ? MAP_COLORS.danger : '#576469'} strokeWidth={0.7} />
+            <text x={middle.x} y={middle.y + 3} textAnchor="middle" fill={minutes === null ? '#FF9279' : MAP_COLORS.edgeLabel} fontSize={8.6} fontWeight="700">{label}</text>
+          </g>;
         })}
         {mapView === '2.5d' && edgeGeometry.filter(({ edge }) => roadMinutes(edge, mobility) === null).map(({ edge, middle }) =>
-          <G key={`${edge.id}-barrier`} onPress={() => onEdgePress?.(edge)}>
-            <Rect x={middle.x - 6} y={middle.y - 3} width={12} height={6} fill="#101416" stroke={MAP_COLORS.danger} strokeWidth={0.8} />
-            <Path d={`M${middle.x - 5} ${middle.y + 2}L${middle.x - 2} ${middle.y - 2}M${middle.x} ${middle.y + 2}L${middle.x + 3} ${middle.y - 2}M${middle.x + 5} ${middle.y + 2}L${middle.x + 6} ${middle.y}`} stroke="#FF8066" strokeWidth={1.3} />
-          </G>)}
+          <g key={`${edge.id}-barrier`} onClick={() => onEdgePress?.(edge)}>
+            <rect x={middle.x - 6} y={middle.y - 3} width={12} height={6} fill="#101416" stroke={MAP_COLORS.danger} strokeWidth={0.8} />
+            <path d={`M${middle.x - 5} ${middle.y + 2}L${middle.x - 2} ${middle.y - 2}M${middle.x} ${middle.y + 2}L${middle.x + 3} ${middle.y - 2}M${middle.x + 5} ${middle.y + 2}L${middle.x + 6} ${middle.y}`} stroke="#FF8066" strokeWidth={1.3} />
+          </g>)}
         {sortNodesByIsoDepth(campus.nodes.filter((node) => mapNodeIds.has(node.id))).map((node) => {
           const point = nodePoints.get(node.id) ?? mapPoint(node.x, node.y, mapView);
           const isCurrent = node.id === currentNodeId;
@@ -242,35 +285,35 @@ export function CampusTopologyCanvas({
           const isActive = routeNodeIds.includes(node.id);
           if (mapView === '2d') {
             const width = Math.max(43, codeFor(node.code).length * 5.2 + 12);
-            return <G key={node.id} onPress={() => onNodePress?.(node)} accessibilityRole="button" accessibilityLabel={`${node.code} ${node.name}`}>
-              <Rect x={point.x - width / 2} y={point.y - 8} width={width} height={17} fill={isAlert ? '#391C19' : isSelected || isConnectSource ? MAP_COLORS.selected : MAP_COLORS.node}
+            return <g key={node.id} onClick={() => onNodePress?.(node)} role="button" aria-label={`${node.code} ${node.name}`}>
+              <rect x={point.x - width / 2} y={point.y - 8} width={width} height={17} fill={isAlert ? '#391C19' : isSelected || isConnectSource ? MAP_COLORS.selected : MAP_COLORS.node}
                 stroke={isAlert ? MAP_COLORS.danger : isSelected || isConnectSource ? MAP_COLORS.active : isActive ? MAP_COLORS.active : '#A8B2AE'} strokeWidth={isCurrent || isAlert ? 1.8 : 1} />
-              <SvgText x={point.x} y={point.y + 2.4} textAnchor="middle" fill={isSelected || isConnectSource ? '#141517' : MAP_COLORS.text} fontSize={8.3} fontWeight="800">{codeFor(node.code)}</SvgText>
-              <SvgText x={point.x} y={point.y + 25} textAnchor="middle" fill={isAlert ? '#FF947E' : MAP_COLORS.text} fontSize={9.5} fontWeight="600">{shortNameFor(node.name)}</SvgText>
-              <Rect x={point.x - width / 2 - 2} y={point.y - 12} width={width + 4} height={42} fill="#FFFFFF" opacity={0.01} />
-              {(isCurrent || isAlert || isSelected) && <G pointerEvents="none"><Circle cx={point.x} cy={point.y} r={14} fill="none" stroke={isAlert ? MAP_COLORS.danger : MAP_COLORS.active} strokeWidth={1} strokeDasharray="8 4" />
-                <Path d={`M${point.x - 18} ${point.y}h8m20 0h-8m-2-10v6m0 8v6`} stroke={isAlert ? MAP_COLORS.danger : MAP_COLORS.active} strokeWidth={1} /></G>}
-            </G>;
+              <text x={point.x} y={point.y + 2.4} textAnchor="middle" fill={isSelected || isConnectSource ? '#141517' : MAP_COLORS.text} fontSize={8.3} fontWeight="800">{codeFor(node.code)}</text>
+              <text x={point.x} y={point.y + 25} textAnchor="middle" fill={isAlert ? '#FF947E' : MAP_COLORS.text} fontSize={9.5} fontWeight="600">{shortNameFor(node.name)}</text>
+              <rect x={point.x - width / 2 - 2} y={point.y - 12} width={width + 4} height={42} fill="#FFFFFF" opacity={0.01} />
+              {(isCurrent || isAlert || isSelected) && <g pointerEvents="none"><circle cx={point.x} cy={point.y} r={14} fill="none" stroke={isAlert ? MAP_COLORS.danger : MAP_COLORS.active} strokeWidth={1} strokeDasharray="8 4" />
+                <path d={`M${point.x - 18} ${point.y}h8m20 0h-8m-2-10v6m0 8v6`} stroke={isAlert ? MAP_COLORS.danger : MAP_COLORS.active} strokeWidth={1} /></g>}
+            </g>;
           }
           const faces = buildIsoBuildingGeometry(node);
           const highest = Math.min(...faces.flatMap((face) => face.points.map((vertex) => vertex.y)));
           const label = `${codeFor(node.code)} ${shortNameFor(node.name)}`;
           const labelWidth = Math.min(69, Math.max(43, Array.from(label).length * 4.4 + 9));
-          return <G key={node.id} onPress={() => onNodePress?.(node)} accessibilityRole="button" accessibilityLabel={`${node.code} ${node.name}`}>
-            {faces.map((face, index) => <Polygon key={`${node.id}-face-${index}`} points={face.points.map((vertex) => `${vertex.x.toFixed(2)},${vertex.y.toFixed(2)}`).join(' ')}
+          return <g key={node.id} onClick={() => onNodePress?.(node)} role="button" aria-label={`${node.code} ${node.name}`}>
+            {faces.map((face, index) => <polygon key={`${node.id}-face-${index}`} points={face.points.map((vertex) => `${vertex.x.toFixed(2)},${vertex.y.toFixed(2)}`).join(' ')}
               fill={face.fill} stroke="#354148" strokeWidth={0.42} />)}
-            <Rect x={point.x - 22} y={highest - 3} width={44} height={highest < point.y - 26 ? point.y - highest + 14 : 20} fill="transparent" />
-            <Rect x={point.x - labelWidth / 2} y={highest - 16} width={labelWidth} height={13}
+            <rect x={point.x - 22} y={highest - 3} width={44} height={highest < point.y - 26 ? point.y - highest + 14 : 20} fill="transparent" />
+            <rect x={point.x - labelWidth / 2} y={highest - 16} width={labelWidth} height={13}
               fill={isAlert ? '#321916' : isSelected || isConnectSource ? MAP_COLORS.active : '#14191CEB'}
               stroke={isAlert ? MAP_COLORS.danger : isCurrent || isActive ? MAP_COLORS.active : '#606B6D'} strokeWidth={0.75} />
-            <SvgText x={point.x} y={highest - 7} textAnchor="middle" fill={isSelected || isConnectSource ? '#141517' : isAlert ? '#FF947E' : MAP_COLORS.text} fontSize={7.8} fontWeight="800">{label}</SvgText>
-            {(isCurrent || isAlert || isSelected) && <G pointerEvents="none" transform={`translate(${point.x} ${point.y - 15})`}>
-              <Circle r={11} fill="none" stroke={isAlert ? MAP_COLORS.danger : MAP_COLORS.active} strokeWidth={1} strokeDasharray="7 4" />
-              <Path d="M-15 0h8m14 0h8m-8-14v8m0 12v8" stroke={isAlert ? MAP_COLORS.danger : MAP_COLORS.active} strokeWidth={1.1} />
-            </G>}
-          </G>;
+            <text x={point.x} y={highest - 7} textAnchor="middle" fill={isSelected || isConnectSource ? '#141517' : isAlert ? '#FF947E' : MAP_COLORS.text} fontSize={7.8} fontWeight="800">{label}</text>
+            {(isCurrent || isAlert || isSelected) && <g pointerEvents="none" transform={`translate(${point.x} ${point.y - 15})`}>
+              <circle r={11} fill="none" stroke={isAlert ? MAP_COLORS.danger : MAP_COLORS.active} strokeWidth={1} strokeDasharray="7 4" />
+              <path d="M-15 0h8m14 0h8m-8-14v8m0 12v8" stroke={isAlert ? MAP_COLORS.danger : MAP_COLORS.active} strokeWidth={1.1} />
+            </g>}
+          </g>;
         })}
-      </Svg>
+      </svg>}
     </View>
     <View style={canvasStyles.footer}>
       <Text style={canvasStyles.footerCount}>{String(campus.nodes.length).padStart(2, '0')} NODES │ {String(campus.edges.length).padStart(2, '0')} LINKS</Text>
@@ -288,13 +331,16 @@ export function BuildingModelPreview({ kind, w, d, h }: Dimensions & { kind: Bui
   const previewId = React.useId().replace(/:/g, '');
   const previewGridId = `preview-iso-grid-${previewId}`;
   const node: CampusNodeV2 = React.useMemo(() => ({ id: 'preview', name: '预览', code: `${({ teaching: 'ED', dorm: 'DM', library: 'LB', canteen: 'FD', depot: 'PK' } as const)[kind]}-00`, kind, x: 200, y: 110, w, d, h, open: '', peakQueue: '', aliases: [] }), [kind, w, d, h]);
+  if (Platform.OS !== 'web') {
+    return <Text style={{ color: MAP_COLORS.text }}>{node.code} · {w} × {d} × {h}</Text>;
+  }
   const faces = buildIsoBuildingGeometry(node);
-  return <Svg width="100%" height="100%" viewBox="115 70 150 112" preserveAspectRatio="xMidYMid meet">
-    <Defs><Pattern id={previewGridId} width="20" height="10" patternUnits="userSpaceOnUse"><Path d="M0 0L20 10M20 0L0 10" fill="none" stroke="#3C474B" strokeWidth={0.6} /></Pattern></Defs>
-    <Rect x={115} y={70} width={150} height={112} fill="#14191C" />
-    <Polygon points={[{ x: 132, y: 125 }, { x: 200, y: 91 }, { x: 256, y: 124 }, { x: 188, y: 158 }].map(({ x, y }) => `${x},${y}`).join(' ')} fill={`url(#${previewGridId})`} stroke="#58666B" strokeWidth={1} />
-    <G transform="translate(10 0)">{faces.map((face, index) => <Polygon key={index} points={face.points.map((point) => `${point.x},${point.y}`).join(' ')} fill={face.fill} stroke="#354148" strokeWidth={0.42} />)}</G>
-  </Svg>;
+  return <svg width="100%" height="100%" viewBox="115 70 150 112" preserveAspectRatio="xMidYMid meet">
+    <defs><pattern id={previewGridId} width="20" height="10" patternUnits="userSpaceOnUse"><path d="M0 0L20 10M20 0L0 10" fill="none" stroke="#3C474B" strokeWidth={0.6} /></pattern></defs>
+    <rect x={115} y={70} width={150} height={112} fill="#14191C" />
+    <polygon points={[{ x: 132, y: 125 }, { x: 200, y: 91 }, { x: 256, y: 124 }, { x: 188, y: 158 }].map(({ x, y }) => `${x},${y}`).join(' ')} fill={`url(#${previewGridId})`} stroke="#58666B" strokeWidth={1} />
+    <g transform="translate(10 0)">{faces.map((face, index) => <polygon key={index} points={face.points.map((point) => `${point.x},${point.y}`).join(' ')} fill={face.fill} stroke="#354148" strokeWidth={0.42} />)}</g>
+  </svg>;
 }
 
 type CampusMapEditorProps = {

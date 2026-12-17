@@ -8,6 +8,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -24,6 +25,18 @@ class SlotgridServerTests(unittest.TestCase):
                 imported.add(node.module.split(".")[0])
         self.assertNotIn("tkinter", imported)
         self.assertNotIn("desktop", imported)
+
+    def test_allow_lan_flag_defaults_off_and_accepts_opt_in(self):
+        source = Path(__file__).with_name("slotgrid_server.py").read_text(encoding="utf-8")
+        namespace = {
+            "__name__": "slotgrid_server_cli_test",
+            "__file__": str(Path(__file__).with_name("slotgrid_server.py")),
+        }
+        exec(compile(source, "slotgrid_server.py", "exec"), namespace)
+        with patch.object(sys, "argv", ["slotgrid_server.py"]):
+            self.assertFalse(namespace["_arguments"]().allow_lan)
+        with patch.object(sys, "argv", ["slotgrid_server.py", "--allow-lan"]):
+            self.assertTrue(namespace["_arguments"]().allow_lan)
 
     def test_server_bootstrap_health_and_clean_shutdown(self):
         python = Path(sys.executable)

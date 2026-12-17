@@ -1,4 +1,17 @@
-const state = { csrf: "", connected: false };
+const state = { csrf: "", connected: false, cursor: 0 };
+
+function trackCursor(payload, { exact = false } = {}) {
+  if (!payload || typeof payload !== "object") return payload;
+  const candidates = [payload.cursor, payload.nextCursor, payload.latestSeq, payload.maxSeq];
+  for (const value of candidates) {
+    const parsed = Number(value);
+    if (Number.isInteger(parsed) && parsed >= 0) {
+      state.cursor = exact ? parsed : Math.max(state.cursor, parsed);
+      break;
+    }
+  }
+  return payload;
+}
 
 async function request(path, options = {}) {
   const init = { credentials: "include", ...options, headers: { ...(options.headers || {}) } };
@@ -12,7 +25,8 @@ async function request(path, options = {}) {
   let response;
   try {
     response = await fetch(path, init);
-  } catch {
+  } catch (error) {
+    if (error?.name === "AbortError" || init.signal?.aborted) throw error;
     throw new Error("无法连接桌面服务，请检查服务是否已启动。");
   }
   const type = response.headers.get("content-type") || "";
@@ -21,6 +35,7 @@ async function request(path, options = {}) {
     if (response.status === 401 && state.connected) {
       state.connected = false;
       state.csrf = "";
+      state.cursor = 0;
       window.dispatchEvent(new Event("session-expired"));
     }
     const detail = body?.error?.message || body?.detail;
@@ -46,6 +61,7 @@ export async function bootstrap(ticket) {
   const payload = await request("/web/api/bootstrap", { method: "POST", body: { ticket } });
   state.csrf = payload.csrf_token || "";
   state.connected = true;
+  state.cursor = 0;
   return payload;
 }
 
@@ -59,14 +75,45 @@ export async function restoreSession() {
   } catch (error) {
     state.csrf = "";
     state.connected = false;
+    state.cursor = 0;
     if (error.status !== 401 && error.status !== 403) throw error;
     return false;
   }
 }
 
 export async function health() { return request("/health"); }
-export async function sync(params = "") { return request(`/api/v2/sync${params}`); }
-export async function pushSync(changes) { return request("/api/v2/sync", { method: "POST", body: { schemaVersion: 2, changes } }); }
+export async function sync(params = "") {
+  const payload = await request(`/api/v2/sync${params}`);
+  return trackCursor(payload, { exact: !params });
+}
+export async function pushSync(changes, { conflictStrategy = "lww" } = {}) {
+  const payload = await request("/api/v2/sync", { method: "POST", body: { schemaVersion: 2, conflictStrategy, changes } });
+  return trackCursor(payload);
+}
+export async function waitSync(cursor = state.cursor, timeout = 25, signal = undefined) {
+  const query = new URLSearchParams({
+    cursor: String(Math.max(0, Number(cursor) || 0)),
+    timeout: String(Math.max(1, Math.min(60, Number(timeout) || 25))),
+  });
+  const payload = await request(`/api/v2/sync/wait?${query}`, { cache: "no-store", signal });
+  return trackCursor(payload);
+}
+export async function historyV2(params = {}) {
+  const query = new URLSearchParams();
+  const limit = Number(params.limit ?? 20);
+  if (Number.isFinite(limit) && limit > 0) query.set("limit", String(Math.trunc(limit)));
+  if (params.entityType) query.set("entityType", String(params.entityType));
+  if (params.entityId) query.set("entityId", String(params.entityId));
+  const suffix = query.toString() ? `?${query}` : "";
+  return request(`/api/v2/history${suffix}`, { cache: "no-store", signal: params.signal });
+}
+export async function rollbackHistoryV2(historyId) {
+  const payload = await request(`/api/v2/history/${encodeURIComponent(historyId)}/rollback`, {
+    method: "POST",
+    body: {},
+  });
+  return trackCursor(payload);
+}
 export async function conflicts() { return request("/api/v2/conflicts"); }
 export async function resolveConflict(id, body) { return request(`/api/v2/conflicts/${encodeURIComponent(id)}`, { method: "PATCH", body }); }
 export async function runs(params = "") { return request(`/api/v2/runs${params}`); }
@@ -84,7 +131,10 @@ export async function generateBuildingStyle(body) { return request("/api/v2/buil
 export async function pairStatus(id) { return request(`/pair/status/${encodeURIComponent(id)}`); }
 export async function pairRequest(code, device_name) { return request("/pair/request", { method: "POST", body: { code, device_name } }); }
 export async function pairing() { return request("/api/v2/pairing"); }
-export async function syncLedger() { return request("/api/v2/sync/ledger", { cache: "no-store" }); }
+export async function syncLedger() {
+  const payload = await request("/api/v2/sync/ledger", { cache: "no-store" });
+  return trackCursor(payload);
+}
 export async function approvePairing(id) { return request(`/api/v2/pairing/${encodeURIComponent(id)}/approve`, { method: "POST", body: {} }); }
 export async function rejectPairing(id) { return request(`/api/v2/pairing/${encodeURIComponent(id)}/reject`, { method: "POST", body: {} }); }
 export async function revokeDevice(id) { return request(`/api/v2/pairing/devices/${encodeURIComponent(id)}`, { method: "DELETE" }); }
@@ -126,4 +176,5 @@ export async function planBatches(campusId = "") {
 }
 export async function benchmarkSummary(format = "json") { return request(`/api/v2/benchmarks/summary?format=${encodeURIComponent(format)}`, { cache: "no-store" }); }
 export function isConnected() { return state.connected; }
+export function syncCursor() { return state.cursor; }
 

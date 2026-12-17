@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="SLOTGRID 时隙协议，按课表、校园通勤和休息时段排任务。Android 离线可用，可选 AI 规划与电脑 USB 同步。">
+  <meta name="description" content="SLOTGRID 时隙协议，按课表、校园通勤和休息时段排任务。Android 离线可用，支持 AI 规划、1:1 校园地图与双端前台实时同步。">
   <title>SLOTGRID 时隙协议 · 校园排程</title>
   <link rel="stylesheet" href="./assets/endfield-site.css">
   <script defer src="./assets/endfield-site.js"></script>
@@ -52,11 +52,11 @@
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
-          <div class="eyebrow">// 校园排程协议 · v2.10.14 · Android versionCode 47</div>
+          <div class="eyebrow">// 校园排程协议 · v2.12.0 · Android versionCode 49</div>
           <h1>把下一段空窗，排成可执行的日程。<span>SLOTGRID // 时隙协议</span></h1>
-          <p class="hero-lead">课表、校园通勤、休息边界和待办任务，都在本机变成可以检查、可以撤回的排程。需要时再接入 AI，双端只走 USB 隧道。</p>
-          <div class="telemetry"><span class="chip signal">LOCAL-FIRST</span><span class="chip">MULTI-AGENT</span><span class="chip">USB ONLY</span><span class="chip">MIT</span></div>
-          <div class="actions"><a class="btn primary" href="./guide.html">阅读完整使用指南 →</a><a class="btn" href="#gallery">查看真机实测 ↓</a></div>
+          <p class="hero-lead">课表、校园通勤、休息边界和待办任务，都在本机变成可以检查、可以撤回的排程。双端支持 &lt;0.5s 前台实时自动同步，默认走 USB 回环隧道，也可按需开启局域网 HTTPS。</p>
+          <div class="telemetry"><span class="chip signal">LOCAL-FIRST</span><span class="chip">REAL-TIME SYNC</span><span class="chip">1:1 SANDBOX</span><span class="chip">MIT</span></div>
+          <div class="actions"><a class="btn primary" href="./guide.html">阅读完整使用指南 →</a><a class="btn" href="#releases">获取 v2.12.0 发行包</a><a class="btn" href="#gallery">查看真机实测 ↓</a></div>
         </div>
         <div class="phone-stack" aria-label="真机页面叠层预览">
           <figure class="phone"><img src="./screenshots/03-agent-pipeline.jpg" width="465" height="1024" alt="03 PLAN 四级多智能体流水线" loading="eager"></figure>
@@ -78,10 +78,10 @@
 
     <section class="section" id="roles">
       <div class="wrap">
-        <div class="section-head"><div><div class="eyebrow">// 02 / TWO ENDS</div><h2>手机负责执行，电脑负责协同。</h2></div><p class="section-intro">两端共享 V2 增量同步协议，数据各自落盘。USB 数据线配合 <code>adb reverse</code>，刻意屏蔽 Wi-Fi 局域网配对。</p></div>
+        <div class="section-head"><div><div class="eyebrow">// 02 / TWO ENDS</div><h2>手机负责执行，电脑负责协同。</h2></div><p class="section-intro">两端共享 V2 增量同步与 &lt;0.5s 前台长轮询自动同步（LWW 自动合并，最小化后台零轮询）。默认走 USB <code>adb reverse</code> 与 <code>127.0.0.1</code>，也可在桌面端开启 <code>--allow-lan</code> 并由手机端手动授权局域网 HTTPS 直连。</p></div>
         <div class="split">
-          <article class="dark-panel"><div class="eyebrow">ANDROID · LOCAL SQLITE</div><h3>本机工作台</h3><p>课表导入、日视图、校园建图、排程预览、确认落盘和备份恢复。离线模式无需 Key，默认片头为冷启动与热启动完整动画。</p><p class="code">01 TRIP　02 SLOTS　03 PLAN　04 SETUP</p></article>
-          <article class="card"><div class="eyebrow">PC · FASTAPI HTTPS</div><h3>桌面控制台</h3><p>配对审批、L1 智能体总控、L2 周视图、L3 校园拓扑、L4 黑匣基准、L5 同步工坊。启动时显式绑定回环地址与 8766 端口。</p><p class="code">127.0.0.1:8766　USB tunnel</p></article>
+          <article class="dark-panel"><div class="eyebrow">ANDROID · LOCAL SQLITE</div><h3>本机工作台</h3><p>四标签页减法界面打磨（01 TRIP / 02 SLOTS / 03 PLAN / 04 SETUP）。单 ABI <code>arm64-v8a</code> + R8 与 <code>shrinkResources</code> 瘦身至 18.96 MB；<code>:live</code> 独立进程（~8.6 MB PSS）配合后台定时休眠更省电；<code>03/07</code> 与 <code>07/07</code> 支持跨端 20 步前向历史回退与 Opt-in 局域网开关。</p><p class="code">01 TRIP　02 SLOTS　03 PLAN　04 SETUP</p></article>
+          <article class="card"><div class="eyebrow">PC · FASTAPI HTTPS</div><h3>桌面控制台</h3><p>L3 升级为 1:1 正北朝上（North-Up）2.5D 校园地图，与手机沙盘完全对齐并支持 800ms 防抖自动保存、<code>↶ 撤回</code> / <code>Ctrl+Z</code>；L3 与 L5 均提供跨端 20 步前向历史回退。默认绑定 <code>127.0.0.1:8766</code>，按需传入 <code>--allow-lan</code> 开启局域网直连。</p><p class="code">127.0.0.1:8766　USB / --allow-lan</p></article>
         </div>
       </div>
     </section>
@@ -172,20 +172,31 @@
       </div>
     </section>
 
+    <section class="section" id="releases">
+      <div class="wrap">
+        <div class="section-head"><div><div class="eyebrow">// 06 / RELEASES · v2.12.0</div><h2>双端发行包与校验清单。</h2></div><p class="section-intro">前往 GitHub 仓库 Releases 获取以下 <code>v2.12.0</code> 构建产物，下载后请对照 <code>SHA256SUMS-v2.12.0.txt</code> 校验摘要。</p></div>
+        <div class="grid grid-3">
+          <article class="card signal-top"><div class="eyebrow">ANDROID · versionCode 49</div><h3><code>SLOTGRID-Android-v2.12.0-arm64.apk</code></h3><p><strong>18.96 MB</strong> · 适用主流 64 位安卓设备（较 v2.10.14 瘦身 74%）。单 ABI <code>arm64-v8a</code>，启用 R8 与 <code>shrinkResources</code>，实况胶囊隔离至 <code>:live</code> 进程（~8.6 MB PSS）。</p><a class="btn primary" href="#repository" data-github>前往 Releases 下载 →</a></article>
+          <article class="card"><div class="eyebrow">WINDOWS x64 PORTABLE</div><h3><code>SLOTGRID-Windows-v2.12.0-x64-portable.zip</code></h3><p>免安装 Python 环境，内含 <code>SLOTGRID-Desktop.exe</code>、<code>启动SLOTGRID控制台.bat</code>（默认回环）与 <code>启动SLOTGRID控制台(含局域网直连).bat</code>（<code>--allow-lan</code>）。</p><a class="btn" href="./guide.html#scene-pc">查看桌面端启动 →</a></article>
+          <article class="card"><div class="eyebrow">CHECKSUMS</div><h3><code>SHA256SUMS-v2.12.0.txt</code></h3><p>包含 Android APK 与 Windows 便携压缩包的 SHA-256 哈希清单，建议在安装或覆盖升级前先用 <code>certutil -hashfile</code> 或 <code>sha256sum -c</code> 核对。</p><a class="btn" href="#repository" data-github>查看仓库校验说明 →</a></article>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="quickstart">
       <div class="wrap">
-        <div class="section-head"><div><div class="eyebrow">// 06 / START HERE</div><h2>按你的设备分流。</h2></div><p class="section-intro">每张卡都落到指南中的具体锚点，复制命令时保持回环地址，避免把本机服务暴露到局域网。</p></div>
+        <div class="section-head"><div><div class="eyebrow">// 07 / START HERE</div><h2>按你的设备分流。</h2></div><p class="section-intro">每张卡都落到指南中的具体锚点，默认保持回环地址与 USB 隧道，局域网同步需两端显式开启。</p></div>
         <div class="quick-grid">
-          <article class="card quick"><div class="eyebrow">MOBILE ONLY</div><h3>只用手机离线排程</h3><p>安装双 ABI APK，首启从本机默认资料开始。课表可本地导入，AI 配置留空也能使用。</p><a class="btn" href="./guide.html#scene-mobile">进入场景一 →</a></article>
+          <article class="card quick"><div class="eyebrow">MOBILE ONLY</div><h3>只用手机离线排程</h3><p>安装 <code>SLOTGRID-Android-v2.12.0-arm64.apk</code>（18.96 MB），适用主流 64 位安卓设备（较 v2.10.14 瘦身 74%）。课表可本地导入，离线可用。</p><a class="btn" href="./guide.html#scene-mobile">进入场景一 →</a></article>
           <article class="card quick"><div class="eyebrow">AI OPTIONAL</div><h3>接入 OpenAI 兼容接口</h3><p>在 06/07 配置端点、模型和 API Key。Key 只写入 Android 系统密钥库，文档示例统一使用占位符。</p><a class="btn" href="./guide.html#scene-ai">进入场景三 →</a></article>
-          <article class="card quick"><div class="eyebrow">USB SYNC</div><h3>手机和电脑同步</h3><p>启动 FastAPI HTTPS，执行 adb reverse，电脑端批准配对，遇到 409 按 revision 处理。</p><a class="btn primary" href="./guide.html#scene-usb-sync">进入场景五 →</a></article>
+          <article class="card quick"><div class="eyebrow">REAL-TIME SYNC</div><h3>手机和电脑实时同步</h3><p>解压 Windows 便携包或启动源码服务，通过 USB <code>adb reverse</code> 或 Opt-in <code>--allow-lan</code> 配对，享受 &lt;0.5s 前台实时同步、LWW 合并与 20 步历史回退。</p><a class="btn primary" href="./guide.html#scene-usb-sync">进入场景五 →</a></article>
         </div>
       </div>
     </section>
 
     <section class="section" id="map">
       <div class="wrap">
-        <div class="section-head"><div><div class="eyebrow">// 07 / REPOSITORY MAP</div><h2>文档和源码，按层摆放。</h2></div></div>
+        <div class="section-head"><div><div class="eyebrow">// 08 / REPOSITORY MAP</div><h2>文档和源码，按层摆放。</h2></div></div>
         <div class="grid grid-4">
           <article class="card"><div class="eyebrow">docs/</div><h3>展示与指南</h3><p><code>index.html</code>、<code>guide.html</code>、SVG 头图、共享 CSS/JS、7 张脱敏实测图。</p></article>
           <article class="card"><div class="eyebrow">mobile/</div><h3>Android 壳</h3><p>Expo / React Native、SQLite、WebView 桥、USB 同步与本机 SecureStore。</p></article>
@@ -202,7 +213,7 @@
         <div>
           <h2>GitHub 仓库</h2>
           <p data-repo-note>从项目仓库的 Releases 查找安装包。离线阅读时，可从本地仓库的远程地址进入 GitHub。</p>
-          <p><a href="./guide.html">完整使用指南 →</a>　MIT · v2.10.14</p>
+          <p><a href="./guide.html">完整使用指南 →</a>　MIT · v2.12.0</p>
         </div>
         <div>
           <h2>源码目录</h2>
@@ -213,7 +224,7 @@
         <div>
           <h2>隐私与连接</h2>
           <p>课表与日程保存在本机。调用在线模型时，相关输入与上下文会发给所选服务。密钥、配对串和个人备份请留在本地。</p>
-          <p>双端仅通过 USB 隧道同步。本站只在浏览器保存主题偏好。</p>
+          <p>默认仅通过 USB 隧道（127.0.0.1）同步；仅在桌面端开启 <code>--allow-lan</code> 且手机端手动授权后才启用局域网 HTTPS。本站只在浏览器保存主题偏好。</p>
         </div>
       </div>
     </div>

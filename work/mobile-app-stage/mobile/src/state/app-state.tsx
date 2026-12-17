@@ -16,7 +16,8 @@ import { applyServerResolution, completeInboxNotice, confirmTripRouteReview as p
 import { getDatabase } from '@/src/data/database';
 import type { SyncEntity } from '@/src/data/repository';
 import { hasPendingTripRouteReview, replanPersistedTrip, type TripReview } from '@/src/domain/trip-conflict-review';
-import { completePairing, createPairingRequest, createSyncV2Api, loadCredentials, parsePairingPayload, PinnedSyncClient, removeCredentials, saveCredentials } from '@/src/data/sync-client';
+import { completePairing, createPairingRequest, loadCredentials, parsePairingPayload, PinnedSyncClient, removeCredentials, saveCredentials, setLanSyncAllowed } from '@/src/data/sync-client';
+import { createSyncV2Api, waitSyncV2 } from '@/src/data/sync-v2-api';
 import { synchronize, type SyncCredentials } from '@/src/data/sync-engine';
 import { scheduleToPersist } from '@/src/data/schedule-sync';
 import { createStudyTaskId, mergeStudyTasks, studyTaskToEntity } from '@/src/data/study-task-sync';
@@ -631,6 +632,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [syncError, setSyncError] = useState<string | null>(null);
   const [conflictCount, setConflictCount] = useState(0);
   const [ready, setReady] = useState(false);
+  const [isAppActive, setIsAppActive] = useState(() => (NativeAppState.currentState ?? 'active') === 'active');
+  const initialSyncDoneRef = useRef(false);
   const credentialsRef = useRef<SyncCredentials | null>(null);
   const deviceIdRef = useRef('');
   const scheduleIdRef = useRef<string | null>(null);
@@ -1201,6 +1204,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     };
   }, [buildConfirmedExecutionSync]);
   const commitPrefsV2 = useCallback((next: AppPrefsV2) => {
+    setLanSyncAllowed(next.allowLanSync === true);
     prefsV2Ref.current = next;
     setPrefsV2(next);
     setThemeModeState(next.theme);
@@ -1414,6 +1418,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         const prefs: AppPrefsV2 = {
           ...loadedPrefs,
           ...(storedPrefs ?? {}),
+          allowLanSync: loadedPrefs.allowLanSync === true,
           theme: storedPrefs?.theme === 'day' || storedPrefs?.theme === 'night'
             ? storedPrefs.theme : savedTheme ?? loadedPrefs.theme,
           activeCampusId: campusId,
@@ -1435,6 +1440,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           ?? (savedCampusId ? await loadDraft<ScheduleCourse[]>(`course-catalog-${savedCampusId}`) : null)
           ?? (savedPreset ? getCampusPreset(savedPreset).schedule as ScheduleCourse[] : []);
         if (!storedCatalog) await saveDraft(`course-catalog-${oldCampus.id}`, migratedCatalog);
+        setLanSyncAllowed(prefs.allowLanSync === true);
         setPrefsV2(prefs);
         prefsV2Ref.current = prefs;
         setCampusesV2(campuses);
@@ -1512,8 +1518,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         await refreshLocalState();
         await refreshConflicts();
         setReady(true);
-        if (savedCredentials) await syncNow();
-        else setSyncStatus('unpaired');
+        if (!savedCredentials) setSyncStatus('unpaired');
       } catch (error) {
         if (mounted) {
           setSyncStatus('offline');
@@ -1523,28 +1528,84 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       }
     })();
     return () => { mounted = false; };
-  }, [refreshConflicts, refreshLocalState, syncNow]);
+  }, [refreshConflicts, refreshLocalState]);
 
   useEffect(() => {
     if (ready) void saveDraft('arrangement', draft).catch(() => undefined);
   }, [draft, ready]);
 
   useEffect(() => {
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const stopTimer = () => {
+      if (timer !== undefined) clearInterval(timer);
+      timer = undefined;
+    };
     const reportForeground = (state: string | null) => {
       const inForeground = state === 'active';
+      setIsAppActive(inForeground);
       void setAppForegroundAsync(inForeground).catch(() => undefined);
-      if (inForeground) setLiveNow(Date.now());
+      stopTimer();
+      if (inForeground) {
+        setLiveNow(Date.now());
+        timer = setInterval(() => setLiveNow(Date.now()), 60_000);
+      }
     };
     reportForeground(NativeAppState.currentState ?? null);
     const subscription = NativeAppState.addEventListener('change', (state) => {
       reportForeground(state);
       if (state === 'active' && credentialsRef.current) void syncNow().catch(() => undefined);
     });
-    return () => subscription.remove();
+    return () => {
+      stopTimer();
+      subscription.remove();
+    };
   }, [syncNow]);
 
+  useEffect(() => {
+    if (!ready || initialSyncDoneRef.current) return;
+    initialSyncDoneRef.current = true;
+    if (credentialsRef.current && isAppActive) {
+      void syncNow().catch(() => undefined);
+    }
+  }, [isAppActive, ready, syncNow]);
+
+  useEffect(() => {
+    const activeCredentials = credentialsRef.current;
+    if (!ready || !isAppActive || !activeCredentials) return;
+    if (syncStatus !== 'synced' && syncStatus !== 'conflict') return;
+
+    let cancelled = false;
+    const controller = new AbortController();
+
+    void (async () => {
+      try {
+        const { createSyncV2StorageBridge } = await import('@/src/data/v2-store');
+        const store = await createSyncV2StorageBridge();
+        while (!cancelled && !controller.signal.aborted && credentialsRef.current === activeCredentials) {
+          const cursor = await store.getCursor();
+          const result = await waitSyncV2(activeCredentials, cursor, 25, { signal: controller.signal });
+          if (cancelled || controller.signal.aborted || credentialsRef.current !== activeCredentials) break;
+          if (result?.changed) {
+            await syncNow();
+          }
+        }
+      } catch (error) {
+        if (cancelled || controller.signal.aborted) return;
+        if (error instanceof Error && error.name === 'AbortError') return;
+        const message = error instanceof Error ? error.message : '同步连接已断开。';
+        setSyncError(message);
+        setSyncStatus('offline');
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [isAppActive, ready, syncNow, syncStatus]);
+
   const pair = useCallback(async (qrText: string, deviceName = 'Android 手机', signal?: AbortSignal) => {
-    const payload = parsePairingPayload(qrText);
+    const payload = parsePairingPayload(qrText, prefsV2Ref.current.allowLanSync === true);
     setSyncStatus('syncing');
     setSyncError(null);
     try {
@@ -1617,7 +1678,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     await refreshConflicts();
     await refreshLocalState();
     if (credentialsRef.current) await syncNow();
-  }, [refreshConflicts, refreshLocalState, syncNow]);
+  }, [refreshConflicts, refreshLocalState]);
 
 
 
@@ -2306,11 +2367,6 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, [applyLiveSchedule]);
 
   useEffect(() => {
-    const timer = setInterval(() => setLiveNow(Date.now()), 60_000);
-    return () => clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
     if (!v2Ready) return;
     const version = ++liveSyncVersionRef.current;
     liveSyncQueueRef.current = liveSyncQueueRef.current
@@ -2379,7 +2435,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       ? snapshot.mobilityTombstones.filter((id): id is string => typeof id === 'string')
       : [];
     const importedRestRules = normalizeRestRulesLunchV2(snapshot.restRules);
-    const { prefs, campuses, mobilityProfiles: profiles, dayOverrides: days, events,
+    const prefs = { ...snapshot.prefs, allowLanSync: snapshot.prefs.allowLanSync === true };
+    const { campuses, mobilityProfiles: profiles, dayOverrides: days, events,
       scheduledBlocks: blocks, l3Memories: memories, evolutionProposals: proposals } = snapshot;
     const catalogs = restoreCourseCatalogs(campuses.map(({ id }) => id), prefs.activeCampusId,
       snapshot.courseCatalogsByCampus, snapshot.courseCatalog);
@@ -2431,8 +2488,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     const legacyCampus = oldCampusForV2(selectedCampus);
     const selectedMobility = snapshot.mobilityProfiles.find((profile) => profile.id === snapshot.prefs.activeMobilityId)!;
     const nextLegacyCampuses = snapshot.campuses.map(oldCampusForV2);
-    prefsV2Ref.current = snapshot.prefs;
-    setPrefsV2(snapshot.prefs);
+    setLanSyncAllowed(prefs.allowLanSync);
+    prefsV2Ref.current = prefs;
+    setPrefsV2(prefs);
     setThemeModeState(snapshot.prefs.theme);
     campusesV2Ref.current = snapshot.campuses;
     setCampusesV2(snapshot.campuses);

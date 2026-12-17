@@ -188,13 +188,48 @@ export function renderHorizonSimulation(root, context) {
   });
   if (isConnected()) loadCycleEvents();
   else root.querySelector("[data-cycle-event]").replaceChildren(new Option("请先连接桌面服务", ""));
+  return { refresh: () => { if (isConnected()) void loadCycleEvents(); } };
 }
 
 export function renderHorizon(root, context) {
   root.className = "view horizon-workspace";
   root.innerHTML = `<div data-horizon-matrix></div><details class="simulation-drawer"><summary><span class="eyebrow">// SCENARIO SIMULATION</span><strong>周度情景推演与小组协作</strong></summary><div class="simulation-host" data-horizon-simulation></div></details><details class="simulation-drawer"><summary><span class="eyebrow">// SHADOW POLICY</span><strong>影子策略评估</strong></summary><div class="simulation-host" data-evolution></div></details>`;
   const disposeMatrix = renderHorizonMatrix(root.querySelector("[data-horizon-matrix]"), context);
-  renderHorizonSimulation(root.querySelector("[data-horizon-simulation]"), context);
+  const simulationHandle = renderHorizonSimulation(root.querySelector("[data-horizon-simulation]"), context);
   renderEvolution(root.querySelector("[data-evolution]"), context);
-  return () => { disposeMatrix?.(); };
+  let disposed = false;
+  let pendingSyncRefresh = false;
+  const isEditingInside = () => {
+    const active = document.activeElement;
+    return Boolean(active && root.contains(active) && ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName));
+  };
+  const refreshLive = () => {
+    if (disposed || !isConnected()) return;
+    disposeMatrix?.refresh?.();
+    simulationHandle?.refresh?.();
+  };
+  const onV2Sync = () => {
+    if (disposed || !isConnected()) return;
+    if (isEditingInside()) {
+      pendingSyncRefresh = true;
+      return;
+    }
+    pendingSyncRefresh = false;
+    refreshLive();
+  };
+  const onFocusOut = () => {
+    window.setTimeout(() => {
+      if (disposed || !pendingSyncRefresh || isEditingInside()) return;
+      pendingSyncRefresh = false;
+      refreshLive();
+    }, 0);
+  };
+  window.addEventListener("slotgrid:v2-sync", onV2Sync);
+  root.addEventListener("focusout", onFocusOut);
+  return () => {
+    disposed = true;
+    window.removeEventListener("slotgrid:v2-sync", onV2Sync);
+    root.removeEventListener("focusout", onFocusOut);
+    disposeMatrix?.();
+  };
 }

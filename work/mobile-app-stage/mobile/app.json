@@ -2,7 +2,7 @@
   "expo": {
     "name": "时隙协议",
     "slug": "campus-errands",
-    "version": "2.10.0",
+    "version": "2.12.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "mobile",
@@ -21,7 +21,7 @@
         "android.permission.CAMERA",
         "android.permission.POST_NOTIFICATIONS"
       ],
-      "versionCode": 33,
+      "versionCode": 49,
       "package": "com.jlu.campuserrands"
     },
     "web": {

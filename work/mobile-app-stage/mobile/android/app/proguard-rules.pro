@@ -7,8 +7,20 @@
 # For more details, see
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
-# react-native-reanimated
--keep class com.swmansion.reanimated.** { *; }
 -keep class com.facebook.react.turbomodule.** { *; }
 
 # Add any project specific keep options here:
+-keep class expo.modules.lanpinnedfetch.** { *; }
+-keep class expo.modules.sqlite.** { *; }
+-keep class com.reactnativecommunity.webview.** { *; }
+-keep class expo.modules.camera.** { *; }
+
+-keep @androidx.annotation.Keep class * { *; }
+-keepclassmembers class * {
+    @androidx.annotation.Keep <fields>;
+    @androidx.annotation.Keep <methods>;
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keepclasseswithmembernames,includedescriptorclasses class * {
+    native <methods>;
+}

@@ -11,6 +11,7 @@ export type SyncV2Api = {
   pullSyncV2(options?: { cursor?: number; limit?: number }): Promise<Record<string, unknown>>;
   pushSyncV2(body: {
     schemaVersion: 2;
+    conflictStrategy?: 'lww' | 'manual';
     changes: SyncV2Envelope[];
     ackCursor: number;
     deviceAppliedRevision: SyncV2DeviceAppliedRevision[];
@@ -112,7 +113,7 @@ export async function synchronizeV2(
     && (envelope.entityType !== 'l3_memory' || authorization.allowL3Memory));
   if (options.authorization && eligible.length === 0) {
     const response = await api.pushSyncV2({
-      schemaVersion: 2, changes: [], ackCursor: cursor,
+      schemaVersion: 2, conflictStrategy: 'lww', changes: [], ackCursor: cursor,
       deviceAppliedRevision: await store.getDeviceAppliedRevisions(),
       proposalReceipts: await store.listProposalReceipts(),
       authorization: options.authorization,
@@ -129,6 +130,7 @@ export async function synchronizeV2(
     const batch = eligible.slice(start, start + 100);
     const response = await api.pushSyncV2({
       schemaVersion: 2,
+      conflictStrategy: 'lww',
       changes: batch,
       ackCursor: cursor,
       deviceAppliedRevision,

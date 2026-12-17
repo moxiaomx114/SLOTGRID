@@ -711,7 +711,7 @@
     const outside=list.filter(c=>!shown.has(c.id));
     return '<div class="period-table">'+rows+'</div>'+(outside.length?'<h4>节次外课程</h4><div class="day-content">'+outside.map(c=>course(c,day,week)).join('')+'</div>':'');
   }
-  function weekBar(week){
+  function weekBar(week,isoDate){
     const cur=G.currentTermWeek();
     const options=Array.from({length:24},(_,idx)=>{
       const w=idx+1;
@@ -719,9 +719,10 @@
       return '<option value="'+w+'"'+(w===week?' selected':'')+'>第 '+String(w).padStart(2,'0')+' 周 · '+G.weekSpanLabel(w)+(w===cur?'（本周）':'')+(cnt>0?' · '+cnt+' 课':' · 无课')+'</option>';
     }).join('');
     return '<div class="week-bar" role="group" aria-label="切换教学周">'
-      +G.btn('week-step','‹','-1','week-step')
+      +'<time class="week-heading" datetime="'+isoDate+'">'+isoDate.slice(5)+'</time>'
+      +'<button type="button" class="week-step" data-action="week-step" data-value="-1" aria-label="上一周">‹</button>'
       +'<select class="week-select" data-toggle="viewWeek" aria-label="选择教学周">'+options+'</select>'
-      +G.btn('week-step','›','1','week-step')
+      +'<button type="button" class="week-step" data-action="week-step" data-value="1" aria-label="下一周">›</button>'
       +G.btn('week-now','本周','','week-now'+(week===cur?' is-current':''))
       +'</div>';
   }
@@ -733,15 +734,15 @@
         const firstW=activeWeeks[0].week,lastW=activeWeeks.at(-1).week;
         const target=activeWeeks.reduce((best,item)=>Math.abs(item.week-week)<Math.abs(best.week-week)?item:best,activeWeeks[0]);
         const spanText=firstW===lastW?'第 '+firstW+' 周':'第 '+firstW+'–'+lastW+' 周';
-        return '<div class="week-empty-hint"><span><b>第 '+week+' 周无课</b><small>已同步课程位于 '+spanText+'（共 '+activeWeeks.length+' 个有课周）</small></span>'
-          +G.btn('jump-week','去第 '+target.week+' 周 →',String(target.week),'secondary')+'</div>';
+        return '<div class="week-empty-hint"><span>本周无课 · 课程在'+spanText+'</span>'
+          +G.btn('jump-week','去第 '+target.week+' 周 →',String(target.week),'text-btn')+'</div>';
       }
-      return '';
+      return '<div class="week-empty-hint"><span>暂无课程</span></div>';
     }
     if(G.courses(day,week).length===0){
       const nextDay=G.firstDayWithCourse(week);
-      return '<div class="week-empty-hint"><span><b>星期'+weekdays[day-1]+'无课</b><small>第 '+week+' 周共有 '+curWeekCount+' 节课程</small></span>'
-        +G.btn('jump-week-day','看星期'+weekdays[nextDay-1]+' →',String(nextDay),'tertiary')+'</div>';
+      return '<div class="week-empty-hint"><span>周'+weekdays[day-1]+'无课 · 该周 '+curWeekCount+' 节</span>'
+        +G.btn('jump-week-day','看周'+weekdays[nextDay-1]+' →',String(nextDay),'text-btn')+'</div>';
     }
     return '';
   }
@@ -754,15 +755,14 @@
       const tri=isToday?'<svg class="week-today-tri" viewBox="0 0 12 7" width="10" height="6" aria-hidden="true"><polygon points="6,1 11,6.2 1,6.2"/></svg>':'';
       return '<div class="week-day-cell'+(isToday?' is-today':'')+'">'+G.btn('weekday',d,i+1,cls)+'<span class="week-today-track" aria-hidden="true">'+tri+'</span></div>';
     }).join('')+'</div>';
-    const dayHead='<div class="line week-heading"><h3>星期'+weekdays[day-1]+' <small class="day-meta">'+isoDate.slice(5)+(week===curWeek&&day===todayDay?' · 今日':'')+'</small></h3><small>'+G.termWeek(week)+'</small></div>';
-    return '<div class="slots-shell">'+G.heading('02 SLOTS','课表视图',G.btn('build','积木排程'+(s.build?' ●':' ＋'),'',s.build?'selected':'tertiary'))+
-      G.segment('slots-view',[['today','日程安排'],['week','整周课表']],activeView)+
-      weekBar(week)+
+    return '<div class="slots-shell">'+
+      G.heading('02 SLOTS','课表视图',G.btn('build','积木排程'+(s.build?' ●':' ＋'),'',s.build?'selected':'tertiary'))+
+      '<div class="slots-toolbar">'+G.segment('slots-view',[['today','日程安排'],['week','整周课表']],activeView)+'</div>'+
+      '<section class="slots-calendar" aria-label="教学周历">'+weekBar(week,isoDate)+dayBtns+'</section>'+
       weekEmptyHint(week,day)+
-      G.btn('view-day-route','在沙盘查看当日动线','','text-btn slots-day-route')+
       (activeView==='today'
-        ?dayBtns+dayHead+'<div class="schedule-body '+(s.build?'building':'')+'"><div class="timeline">'+timeline(day,week)+'</div>'+(s.build?tray(G.dateForWeekDay(week,day)):'')+'</div>'
-        :dayBtns+dayHead+'<div class="week-body">'+weekTable(day,week)+'</div>')+'</div>';
+        ?'<div class="schedule-body '+(s.build?'building':'')+'"><div class="timeline">'+timeline(day,week)+'</div>'+(s.build?tray(isoDate):'')+'</div>'
+        :'<div class="week-body">'+weekTable(day,week)+'</div>')+'</div>';
   };
   let targetCourse;
   async function setOverride(change){
@@ -920,10 +920,6 @@
     'slots-view':v=>{G.state.slotsView=v==='week'?'week':'today';if(G.state.slotsView!=='today')G.state.build=false;G.render();},
     weekday:v=>{G.state.weekDay=+v;G.render();},
     'week-step':v=>{G.state.viewWeek=clampWeek(G.selectedWeek()+Number(v||0));G.render();},
-    'view-day-route':()=>{
-      Object.assign(G.state,{mapRouteView:'day',dayRouteTarget:'selected',mapOpen:true,routeWindow:null,wireMode:false});
-      G.goto('trip');
-    },
     'week-now':()=>{G.state.viewWeek=G.currentTermWeek();G.state.weekDay=G.todayWeekday();G.render();},
     'jump-week':v=>{const w=clampWeek(v);G.state.viewWeek=w;G.state.weekDay=G.firstDayWithCourse(w);G.render();},
     'jump-week-day':v=>{const d=Number(v);if(d>=1&&d<=7){G.state.weekDay=d;G.render();}},
